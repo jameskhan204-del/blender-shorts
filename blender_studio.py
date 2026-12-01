@@ -1,4 +1,4 @@
-"""A self-contained, brightly lit Cycles CPU cafeteria short. Run with -- preview/full."""
+"""A cinematic, six-shot Cycles CPU cafeteria short. Run with -- preview/full."""
 import math
 from pathlib import Path
 import sys
@@ -28,11 +28,17 @@ scene.frame_start = 1
 scene.frame_end = 288
 scene.render.image_settings.file_format = 'PNG'
 scene.render.film_transparent = False
-scene.world.color = (0.65, 0.72, 0.85)
+def rgb(hex_color):
+    """Convert authored sRGB hex colors to Blender scene-linear RGB."""
+    values = [int(hex_color.lstrip('#')[i:i+2], 16) / 255 for i in (0, 2, 4)]
+    return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in values)
+
 scene.world.use_nodes = True
-scene.world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.72, 0.83, 1.0, 1)
-scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.65
+scene.world.node_tree.nodes['Background'].inputs['Color'].default_value = (*rgb('#1D8FE1'), 1)
+scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.35
 scene.view_settings.view_transform = 'AgX'
+scene.view_settings.look = 'AgX - High Contrast'
+scene.view_settings.exposure = -0.35
 
 def material(name, color, metallic=0):
     mat = bpy.data.materials.new(name)
@@ -44,15 +50,20 @@ def material(name, color, metallic=0):
     shader.inputs['Metallic'].default_value = metallic
     return mat
 
-cream = material('Warm ivory', (0.88, 0.86, 0.73))
-teal = material('Turquoise', (0.05, 0.52, 0.48))
-wood = material('Honey wood', (0.69, 0.36, 0.13))
+cream = material('Warm stone', rgb('#9C9489'))
+navy = material('Deep navy walls', rgb('#1E293B'))
+crimson = material('Crimson enamel', rgb('#DC2626'))
+teal = material('Rich teal', rgb('#087F8C'))
+wood = material('Warm wood', rgb('#B07D4F'))
 steel = material('Brushed steel', (0.44, 0.53, 0.60), 0.7)
 white = material('Ceramic white', (0.98, 0.98, 0.94))
 dark = material('Charcoal', (0.025, 0.035, 0.055))
 leaf = material('Salad green', (0.22, 0.65, 0.07))
 tomato = material('Tomato', (0.9, 0.07, 0.035))
-yellow = material('Golden yellow', (1.0, 0.64, 0.055))
+yellow = material('Golden noodles', rgb('#FFB703'), 0.25)
+gold_shader = yellow.node_tree.nodes['Principled BSDF']
+gold_shader.inputs['Emission Color'].default_value = (*rgb('#FFB703'), 1)
+gold_shader.inputs['Emission Strength'].default_value = 0.7
 
 def finish(obj, name, mat):
     obj.name = name
@@ -91,18 +102,20 @@ def rod(name, a, b, radius, mat):
     return finish(obj, name, mat)
 
 box('Floor', (0, 0, -0.12), (11, 10, 0.2), cream)
-box('Back wall', (0, 3.5, 2.25), (11, 0.18, 4.7), teal)
-box('Left wall', (-5.3, 0, 2.25), (0.18, 7, 4.7), cream)
+box('Back wall', (0, 3.5, 2.25), (11, 0.18, 4.7), navy)
+box('Left wall', (-5.3, 0, 2.25), (0.18, 7, 4.7), navy)
 for x in (-3.6, 0, 3.6):
     box('Window frame', (x, 3.36, 2.7), (2.7, 0.1, 1.8), white)
-    box('Sky blue window', (x, 3.28, 2.7), (2.45, 0.06, 1.56), material('Sky '+str(x), (0.52, 0.78, 0.98)))
+    box('Sky blue window', (x, 3.28, 2.7), (2.45, 0.06, 1.56), material('Sky '+str(x), rgb('#1D8FE1')))
     box('Window mullion', (x, 3.22, 2.7), (0.08, 0.06, 1.6), white)
-box('Serving counter', (0, 2.15, 0.6), (8.2, 0.85, 1.2), teal)
+box('Serving counter', (0, 2.15, 0.6), (8.2, 0.85, 1.2), crimson)
 box('Counter top', (0, 2.15, 1.23), (8.5, 1.0, 0.12), steel)
-for x in (-2.6, -1.3, 0, 1.3, 2.6):
+for x in (-2.6, -1.3, 1.3, 2.6):
     box('Food tray', (x, 2.05, 1.33), (0.95, 0.55, 0.08), white)
     for j in range(3):
         sphere('Fresh food', (x-0.25+j*0.24, 2.05, 1.43), (0.15, 0.17, 0.12), leaf if j%2 else tomato)
+
+box('Crimson wall stripe', (0, 3.37, 1.5), (10.6, 0.08, 0.16), crimson)
 
 # Tables are offset to leave a clear view of all three performers.
 for x, y in [(-3.25, -0.3), (3.25, 0.2)]:
@@ -154,7 +167,17 @@ def character(name, x, y, shirt_color, skin_color, phase):
     for dx in (-0.10,0.10):
         bind(sphere(name+' eye',point((dx,-0.239,2.0)),(0.038,0.027,0.045),white),'head')
         bind(sphere(name+' pupil',point((dx,-0.263,2.0)),(0.018,0.012,0.025),dark),'head')
-    bind(sphere(name+' smile',point((0,-0.244,1.85)),(0.085,0.018,0.02),dark),'head')
+    if name == 'Boss':
+        bind(sphere(name+' shocked mouth',point((0,-0.246,1.85)),(0.055,0.025,0.078),dark),'head')
+    else:
+        # An asymmetric smile, with the Hero's right corner lifted into a smirk.
+        mouth = box(name+' smirk',point((0,-0.251,1.85)),(0.15,0.018,0.022),dark,0.006)
+        mouth.rotation_euler[1] = -0.16 if name == 'Chef Hero' else 0
+        bind(mouth,'head')
+    for dx in (-0.10,0.10):
+        brow = box(name+' eyebrow',point((dx,-0.241,2.10 if name == 'Boss' else 2.075)),(0.11,0.024,0.022),hair,0.005)
+        brow.rotation_euler[1] = (0.24 if dx < 0 else -0.24) if name == 'Boss' else -0.13
+        bind(brow,'head')
     for side, sign in [('L',-1),('R',1)]:
         bind(rod(name+' sleeve',point((sign*0.32,0,1.62)),point((sign*0.69,0,1.16)),0.11,shirt),'arm.'+side)
         bind(rod(name+' forearm',point((sign*0.69,0,1.16)),point((sign*0.74,-0.04,0.86)),0.075,skin),'forearm.'+side)
@@ -173,32 +196,158 @@ def character(name, x, y, shirt_color, skin_color, phase):
             pb.keyframe_insert(data_path='rotation_euler',frame=frame)
     return rig
 
-character('Maya',-1.45,-0.55,(0.95,0.22,0.13),(0.52,0.28,0.13),0)
-character('Leo',0,0.0,(0.05,0.34,0.85),(0.85,0.59,0.39),1.6)
-character('Zara',1.45,-0.55,(0.96,0.66,0.05),(0.30,0.15,0.085),3.2)
+rival = character('Purple Rival', -1.55, 0.45, rgb('#6D28D9'), rgb('#C98A61'), 0)
+hero = character('Chef Hero', 0, 2.85, rgb('#1E293B'), rgb('#C98A61'), 1.6)
+boss = character('Boss', 1.65, 0.1, rgb('#1765C1'), rgb('#75452E'), 3.2)
+
+# Hold a true bent-elbow double-biceps flex throughout the Rival's shot.
+for frame in (49, 61, 72, 73, 85, 96):
+    scene.frame_set(frame)
+    for side, sign in [('L', -1), ('R', 1)]:
+        upper = rival.pose.bones['arm.'+side]
+        lower = rival.pose.bones['forearm.'+side]
+        upper_rest = upper.bone.matrix_local.to_quaternion()
+        lower_rest = lower.bone.matrix_local.to_quaternion()
+        upper_delta = Vector((sign*0.37, 0, -0.46)).rotation_difference(Vector((sign*0.38, 0, 0.28)))
+        upper.rotation_euler = (upper_rest.inverted() @ upper_delta @ upper_rest).to_euler('XYZ')
+        lower_goal = upper_delta.inverted() @ Vector((-sign*0.07, -0.02, 0.42))
+        lower_delta = Vector((sign*0.05, -0.04, -0.30)).rotation_difference(lower_goal)
+        lower.rotation_euler = (lower_rest.inverted() @ lower_delta @ lower_rest).to_euler('XYZ')
+        upper.keyframe_insert(data_path='rotation_euler', frame=frame)
+        lower.keyframe_insert(data_path='rotation_euler', frame=frame)
+
+# A real open bowl with concentric noodles, rather than a solid sphere hiding them.
+bowl_center = (0, 1.84, 1.32)
+verts, faces = [], []
+profile = [(0.10, 0), (0.20, 0.025), (0.35, 0.12), (0.43, 0.25), (0.40, 0.25), (0.32, 0.13), (0.17, 0.065), (0.10, 0.06)]
+segments = 64
+for radius, z in profile:
+    for i in range(segments):
+        theta = math.tau*i/segments
+        verts.append((radius*math.cos(theta), radius*math.sin(theta), z))
+for j in range(len(profile)-1):
+    for i in range(segments):
+        k = j*segments+i
+        faces.append((k,j*segments+(i+1)%segments,(j+1)*segments+(i+1)%segments,k+segments))
+mesh = bpy.data.meshes.new('Open noodle bowl mesh')
+mesh.from_pydata(verts, [], faces)
+mesh.update()
+bowl = bpy.data.objects.new('Golden Noodle bowl', mesh)
+scene.collection.objects.link(bowl)
+bowl.location = bowl_center
+bowl.data.materials.append(crimson)
+for polygon in mesh.polygons:
+    polygon.use_smooth = True
+
+def tube(name, points, radius, mat):
+    curve = bpy.data.curves.new(name, 'CURVE')
+    curve.dimensions = '3D'
+    curve.bevel_depth = radius
+    curve.bevel_resolution = 3
+    spline = curve.splines.new('POLY')
+    spline.points.add(len(points)-1)
+    for p, co in zip(spline.points, points):
+        p.co = (*co, 1)
+    obj = bpy.data.objects.new(name, curve)
+    scene.collection.objects.link(obj)
+    obj.data.materials.append(mat)
+    return obj
+
+for j in range(7):
+    radius = 0.05+j*0.044
+    points=[]
+    for i in range(100):
+        theta=math.tau*i/99
+        points.append((radius*math.cos(theta),1.84+radius*math.sin(theta),1.51+0.01*math.sin(theta*5+j)))
+    tube('Glowing Golden Noodle strand',points,0.018,yellow)
+for x in (-0.16,0.13):
+    sphere('Bowl garnish',(x,1.82,1.55),(0.07,0.025,0.018),leaf)
+rod('Chopstick 1',(-0.24,1.56,1.60),(0.35,2.05,1.68),0.012,wood)
+rod('Chopstick 2',(-0.19,1.53,1.60),(0.40,2.02,1.68),0.012,wood)
 
 def aim(obj, target):
     obj.rotation_euler = (Vector(target)-obj.location).to_track_quat('-Z','Y').to_euler()
-for name,loc,power,size in [('Large softbox',(0,-4,7),1800,7),('Window fill',(-4,1,6),1300,5),('Rim',(4,3,6),1600,4)]:
+
+# Restrained fill lights preserve saturated surfaces and a warm/cool cinema split.
+for name,loc,power,size,color in [
+        ('Warm key',(0,-3,5),420,4,(1.0,0.82,0.64)),
+        ('Cool fill',(-4,1,4),170,3,(0.42,0.65,1.0)),
+        ('Golden rim',(3,3,5),500,3,(1.0,0.66,0.28))]:
     bpy.ops.object.light_add(type='AREA',location=loc)
     light=bpy.context.object
     light.name=name
     light.data.energy=power
+    light.data.color=color
     light.data.shape='DISK'
     light.data.size=size
-    aim(light,(0,0,1))
-bpy.ops.object.camera_add(location=(6,-12,7))
-camera=bpy.context.object
-camera.name='Portrait cafeteria camera'
-camera.data.type='ORTHO'
-camera.data.ortho_scale=9.4
-aim(camera,(0,0.6,1.25))
-scene.camera=camera
+    aim(light,(0,1,1.4))
+bpy.ops.object.light_add(type='SUN',location=(-3,-4,6))
+sun=bpy.context.object
+sun.name='Warm golden Sun'
+sun.data.energy=2.6
+sun.data.color=(1.0,0.92,0.80)
+sun.data.angle=math.radians(12)
+aim(sun,(0,1,0))
+bpy.ops.object.light_add(type='POINT',location=(0,1.84,1.8))
+bpy.context.object.name='Golden Noodle practical glow'
+bpy.context.object.data.energy=7
+bpy.context.object.data.color=rgb('#FFB703')
+bpy.context.object.data.shadow_soft_size=0.18
+
+# Every camera uses a TRACK_TO constraint, and every shot is a true timeline cut.
+def target_empty(name, location, rig=None):
+    target=bpy.data.objects.new(name,None)
+    scene.collection.objects.link(target)
+    target.location=location
+    if rig is not None:
+        target.location=(0,0,0)
+        follow=target.constraints.new('COPY_LOCATION')
+        follow.target=rig
+        follow.subtarget='head'
+        follow.head_tail=0.58
+    return target
+
+hero_face=target_empty('Hero face tracking target',(0,0,0),hero)
+boss_face=target_empty('Boss face tracking target',(0,0,0),boss)
+shot_specs=[
+    # start, preview frame, name, position, target, focal length
+    (1,24,'01 Wide cafeteria establishing',(4,-7,4.2),target_empty('Wide target',(0,1.1,1.25)),38),
+    (49,72,'02 Low angle Rival flex',(-2.2,-2.3,0.85),target_empty('Rival chest',(-1.55,0.45,1.65)),36),
+    (97,120,'03 Hero smirk closeup',(0.15,1.31,2.05),hero_face,55),
+    (145,168,'04 Golden Noodle insert',(0.65,-0.15,1.95),target_empty('Noodle bowl target',(0,1.84,1.57)),48),
+    (193,216,'05 Boss shocked reaction',(1.85,-1.45,2.09),boss_face,55),
+    (241,264,'06 Dramatic Hero finale',(0.95,1.05,1.55),target_empty('Finale target',(0,2.85,1.93)),42),
+]
+scene.timeline_markers.clear()
+shot_cameras={}
+for start,preview,name,position,target,lens in shot_specs:
+    bpy.ops.object.camera_add(location=position)
+    camera=bpy.context.object
+    camera.name=name
+    camera.data.type='PERSP'
+    camera.data.lens=lens
+    camera.data.sensor_fit='VERTICAL'
+    camera.data.sensor_height=36
+    camera.data.clip_start=0.03
+    camera.data.clip_end=150
+    track=camera.constraints.new('TRACK_TO')
+    track.target=target
+    track.track_axis='TRACK_NEGATIVE_Z'
+    track.up_axis='UP_Y'
+    if preview==264:
+        target.rotation_euler[1]=math.radians(-12)
+        track.use_target_z=True
+    marker=scene.timeline_markers.new(name,frame=start)
+    marker.camera=camera
+    shot_cameras[preview]=camera
+scene.camera=shot_cameras[24]
 scene.frame_set(24)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUTPUT/'cafeteria.blend'))
 if mode == 'preview':
     for frame in sample_frames:
         scene.frame_set(frame)
+        scene.camera=shot_cameras[frame]
+        print('Rendering shot',frame,scene.camera.name)
         scene.render.filepath=str(OUTPUT/f'shot_{frame:03d}.png')
         bpy.ops.render.render(write_still=True)
 else:
