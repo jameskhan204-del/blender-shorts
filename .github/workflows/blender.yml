@@ -21,23 +21,38 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender & FFmpeg
+      - name: Cache Blender 4.2.3
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/blender
+          key: blender-4.2.3-${{ runner.os }}-${{ runner.arch }}
+      - name: Download Blender 4.2.3
+        if: steps.blender-cache.outputs.cache-hit != 'true'
         run: |
-          sudo snap install blender --classic
-          sudo apt-get update && sudo apt-get install -y xvfb ffmpeg imagemagick
-          /snap/bin/blender --version
+          curl --fail --retry 3 -L https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xf /tmp/blender.tar.xz -C /tmp
+          mv /tmp/blender-4.2.3-linux-x64 /tmp/blender
+          rm /tmp/blender.tar.xz
+      - name: Install render dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb ffmpeg imagemagick libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1-mesa-dri libxkbcommon0 libsm6 libice6
+          /tmp/blender/blender --version
       - name: Run Blender Render
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
-          export PATH="/snap/bin:$PATH"
-          xvfb-run -a -s "-screen 0 1280x1920x24" blender -b -P blender_studio.py -- preview
+          xvfb-run -a -s "-screen 0 1280x1920x24" /tmp/blender/blender -b -P blender_studio.py -- preview
       - name: Build Preview Sheet
         run: |
           montage build/shot_*.png -tile 3x2 -geometry 360x640+8+8 -background "#111111" build/preview_sheet.jpg
       - name: Render Full Animation
         if: ${{ inputs.render_mode == 'full' }}
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
-          export PATH="/snap/bin:$PATH"
-          xvfb-run -a -s "-screen 0 1280x1920x24" blender -b -P blender_studio.py -- full
+          xvfb-run -a -s "-screen 0 1280x1920x24" /tmp/blender/blender -b -P blender_studio.py -- full
       - name: Upload Preview
         uses: actions/upload-artifact@v4
         with:

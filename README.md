@@ -13,4 +13,4 @@ montage build/shot_*.png -tile 3x2 -geometry 360x640+8+8 -background '#111111' b
 
 Preview frames: `24, 72, 120, 168, 216, 264`. Portrait resolution: 720 × 1280, 24 fps. Full mode additionally renders a 12-second silent MP4 and can take substantially longer on a CPU runner. The workflow always creates the preview first.
 
-Blender is installed using the official Snap stable channel; this follows its current stable release rather than pinning 4.2. ImageMagick, Xvfb, and FFmpeg are installed through apt.
+Blender 4.2.3 Linux x64 is downloaded directly from download.blender.org and cached at `/tmp/blender` with `actions/cache@v4`. ImageMagick, Xvfb, FFmpeg, and required Linux rendering libraries are installed through apt. The workflow uses Mesa software rendering on the hosted runner.
