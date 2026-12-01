@@ -1,0 +1,48 @@
+name: Blender Studio Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      render_mode:
+        description: Choose preview or full
+        required: true
+        default: preview
+        type: choice
+        options:
+          - preview
+          - full
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender & FFmpeg
+        run: |
+          sudo snap install blender --classic
+          sudo apt-get update && sudo apt-get install -y xvfb ffmpeg imagemagick
+          /snap/bin/blender --version
+      - name: Run Blender Render
+        run: |
+          export PATH="/snap/bin:$PATH"
+          xvfb-run -a -s "-screen 0 1280x1920x24" blender -b -P blender_studio.py -- preview
+      - name: Build Preview Sheet
+        run: |
+          montage build/shot_*.png -tile 3x2 -geometry 360x640+8+8 -background "#111111" build/preview_sheet.jpg
+      - name: Render Full Animation
+        if: ${{ inputs.render_mode == 'full' }}
+        run: |
+          export PATH="/snap/bin:$PATH"
+          xvfb-run -a -s "-screen 0 1280x1920x24" blender -b -P blender_studio.py -- full
+      - name: Upload Preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: Blender-Output-preview
+          path: |
+            build/preview_sheet.jpg
+            build/cafeteria.mp4
+          if-no-files-found: error
