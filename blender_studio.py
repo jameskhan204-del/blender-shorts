@@ -1,4 +1,4 @@
-"""A self-contained, brightly lit EEVEE cafeteria short. Run with -- preview/full."""
+"""A self-contained, brightly lit Cycles CPU cafeteria short. Run with -- preview/full."""
 import math
 from pathlib import Path
 import sys
@@ -15,8 +15,11 @@ if mode not in {'preview', 'full'}:
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 scene = bpy.context.scene
-engines = scene.render.bl_rna.properties['engine'].enum_items.keys()
-scene.render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in engines else 'BLENDER_EEVEE'
+scene.render.engine = 'CYCLES'
+scene.cycles.device = 'CPU'
+scene.cycles.samples = 12
+scene.cycles.use_denoising = True
+scene.cycles.denoiser = 'OPENIMAGEDENOISE'
 scene.render.resolution_x = 720
 scene.render.resolution_y = 1280
 scene.render.resolution_percentage = 100
@@ -25,11 +28,6 @@ scene.frame_start = 1
 scene.frame_end = 288
 scene.render.image_settings.file_format = 'PNG'
 scene.render.film_transparent = False
-if hasattr(scene, 'eevee'):
-    if hasattr(scene.eevee, 'taa_render_samples'):
-        scene.eevee.taa_render_samples = 32
-    if hasattr(scene.eevee, 'use_gtao'):
-        scene.eevee.use_gtao = True
 scene.world.color = (0.65, 0.72, 0.85)
 scene.world.use_nodes = True
 scene.world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.72, 0.83, 1.0, 1)
