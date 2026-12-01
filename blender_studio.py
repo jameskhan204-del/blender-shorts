@@ -23,22 +23,27 @@ if mode not in {'preview', 'full'}:
     raise SystemExit('Expected -- preview or -- full')
 FPS = CONFIG['fps']
 TOTAL = CONFIG['frame_count']
-sample_frames = [36, 132, 204, 300, 432, 552]
+chunk_start = int(args[1]) if len(args) > 1 else 1
+chunk_end = int(args[2]) if len(args) > 2 else TOTAL
+if mode == 'full':
+    chunk_start = max(1, min(TOTAL, chunk_start))
+    chunk_end = max(chunk_start, min(TOTAL, chunk_end))
+sample_frames = [12, 45, 78, 111, 144, 177, 210, 243, 276, 289, 312, 345, 378, 409, 442, 475, 508, 595]
 sample_frames = CONFIG.get('preview_frames', sample_frames)
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 scene = bpy.context.scene
 scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
-scene.cycles.samples = 12
+scene.cycles.samples = 8
 scene.cycles.use_denoising = True
 scene.cycles.denoiser = 'OPENIMAGEDENOISE'
 scene.cycles.use_adaptive_sampling = True
-scene.cycles.max_bounces = 5
-scene.cycles.diffuse_bounces = 3
-scene.cycles.glossy_bounces = 3
-scene.render.resolution_x = 720
-scene.render.resolution_y = 1280
+scene.cycles.max_bounces = 2
+scene.cycles.diffuse_bounces = 1
+scene.cycles.glossy_bounces = 1
+scene.render.resolution_x = 540
+scene.render.resolution_y = 960
 scene.render.resolution_percentage = int(os.environ.get('RENDER_SCALE', '100'))
 scene.render.fps = FPS
 scene.frame_start = 1
@@ -46,6 +51,7 @@ scene.frame_end = TOTAL
 scene.render.image_settings.file_format = 'PNG'
 scene.render.image_settings.color_mode = 'RGB'
 scene.render.film_transparent = False
+scene.render.use_persistent_data = True
 scene.view_settings.view_transform = 'AgX'
 scene.view_settings.look = 'AgX - High Contrast'
 scene.view_settings.exposure = -0.35
@@ -474,25 +480,25 @@ class Progress:
     def report(self,frame,count,elapsed):
         self.durations.append(elapsed)
         mean=sum(self.durations)/len(self.durations)
-        target=TOTAL if mode=='full' else len(sample_frames)
+        target=(chunk_end-chunk_start+1) if mode=='full' else len(sample_frames)
         remaining=max(0,target-count)*mean
-        payload={'mode':mode,'completed_frames':count,'total_frames':target,'timeline_frame':frame,
+        payload={'mode':mode,'completed_frames':count,'total_frames':target,'timeline_frame':frame,'chunk_start':chunk_start,'chunk_end':chunk_end,
             'percent':round(count/target*100,2),'elapsed_seconds':round(time.monotonic()-self.start,2),
             'mean_frame_seconds':round(mean,3),'estimated_remaining_seconds':round(remaining),
             'estimated_full_render_seconds':round(mean*TOTAL),'updated_at':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())}
         (OUTPUT/'progress.json').write_text(json.dumps(payload,indent=2))
-        print(f'Frame {count} / {target} ({payload["percent"]:.2f}% complete) | timeline {frame} | ETA {remaining:.0f}s',flush=True)
+        print(f'Frame {frame} / {TOTAL} (chunk {count} / {target}, {payload["percent"]:.2f}% complete) | ETA {remaining:.0f}s',flush=True)
         if self.check_id:
-            data={'output':{'title':f'Frame {count} / {TOTAL} ({payload["percent"]:.2f}%)',
+            data={'output':{'title':f'Frame {frame} / {TOTAL} (chunk {chunk_start}-{chunk_end}, {payload["percent"]:.2f}%)',
                 'summary':'```json\n'+json.dumps(payload,indent=2)+'\n```'}}
-            if count==TOTAL:data.update(status='completed',conclusion='success')
+            if count==target:data.update(status='completed',conclusion='success')
             self.api('PATCH',f'/check-runs/{self.check_id}',data)
         return payload
 
 animate_frame(sample_frames[0])
 bpy.ops.wm.save_as_mainfile(filepath=str(OUTPUT/'rooftop.blend'))
 tracker=Progress()
-frames=sample_frames if mode=='preview' else range(1,TOTAL+1)
+frames=sample_frames if mode=='preview' else range(chunk_start,chunk_end+1)
 if mode=='full':(OUTPUT/'animation').mkdir(exist_ok=True)
 for count,frame in enumerate(frames,1):
     started=time.monotonic()

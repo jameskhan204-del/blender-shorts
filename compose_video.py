@@ -86,7 +86,7 @@ for block in re.split(r'\n\s*\n',(ROOT/style['file']).read_text().strip()):
     tags='{'+r'\an8\pos(360,300)\c'+color+'}'
     entries.append(f'Dialogue: 0,{ass_time(start)},{ass_time(end)},Word,,0,0,0,,{tags}{text}')
 (BUILD/'captions.ass').write_text(header+'\n'.join(entries)+'\n')
-vf='ass=filename=build/captions.ass'
+vf='scale=720:1280:flags=lanczos,ass=filename=build/captions.ass'
 inputs=['-loop','1','-framerate','24','-i',args.test_still] if args.test_still else ['-framerate','24','-start_number','1','-i',str(BUILD/'animation/frame_%04d.png')]
 output=BUILD/('composition_test.mp4' if args.test_still else 'final_short.mp4')
 command=['ffmpeg','-hide_banner','-y',*inputs,'-i',str(BUILD/'voiceover_synced.wav'),'-vf',vf,

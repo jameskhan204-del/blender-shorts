@@ -1,6 +1,6 @@
 # The One Dollar Royal Dish — Rooftop Short
 
-Config-driven Blender 4.2.3 rooftop kitchen short with an armature-rigged young chef, billionaire critic, and two laughing guests. Cycles **CPU**, **12 samples**, **OpenImageDenoise**, AgX High Contrast, exposure **-0.35**. No GPU rendering or external scene assets.
+Config-driven Blender 4.2.3 rooftop kitchen short with an armature-rigged young chef, billionaire critic, and two laughing guests. Cycles **CPU**, **8 samples**, **OpenImageDenoise**, AgX High Contrast, exposure **-0.35**, persistent data, 540x960 render then 720x1280 upscale. No GPU rendering or external scene assets.
 
 ## Approval-first workflow
 
@@ -9,7 +9,7 @@ Config-driven Blender 4.2.3 rooftop kitchen short with an armature-rigged young 
 3. Only after approval, dispatch a **separate** workflow with `render_mode: full`.
 4. Download **Blender-Output-full/final_short.mp4**.
 
-There is no automatic transition from preview to full. Full mode renders **595 frames at 24fps** (24.791667s, the nearest frame count below 24.8s). It then burns bold upper-third white/yellow one-word captions and mixes the supplied voiceover.
+There is no automatic transition from preview to full. Full mode renders **595 frames at 24fps** (24.791667s) across a 4-way GitHub Actions matrix (chunks 1-153, 154-306, 307-459, 460-595), then merges, upscales to 720x1280 with Lanczos, burns bold upper-third white/yellow one-word captions, and mixes the supplied voiceover.
 
 ## Files and customization
 
@@ -47,7 +47,7 @@ python3 compose_video.py
 
 ## Timing and live progress
 
-Preview produces `build/timing.json` with measured mean seconds per frame and an estimated 595-frame render time. A six-frame average is only an estimate; later shots, runner load, setup, and encoding can change the total. The job allows up to six hours, the hosted-runner limit.
+Preview renders 18 key frames and builds `build/preview_sheet.jpg` as a 3x6 storyboard contact sheet with timestamp + spoken caption word on each panel. It also produces `build/timing.json` with measured mean seconds per frame and an estimated 595-frame render time. A six-frame average is only an estimate; later shots, runner load, setup, and encoding can change the total. The job allows up to six hours, the hosted-runner limit.
 
 Full rendering prints `Frame X / 595 (% complete) | ETA ...` after each completed frame and writes `build/progress.json`. With GitHub Actions credentials it updates a **Live frame progress** Check Run after every frame, linked to the workflow run. This supports exact completed-frame queries even when GitHub does not expose downloadable in-progress job logs. ETA is estimated from the measured mean, not guaranteed. Progress checks can lag while a frame is rendering or a network request is pending. A completed frame check means rendering finished; encoding/upload completion is tracked by the workflow itself.
 
