@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       render_mode:
-        description: Choose preview or full
+        description: Preview first; choose full only after approving the preview
         required: true
         default: preview
         type: choice
@@ -14,11 +14,15 @@ on:
 
 permissions:
   contents: read
+  checks: write
 
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 360
+    env:
+      PYTHONUNBUFFERED: "1"
+      XDG_CACHE_HOME: /tmp/render-cache
     steps:
       - uses: actions/checkout@v4
       - name: Cache Blender 4.2.3
@@ -27,37 +31,66 @@ jobs:
         with:
           path: /tmp/blender
           key: blender-4.2.3-${{ runner.os }}-${{ runner.arch }}
-      - name: Download Blender 4.2.3
+      - name: Download official Blender 4.2.3
         if: steps.blender-cache.outputs.cache-hit != 'true'
         run: |
           curl --fail --retry 3 -L https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
           tar -xf /tmp/blender.tar.xz -C /tmp
           mv /tmp/blender-4.2.3-linux-x64 /tmp/blender
           rm /tmp/blender.tar.xz
-      - name: Install render dependencies
+      - name: Install CPU render and caption dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb ffmpeg imagemagick libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1-mesa-dri libxkbcommon0 libsm6 libice6
+          sudo apt-get install -y xvfb ffmpeg imagemagick fonts-dejavu-core libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1-mesa-dri libxkbcommon0 libsm6 libice6
           /tmp/blender/blender --version
-      - name: Run Blender Render
+          python3 compose_video.py --validate-only
+      - name: Render approved mode with live frame progress
         env:
-          LIBGL_ALWAYS_SOFTWARE: "1"
+          RENDER_MODE: ${{ inputs.render_mode }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          xvfb-run -a -s "-screen 0 1280x1920x24" /tmp/blender/blender -b -P blender_studio.py -- preview
+          set -o pipefail
+          mkdir -p build
+          xvfb-run -a -s "-screen 0 1280x1920x24" /tmp/blender/blender -b --python-exit-code 1 -P blender_studio.py -- "$RENDER_MODE" 2>&1 | tee build/render.log
       - name: Build Preview Sheet
+        if: inputs.render_mode == 'preview'
         run: |
           montage build/shot_*.png -tile 3x2 -geometry 360x640+8+8 -background "#111111" build/preview_sheet.jpg
-      - name: Render Full Animation
-        if: ${{ inputs.render_mode == 'full' }}
-        env:
-          LIBGL_ALWAYS_SOFTWARE: "1"
-        run: |
-          xvfb-run -a -s "-screen 0 1280x1920x24" /tmp/blender/blender -b -P blender_studio.py -- full
+          python3 - <<'PY'
+          import json, os
+          t=json.load(open('build/timing.json'))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write(f"## Preview ready\nMean frame: {t['mean_frame_seconds']:.1f}s. Estimated 595-frame render: {t['estimated_full_render_seconds']/60:.0f} min, plus setup/encoding. This is an estimate, not a guarantee.\n\nFull rendering requires separate approval and a new workflow dispatch.\n")
+          PY
+      - name: Burn word captions and mix original voiceover
+        if: inputs.render_mode == 'full'
+        run: python3 compose_video.py
       - name: Upload Preview
+        if: inputs.render_mode == 'preview'
         uses: actions/upload-artifact@v4
         with:
           name: Blender-Output-preview
           path: |
             build/preview_sheet.jpg
-            build/cafeteria.mp4
+            build/shot_*.png
+            build/timing.json
           if-no-files-found: error
+      - name: Upload Final Short
+        if: inputs.render_mode == 'full'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Blender-Output-full
+          path: |
+            build/final_short.mp4
+            build/timing.json
+            build/progress.json
+          if-no-files-found: error
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Blender-render-diagnostics-${{ inputs.render_mode }}
+          path: |
+            build/render.log
+            build/progress.json
+          if-no-files-found: ignore
