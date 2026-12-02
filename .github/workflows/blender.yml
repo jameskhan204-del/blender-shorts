@@ -114,7 +114,7 @@ jobs:
         env:
           MODE: ${{ inputs.mode }}
           CHUNK: ${{ matrix.chunk }}
-        run: /tmp/blender/blender -b --python-exit-code 1 -P blender_studio.py -- --mode "$MODE" --device cpu --chunk "$CHUNK" --output-dir build
+        run: /tmp/blender/blender -b --threads 1 --python-exit-code 1 -P blender_studio.py -- --mode "$MODE" --device cpu --chunk "$CHUNK" --output-dir build
       - uses: actions/upload-artifact@v4
         with:
           name: cpu-chunk-${{ matrix.chunk }}
