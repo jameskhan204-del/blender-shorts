@@ -54,13 +54,13 @@ for x in (-2.95,2.95):box('Baseboard',(x,0,.2),(.10,12,.24),white)
 box('Right front wall',(3.1,-4.2,2.3),(.2,3.6,4.6),wall);box('Right rear wall',(3.1,3.3,2.3),(.2,5.4,4.6),wall)
 box('Right under window',(3.1,-.9,.55),(.2,3.0,1.1),wall);box('Right above window',(3.1,-.9,3.85),(.2,3.0,1.5),wall)
 # Night beyond actual opening; thin glass panes are rotated open at the break-in.
-box('Night sky beyond window',(4.8,-.9,2.3),(.08,4,3.5),navy)
+box('Night sky beyond window',(8.0,-.9,2.3),(.08,9,6),navy)
 for i in range(18):
- y=-2.2+((i*47)%260)/100;z=1.25+((i*37)%200)/100;ball('Star',(4.72,y,z),(.02,.025,.025),yellow)
+ y=-2.2+((i*47)%260)/100;z=1.25+((i*37)%200)/100;ball('Star',(7.92,y,z),(.02,.025,.025),yellow)
 for y in (-2.4,.6):box('Window side',(2.98,y,2.2),(.12,.12,2.3),white)
 for z in (1.1,3.3):box('Window sill',(2.98,-.9,z),(.14,3.12,.12),white)
 # Daylight pane retracts on the night break-in, leaving the opening unobstructed.
-glass=material('Window soft glass','#8DD6EC',rough=.1);pane=empty('Opening window',(3.00,-2.37,1.15));box('Window sash',(0,1.5,1.05),(.06,2.9,2.08),glass,pane,.01)
+glass=material('Window soft glass','#8DD6EC',rough=.1);glass.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value=.85;pane=empty('Opening window',(3.00,-2.37,1.15));box('Window sash',(0,1.5,1.05),(.06,2.9,2.08),glass,pane,.01)
 # Paired doors on left wall, opening into the hallway; neither has permanent signage.
 def door(name,y,mat):
  root=empty(name,(-2.95,y,0));root.rotation_euler[2]=math.pi/2
@@ -140,23 +140,23 @@ def animate(f):
  if t>=39.5:
   q=smooth(39.5,40.2,t);twin['root'].location.z=-.45*q;twin['legs']['L'].rotation_euler[0]=q;twin['legs']['R'].rotation_euler[0]=q;twin['mouth'].scale.z=3
  if t>=36:
-  q=smooth(36,38,t);thief['root'].location=Vector((1.7+2.6*q,-.9,0.0+.3*q));thief['root'].rotation_euler[1]=-.8*q
+  q=smooth(36,38.4,t);thief['root'].location=Vector((1.55+3.6*q,-.9,1.85*q));thief['root'].rotation_euler[1]=math.pi/2*q
  # Genuine opening through wall: pane hidden for break-in, out-of-aperture glass and wall do not intersect the flight path.
- render_visibility(pane,t<24);herodoor.rotation_euler[2]=-1.15*smooth(31,32.2,t);pane.rotation_euler[2]=0
+ render_visibility(pane,t<35);herodoor.rotation_euler[2]=-1.15*smooth(31,32.2,t);pane.rotation_euler[2]=0
  for ob in herodoor.children:
   if ob.name.startswith(('Padlock','Crossed iron chain')):ob.hide_render=t>=35
  for i,o in enumerate(shields):
   q=smooth(35,37.7,t);ang=math.tau*i/24;o.hide_render=not(35<=t<38.8);o.location=(-2.0+4.5*q+.7*math.cos(ang),1.7-2.4*q,1.7+.7*math.sin(ang));o.rotation_euler[1]=ang
  # Camera positions always diagonal to the hallway axis, cut every 1.5s.
  beat=int(t/1.5)
- if t<12:poses=[((2.2,-6.7,3.1),(-.6,.3,1.8)),((2.4,-4.9,2.7),(-1,1.1,1.8))]
- elif t<24:poses=[((2.0,-5.7,2.8),(-1.3,1.3,1.9)),((2.3,-5.2,3.4),(-.5,1.5,1.9))]
- elif t<31:poses=[((2.25,-5.3,3),(.3,-.5,1.8)),((1.8,-5.2,3.3),(.2,.2,1.8))]
- elif t<39:poses=[((2.2,-5.6,3.5),(-.4,.4,1.7)),((2.4,-4.8,2.35),(-.6,.3,1.8))]
- else:poses=[((2.2,-5.8,3.0),(-.5,.1,1.6)),((2.5,-5.2,2.7),(-.3,.2,1.7))]
- pos,aim=poses[beat%2];cam.location=Vector(pos)+Vector((.08*math.sin(t*.5),.07*math.cos(t*.4),0));target.location=aim;cam.data.lens=38
+ if t<12:poses=[((1.2,-11.8,4.0),(-.2,.6,1.75)),((-1.4,-11.5,3.1),(-.2,.7,1.7))]
+ elif t<24:poses=[((1.1,-11.4,3.4),(-.7,1.2,1.8)),((-.7,-11.0,4.2),(-.6,1.4,1.8))]
+ elif t<31:poses=[((-1.4,-10.8,3.8),(.4,-.4,1.8)),((1.3,-11.0,3.0),(.3,-.3,1.8))]
+ elif t<39:poses=[((-1.8,-10.5,4.1),(.45,-.4,1.9)),((-1.0,-10.8,3.0),(.5,-.5,1.9))]
+ else:poses=[((1.1,-11.5,3.5),(-.3,.3,1.6)),((-1.0,-11.1,3.0),(-.2,.4,1.6))]
+ pos,aim=poses[beat%2];cam.location=Vector(pos)+Vector((.08*math.sin(t*.5),.07*math.cos(t*.4),0));target.location=aim;cam.data.lens=35
  for g,when in callouts:
-  active=when<=t<when+1.2;render_visibility(g,active);g.location=Vector(aim)+Vector((0,0,1.4));g.rotation_euler[2]=math.atan2(cam.location.x-g.location.x,-(cam.location.y-g.location.y))
+  active=when<=t<when+1.2;render_visibility(g,active);g.location=Vector(aim)+Vector((0,0,2.8));g.rotation_euler[2]=math.atan2(cam.location.x-g.location.x,-(cam.location.y-g.location.y))
  bpy.context.view_layer.update()
 
 frames=C['preview_frames'] if mode=='preview' else range(start,end+1)
@@ -165,6 +165,6 @@ durations=[];began=time.monotonic()
 for count,fr in enumerate(frames,1):
  then=time.monotonic();animate(fr);s.render.filepath=str(OUT/(f'shot_{fr:04d}.png' if mode=='preview' else f'animation/frame_{fr:04d}.png'))
  print(f'RENDER_START frame={fr}',flush=True);bpy.ops.render.render(write_still=True);durations.append(time.monotonic()-then);mean=sum(durations)/len(durations)
- progress={'mode':mode,'completed_frames':count,'total_frames':len(frames),'timeline_frame':fr,'mean_frame_seconds':round(mean,3),'estimated_full_render_seconds':round(mean*1121),'elapsed_seconds':round(time.monotonic()-began,2)}
+ progress={'mode':mode,'completed_frames':count,'total_frames':len(frames),'timeline_frame':fr,'mean_frame_seconds':round(mean,3),'estimated_serial_render_seconds':round(mean*1121),'estimated_four_worker_render_seconds':round(mean*281),'elapsed_seconds':round(time.monotonic()-began,2)}
  (OUT/'progress.json').write_text(json.dumps(progress,indent=2));print(f'Frame {fr}/1121 chunk {count}/{len(frames)} mean {mean:.2f}s',flush=True)
 (OUT/'timing.json').write_text(json.dumps(progress,indent=2));print('RENDER_COMPLETE',mode,flush=True)

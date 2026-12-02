@@ -59,7 +59,7 @@ jobs:
           import json, os
           t=json.load(open('build/timing.json'))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-              f.write(f"## Preview ready\nMean frame: {t['mean_frame_seconds']:.1f}s. Estimated 1121-frame render: {t['estimated_full_render_seconds']/60:.0f} min, plus setup/encoding. This is an estimate, not a guarantee.\n\nFull rendering requires separate approval and a new workflow dispatch.\n")
+              f.write(f"## Preview ready\nMean frame: {t['mean_frame_seconds']:.1f}s. Estimated four-worker rendering: {t['estimated_four_worker_render_seconds']/60:.1f} min (281 frames on the slowest-sized chunk), plus queue, setup, upload, merge and encoding. This is an estimate, not a guarantee.\n\nFull rendering requires separate approval and a new workflow dispatch.\n")
           PY
       - name: Upload Preview
         uses: actions/upload-artifact@v4
