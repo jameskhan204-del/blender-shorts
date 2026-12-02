@@ -327,13 +327,13 @@ crashseller=actor('Seller in danger',(X+1.7,-1.3,0),'blue','hair',face='fear')
 lighting(X,'Crash')
 
 collection('sunrise');X=270
-box('Warm sunrise sky',(X,5,5),(18,.1,10),'sunsky');box('Sunrise sidewalk',(X,0,-.1),(16,12,.2),'marble');sphere('Morning sun',(X,4.7,5.6),1.0,'glowgold')
-for j in range(-3,4):
- x=X+j*2.4;h=2.4+(j%3)*.6;box('Sunrise building',(x,4.0,h/2),(2.1,.5,h),'orange')
+box('Expansive open sunrise sky',(X,35,16),(120,.1,64),'sunsky');box('Outdoor asphalt sidewalk',(X,0,-.1),(36,16,.2),'road');sphere('Morning sun',(X+7,34.7,12),2.5,'glowgold')
+for j in range(-6,7):
+ x=X+j*3.0;h=2.4+(j%4)*.8;box('Sunrise building',(x,7.0,h/2),(2.4,.8,h),'orange')
  for k in range(2):
-  for z in (1,1.8):box('Sunrise window',(x+(k-.5)*.65,3.70,z),(.36,.03,.46),'glowgold')
-for x in (X-4,X+4):
- cyl('Tree trunk',(x,1.8,.8),.15,1.6,'darkwood');sphere('Tree crown',(x,1.8,2.0),.85,'grass')
+  for z in (1,1.8):box('Sunrise window',(x+(k-.5)*.65,6.58,z),(.36,.03,.46),'glowgold')
+for x in (X-7,X-3.5,X+3.5,X+7):
+ cyl('Tree trunk',(x,4.2,.8),.15,1.6,'darkwood');sphere('Tree crown',(x,4.2,2.0),.85,'grass')
 # Road and street furniture add depth to the walking route.
 box('Sunrise road',(X,-4,-.075),(18,4,.06),'road')
 for x in range(-8,9,3):box('Sunrise road marking',(X+x,-4,.0),(1.5,.12,.02),'white',bev=0)
@@ -341,7 +341,7 @@ for x in (X-3.5,X+3.5):
  box('Sunrise streetlight pole',(x,2.0,1.8),(.09,.09,3.6),'iron');box('Sunrise streetlight head',(x,2,3.65),(.48,.24,.12),'glowgold')
 sunpeople=[];suncases=[]
 for i in range(3):
- a=actor('Sunrise seller %d'%i,(X+(i-1)*1.8,0,0),['blue','teal','white'][i],['hair','blond','hair'][i],face='happy');sunpeople.append(a);suncases.append(briefcase('Sunrise silver briefcase',(.22,-.34,-1.22),'silver',a['limbs']['armR']))
+ a=actor('Sunrise seller %d'%i,(X+(i-1)*1.4,0,0),['blue','teal','white'][i],['hair','blond','hair'][i],face='happy');a['root'].scale=(.65,.65,.65);sunpeople.append(a);suncases.append(briefcase('Sunrise silver briefcase',(.05,-.34,-1.22),'silver',a['limbs']['armR']))
 lighting(X,'Sunrise',True)
 collection('camera');bpy.ops.object.camera_add();cam=place(bpy.context.object);s.camera=cam;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=36
 
@@ -366,26 +366,26 @@ shot_specs=[
  (22.75,(94.5,-6,2.8),(95.05,-2.8,2.4),50,14,0),
  (24.5,(93.4,-5.0,2.6),(90,0,1.85),38,36,0),
  (25.75,(87.6,-5.3,3.0),(90,0,1.85),36,36,0),
- (27,(2.8,-7.4,3.0),(.15,0,1.8),27,36,0),
+ (27,(-5.4,-6.6,3.0),(.15,0,1.8),26,36,0),
  (28.5,(-2.8,-7.5,3.0),(.15,0,1.8),27,36,0),
- (30,(3.1,-7.2,2.65),(.15,0,1.8),27,36,0),
+ (30,(3.9,-1.0,3.5),(-.35,.75,1.95),24,36,0),
  (31.5,(-3.2,-7.2,2.9),(.15,0,1.8),27,36,0),
  (33,(3.0,-3.0,2.9),(.98,-.03,1.38),45,36,0),
  (34.33,(3.2,-2.9,2.8),(.98,-.03,1.38),48,36,0),
  (35.67,(2.7,-3.4,3.0),(.98,-.03,1.38),45,36,0),
  (37,(-3.8,-3.8,3.2),(-.85,1.35,2.1),42,36,8),
  (38.375,(-3.2,-4.1,2.8),(-.85,1.35,2.15),43,36,-8),
- (39.75,(4.1,-4.4,3.0),(1.15,-1.45,2.0),42,36,8),
- (41.125,(3.6,-4.9,2.6),(1.15,-1.45,1.95),42,36,-8),
+ (39.75,(-3.6,.4,3.0),(1.15,-1.45,2.0),39,36,8),
+ (41.125,(-3.0,.9,2.8),(1.15,-1.45,1.95),39,36,-8),
  (42.5,(177.5,-7.5,1.0),(180.5,-.4,1.15),27,36,0),
  (43.93,(177,-7.8,1.2),(180.5,-.4,1.15),27,36,0),
  (45.37,(182.1,-7.5,1.1),(180.3,-.5,1.1),27,36,0),
  (46.8,(4.8,-6,2.8),(4.35,-2.8,2.4),50,14,0),
  (48.15,(3.8,-6,2.8),(4.35,-2.8,2.4),50,14,0),
  (49.5,(2.0,-7.4,3.2),(.10,0,1.7),27,36,0),
- (51.2,(274.2,-7.5,2.7),(270,0,1.7),27,36,0),
- (52.83,(274.8,-7.8,2.4),(270,0,1.7),27,36,0),
- (54.46,(273.8,-8.0,3.0),(270,0,1.7),27,36,0),
+ (51.2,(272.2,-8.8,2.9),(270,0,1.1),29,36,0),
+ (52.83,(272.5,-9.0,2.7),(270,0,1.1),29,36,0),
+ (54.46,(271.8,-9.0,3.1),(270,0,1.1),29,36,0),
 ]
 def set_pose(pos,target,lens,sensor,roll,frame):
  cam.location=pos;look(cam,target);cam.rotation_euler.rotate_axis('Z',math.radians(roll));cam.data.lens=lens;cam.data.sensor_height=sensor
@@ -423,6 +423,9 @@ def animate(frame):
  shop_billion_visible=27<=t<42.5 or 46.8<=t<51.2
  show(billion_shop['root'],shop_billion_visible)
  if shop_billion_visible:expression(billion_shop,'shock' if t>=40 else 'smirk')
+ if 39.75<=t<42.5:
+  # Turn the entire torso toward the clerk/counter; the head remains forward.
+  yaw(billion_shop,math.atan2(-2.0,-2.8));billion_shop['head'].rotation_euler=(0,0,0)
  if 27<=t<33:
   clerk['root'].location.x=-1.45;billion_shop['root'].location=(1.70,-1.1,0);yaw(clerk,-.22);yaw(billion_shop,.25)
  show(clerk['root'],not (33<=t<37))
@@ -443,7 +446,7 @@ def animate(frame):
  show(shopwatch,46.8<=t<49.5);show(shop200,46.8<=t<47.5);show(shopzero,47.5<=t<49.5);show(shopcrystal,49.5<=t<51.2)
  car.location=(179.25,3.3-6.3*ease(42.5,46.8,t),.45);car.rotation_euler[2]=.10*math.sin(math.pi*ease(42.5,46.8,t));expression(crashseller,'fear');crashseller['root'].location=(181.4-.9*ease(43,46.4,t),-1.8-.7*ease(43,46.4,t),-.45*ease(44,46.4,t));crashseller['root'].rotation_euler[1]=-.6*ease(44,46.4,t)
  for i,a in enumerate(sunpeople):
-  a['root'].location.x+=.2*ease(51.2,56.08,t);a['root'].location.y=-1.5*ease(51.2,56.08,t)+(i-1)*.3;walk_cycle(a,1230,1346,1.0);yaw(a,.2);expression(a,'happy')
+  a['root'].location.x+=.2*ease(51.2,56.08,t);a['root'].location.y=-1.5*ease(51.2,56.08,t);walk_cycle(a,1230,1346,1.0);yaw(a,.2);expression(a,'happy')
  bpy.context.view_layer.update()
 frames=C['preview_frames'] if mode=='preview' else range(start,end+1)
 if os.environ.get('RENDER_TEST_FRAMES'):frames=[int(x) for x in os.environ['RENDER_TEST_FRAMES'].split(',')]
