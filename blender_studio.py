@@ -95,11 +95,20 @@ area(270);cube('town hall floor',(270,2,0),(20,14,.12),M['wall']);cube('town hal
 for x in [263,266,274,277]:cyl('marble column',(x,6,2.6),.35,5.2,M['white']);cube('column cap',(x,6,5.2),(1,1,.25),M['white'])
 cube('stage',(270,4,.45),(12,3,.9),M['wood']);cube('podium',(267.2,2.5,1.2),(1.2,.8,1.5),M['navy']);cyl('microphone',(267.2,2.4,2.1),.05,.7,M['dark']);sign('TOWN HALL',270,6.7,5.8,4.5)
 cyl('emerald glass tank',(272,4,2.15),.92,3.4,M['glass']);cyl('tank energy core',(272,4,2.15),.65,2.9,M['glowgreen']);curtainL=cube('curtain left',(271.35,3.4,2.7),(1.35,.1,4),M['red']);curtainR=cube('curtain right',(272.65,3.4,2.7),(1.35,.1,4),M['red']);cube('refund console',(274,2.4,1),(1.1,.8,1.6),M['dark']);lever=cyl('red refund lever',(274,2.4,2),.08,.9,M['red']);lever.rotation_euler[1]=.6;sign('REFUND',274,1.95,1.4,1.8)
-mayor=make_character('Mayor',267.3,2.2,.9,'suit','suit','smug_grin');battery(mayor,'-99% DEBT',.01,'glowred');hallleo=make_character('Leo town hall',269,1,0,'hoodie','jeans','shock_open');hallmom=make_character('Mom restored',271,-1,0,'cardigan','navy','happy_wide');battery(hallmom,'100%',1)
+mayor=make_character('Mayor',267.3,2.2,.9,'suit','suit','smug_grin');before=set(mayor.children);battery(mayor,'12H',1);normalbar=set(mayor.children)-before;before=set(mayor.children);battery(mayor,'-99% DEBT',.01,'glowred');debtbar=set(mayor.children)-before
+for obs,initial in [(normalbar,False),(debtbar,True)]:
+ for ob in obs:
+  for t,hidden in [(1,initial),(round(42.6*FPS),not initial)]:ob.hide_render=hidden;ob.keyframe_insert('hide_render',frame=t)
+hallleo=make_character('Leo town hall',269,1,0,'hoodie','jeans','shock_open');hallmom=make_character('Mom restored',271,-1,0,'cardigan','navy','happy_wide');battery(hallmom,'100%',1)
 for j,x in enumerate([263.5,265,266.3,273,275,277]):make_character('Crowd '+str(j),x,-1.5,0,'coveralls','jeans','happy_wide',scale=.8)
 text('Zzz',(268,1.5,4),.45,M['white'])
+guard1=make_character('Guard left',266.15,2.3,.9,'coveralls','jeans','worried_glossy',scale=.84);guard2=make_character('Guard right',268.5,2.3,.9,'coveralls','jeans','worried_glossy',scale=.84)
+for guard in (guard1,guard2):
+ for t,dx in [(42.7,0),(46.7,-3.6)]:guard.location.x+=dx if t>43 else 0;guard.keyframe_insert('location',frame=round(t*FPS))
 # Back and front walls, ceiling, windows and structural detail for an enclosed clinic.
 cube('clinic front wall',(90,-10.5,2.7),(18,.2,5.4),M['wall']);cube('clinic ceiling',(90,2,5.5),(18,25,.15),M['white'])
+for x in [86,90,94]:
+ bpy.ops.object.light_add(type='AREA', location=(x,1.5,5.15)); lamp=bpy.context.object;lamp.name='Clinic soft ceiling light';lamp.data.energy=1200;lamp.data.shape='DISK';lamp.data.size=4
 # Fountain and glass balcony accents.
 cyl('civic fountain',(263.5,2,.25),1.15,.5,M['silver']);cyl('fountain water',(263.5,2,.53),.9,.06,M['tile']);cube('glass balcony',(270,6.3,3.3),(9,.07,.7),M['glass'])
 # Animated train approach, curtain rip, lever and green energy bolts.
@@ -124,7 +133,7 @@ for ob in runner.children:
 for t,x in [(42.7,267.3),(46.7,263.7)]:mayor.location.x=x;mayor.keyframe_insert('location',frame=round(t*FPS))
 for t,z in [(39.8,-.25),(41.4,0)]:hallmom.location.z=z;hallmom.keyframe_insert('location',frame=round(t*FPS))
 # Animated acting and purposeful movement, discontinuities occur only between shots.
-for obj,keys in [(runner,[(17.8,176,-.2),(23.2,176,-.2),(25,179,.0),(26,181,.0)]),(hallleo,[(26.5,264,0),(28,268,1),(30,269,1),(34,273,1.2),(37,274,1)])]:
+for obj,keys in [(runner,[(17.8,176,-.2),(23.2,176,-.2),(25,179,.0),(26,181,.0)]),(hallleo,[(26.5,264,0),(28,268,1),(30,269,1),(34,272.2,1.2),(37,272.2,1)])]:
  for t,x,y in keys:obj.location.x=x;obj.location.y=y;obj.keyframe_insert('location',frame=max(1,round(t*FPS)))
 for obj,offset in [(leo,0),(boss,4),(mom,8),(runner,1),(hallleo,3),(mayor,5)]:
  for f in range(1,END+1,6):obj.rotation_euler[2]=.025*math.sin(f*.1+offset);obj.keyframe_insert('rotation_euler',frame=f)
@@ -134,14 +143,14 @@ for f in range(1,END+1,12):red.default_value=2 if f//12%2 else .25;red.keyframe_
 # shots cut on narrated events (shorter recording than original timing); each shot is <1.6 sec.
 # camera points and compositions, cut to the story currently narrated.
 segments=[(0,4,'plaza'),(4,6.4,'atm'),(6.4,8.8,'boss'),(8.8,10.9,'workers'),(10.9,15.4,'clinic'),(15.4,17.8,'mom'),(17.8,20.8,'tracks'),(20.8,23.2,'train'),(23.2,26.9,'rescue'),(26.9,29.1,'stage'),(29.1,30.5,'mayor'),(30.5,35.1,'tank'),(35.1,37.4,'lever'),(37.4,40.1,'stagewide'),(40.1,42.8,'wake'),(42.8,47.255,'debt')]
-views={'plaza':((0,-12,7),(0,0,1.8),40),'atm':((3,-5,3.5),(2,1,1.7),46),'boss':((1.3,-5,1.2),(1.6,0,2.1),48),'workers':((-4,-5,3),(-4,3,2),38),'clinic':((90,-9,4),(90,1.8,2),36),'mom':((91,-4,2.8),(91,1,2.6),60),'tracks':((180,-8,5),(180,1,1.2),40),'train':((186,-6,3),(185,1,1.6),42),'rescue':((178,-7,3.5),(179,1,1.5),40),'stage':((269,-11,4.5),(270,3,2),37),'mayor':((267,-4,2.5),(267.3,2.2,3),48),'tank':((272,-6,4),(272,4,2.5),43),'lever':((274,-3,2.7),(274,2.4,1.8),67),'stagewide':((270,-13,6),(270,2,2),32),'wake':((271,-5,2.8),(271,-1,2),55),'debt':((267,-4,3.8),(267,2.2,3.5),50)}
+views={'plaza':((0,-12,7),(0,0,1.8),40),'atm':((3,-5,3.5),(2,1,1.7),46),'boss':((1.3,-5,1.2),(1.6,0,2.1),48),'workers':((-4,-5,3),(-4,3,2),38),'clinic':((90,-9,4),(90,1.8,2),36),'mom':((91,-4,2.8),(91,1,2.6),60),'tracks':((180,-8,5),(180,1,1.2),40),'train':((186,-6,3),(185,1,1.6),42),'rescue':((178,-7,3.5),(179,1,1.5),40),'stage':((269,-11,4.5),(270,3,2),37),'mayor':((267,-4,2.5),(267.3,2.2,3),48),'tank':((272,-6,4),(272,4,2.5),43),'lever':((274,-1.2,2.35),(274,2.4,1.8),65),'stagewide':((270,-13,6),(270,2,2),32),'wake':((271,-5,2.8),(271,-1,2),55),'debt':((267,-4,3.8),(267,2.2,3.5),50)}
 bpy.ops.object.camera_add();cam=bpy.context.object;s.camera=cam;cam.data.lens=40
 for start,end,name in segments:
  loc,target,lens=views[name];cut=start
  while cut<end-.01:
   stop=min(end,cut+1.35); f=max(1,round(cut*FPS)+1); last=max(f,round(stop*FPS)); variant=int((cut-start)/1.35)%2;loc2=(loc[0]+(.35 if variant else -.35),loc[1]+(.4 if variant else 0),loc[2]);
   for frame,shift in [(f,0),(last,.22)]:
-   cam.location=(loc2[0]+shift,loc2[1],loc2[2]);cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();
+   follow= (-3.6*max(0,min(1,(frame/FPS-42.7)/4))) if name=='debt' else 0; cam.location=(loc2[0]+shift+follow,loc2[1],loc2[2]);look=(target[0]+follow,target[1],target[2]);cam.rotation_euler=(Vector(look)-cam.location).to_track_quat('-Z','Y').to_euler();
    if name=='mom':cam.rotation_euler.rotate_axis('Z',math.radians(8))
    cam.data.lens=lens+(3 if variant else 0);cam.keyframe_insert('location',frame=frame);cam.keyframe_insert('rotation_euler',frame=frame);cam.data.keyframe_insert('lens',frame=frame)
   cut=stop
