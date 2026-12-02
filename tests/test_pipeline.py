@@ -51,10 +51,19 @@ class TestStatusHandling(unittest.TestCase):
    responses=[types.SimpleNamespace(returncode=0,stdout='',stderr=''),types.SimpleNamespace(returncode=0,stdout='has status "'+status+'"',stderr='')]
    with self.subTest(status=status),mock.patch.dict(os.environ,env),mock.patch.object(kaggle_submit,'command',side_effect=responses),mock.patch.object(kaggle_submit,'show_failure_log'),mock.patch.object(kaggle_submit.time,'sleep') as sleep:
     self.assertFalse(kaggle_submit.submit());sleep.assert_not_called()
- def test_failure_sets_output_and_nonzero_exit(self):
+ def test_queued_cutoff_starts_cpu_fallback(self):
+  env={'GITHUB_SHA':'a'*40,'RENDER_MODE':'full','GITHUB_RUN_ID':'1','GITHUB_RUN_ATTEMPT':'1','KAGGLE_USERNAME':'test'}
+  clock=[0]
+  def tick():clock[0]+=20;return clock[0]
+  def fake(args,timeout=60):
+   return types.SimpleNamespace(returncode=0,stdout=('KernelWorkerStatus.QUEUED' if args[2]=='status' else ''),stderr='')
+  with mock.patch.dict(os.environ,env),mock.patch.object(kaggle_submit,'command',side_effect=fake),mock.patch.object(kaggle_submit.time,'monotonic',side_effect=tick),mock.patch.object(kaggle_submit.time,'sleep'):
+   self.assertFalse(kaggle_submit.submit())
+  self.assertGreaterEqual(clock[0],180)
+ def test_failure_sets_output_and_triggers_fallback(self):
   with tempfile.TemporaryDirectory(dir='.tools') as folder:
    path=Path(folder)/'github-output'
-   with mock.patch.dict(os.environ,{'GITHUB_OUTPUT':str(path)}),mock.patch.object(kaggle_submit,'submit',return_value=False):self.assertEqual(kaggle_submit.main(),1)
+   with mock.patch.dict(os.environ,{'GITHUB_OUTPUT':str(path)}),mock.patch.object(kaggle_submit,'submit',return_value=False):self.assertEqual(kaggle_submit.main(),0)
    self.assertEqual(path.read_text(),'verified=false\n')
 
 class TestRunner(unittest.TestCase):

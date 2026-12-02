@@ -117,7 +117,7 @@ def main():
     except ImportError:run(sys.executable,'-m','pip','install','--no-cache-dir','Pillow')
     frames=Path('/tmp/frames');shutil.rmtree(frames,ignore_errors=True);frames.mkdir()
     working=Path('/kaggle/working');working.mkdir(parents=True,exist_ok=True)
-    run_blender([blender,'-b','--python-exit-code','1','--python','blender_studio.py','--','--mode',a.mode,'--device','gpu','--require-gpu','--output-dir',frames])
+    run_blender([blender,'-b','-t','1','--python-exit-code','1','--python','blender_studio.py','--','--mode',a.mode,'--device','gpu','--require-gpu','--output-dir',frames])
     if a.mode=='preview':
         # Existing storyboard script expects build/; use a local symlink, not copies.
         build=repo/'build'

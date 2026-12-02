@@ -2,6 +2,7 @@
 """GitHub job helper. Never prints or persists credentials in kernel code."""
 import hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
+from encode_short import EXPECTED as EXPECTED_FRAMES
 
 def command(args,timeout=60):
     return subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=timeout)
@@ -53,7 +54,7 @@ def valid_output(folder,mode,sha,run_id):
             r=command(['ffprobe','-v','error','-count_frames','-show_entries','stream=codec_type,width,height,nb_read_frames,avg_frame_rate','-of','json',str(p)],180)
             if r.returncode:return False
             streams=json.loads(r.stdout)['streams'];v=next(x for x in streams if x['codec_type']=='video')
-            if (v['width'],v['height'],v.get('nb_read_frames'),v.get('avg_frame_rate'))!=(720,1280,'1194','24/1') or not any(x['codec_type']=='audio' for x in streams):return False
+            if (v['width'],v['height'],v.get('nb_read_frames'),v.get('avg_frame_rate'))!=(720,1280,str(EXPECTED_FRAMES),'24/1') or not any(x['codec_type']=='audio' for x in streams):return False
         return True
     except (ValueError,KeyError,OSError,StopIteration,subprocess.SubprocessError):return False
 
@@ -70,14 +71,19 @@ def submit():
         (path/'bootstrap.py').write_text(bootstrap)
         start=time.monotonic();p=command(['kaggle','kernels','push','-p',str(path),'--accelerator','NvidiaTeslaT4','-t','900'],90)
         if p.returncode:print('Kaggle push failed (credentials, quota, accelerator or network); CPU fallback.',flush=True);return False
-        print('Kaggle kernel submitted; polling every 15 seconds, up to 15 minutes.',flush=True)
-        deadline=start+900;last_status=None
+        print('Kaggle kernel submitted; 180-second continuous QUEUED cutoff; overall timeout 15 minutes.',flush=True)
+        deadline=start+900;last_status=None;queued_since=None
         while time.monotonic()<deadline:
             r=command(['kaggle','kernels','status',kernel],30)
             if r.returncode:print('Kaggle status request failed; CPU fallback.',flush=True);return False
             status=parse_status(r.stdout)
             if status!=last_status:
                 print('Kaggle status:',status or 'unrecognized response',flush=True);last_status=status
+            if status=='QUEUED':
+                if queued_since is None:queued_since=time.monotonic()
+                if time.monotonic()-queued_since>=180:
+                    print('Kaggle stayed QUEUED for 180 seconds; starting CPU fallback. The remote queued kernel may still run later.',flush=True);return False
+            else:queued_since=None
             if status in ('ERROR','FAILED','CANCELLED','CANCELED','CANCELACKNOWLEDGED'):
                 print('Kaggle reached terminal failure:',status,flush=True)
                 show_failure_log(kernel,out)
@@ -96,6 +102,6 @@ def main():
     try:success=submit()
     except (Exception, KeyboardInterrupt) as e:print('Kaggle unavailable:',type(e).__name__,'CPU fallback.',flush=True)
     with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('verified='+('true' if success else 'false')+'\n')
-    # Mark the GPU job failed while its always() dependent starts CPU fallback.
-    return 0 if success else 1
+    # A handled GPU miss is not a workflow failure: verified=false triggers CPU fallback.
+    return 0
 if __name__=='__main__':sys.exit(main())

@@ -117,7 +117,7 @@ jobs:
         run: |
           mkdir -p build
           python3 -c 'from pathlib import Path; s=Path("blender_studio.py").read_text(); old="s.render.use_persistent_data=True"; assert s.count(old)==1, "Persistent-data setting not found uniquely"; Path("build/runtime_scene.py").write_text(s.replace(old,"s.render.use_persistent_data=False"))'
-          /tmp/blender/blender -b --threads 2 --python-exit-code 1 -P build/runtime_scene.py -- --mode "$MODE" --device cpu --chunk "$CHUNK" --output-dir build
+          /tmp/blender/blender -b -t 1 --python-exit-code 1 -P build/runtime_scene.py -- --mode "$MODE" --device cpu --chunk "$CHUNK" --output-dir build
       - uses: actions/upload-artifact@v4
         with:
           name: cpu-chunk-${{ matrix.chunk }}
