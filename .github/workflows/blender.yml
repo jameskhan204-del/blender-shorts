@@ -31,9 +31,18 @@ jobs:
         id: dependencies
         continue-on-error: true
         run: python3 -m pip install --disable-pip-version-check kaggle Pillow
+      - name: Install FFmpeg for full-output validation
+        id: gpu-ffmpeg
+        if: inputs.mode == 'full' && steps.dependencies.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/ffmpeg
+          curl -fsSL --retry 3 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
+          tar -xf /tmp/ffmpeg.tar.xz -C /tmp/ffmpeg --strip-components=1
+          echo /tmp/ffmpeg >> "$GITHUB_PATH"
       - name: Configure Kaggle credentials
         id: credentials
-        if: steps.dependencies.outcome == 'success'
+        if: steps.dependencies.outcome == 'success' && (inputs.mode != 'full' || steps.gpu-ffmpeg.outcome == 'success')
         continue-on-error: true
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
@@ -129,6 +138,13 @@ jobs:
           merge-multiple: true
       - name: Install output tools
         run: python3 -m pip install --disable-pip-version-check Pillow
+      - name: Install FFmpeg for full encoding
+        if: inputs.mode == 'full'
+        run: |
+          mkdir -p /tmp/ffmpeg
+          curl -fsSL --retry 3 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
+          tar -xf /tmp/ffmpeg.tar.xz -C /tmp/ffmpeg --strip-components=1
+          echo /tmp/ffmpeg >> "$GITHUB_PATH"
       - name: Merge and validate output
         env:
           MODE: ${{ inputs.mode }}
