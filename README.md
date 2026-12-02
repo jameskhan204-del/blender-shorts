@@ -1,6 +1,6 @@
 # The 99-Lock Door — preview-first Blender short
 
-This is a custom procedural R6-style suburban hallway scene with an unmodified `Roblox.mp3` narration. Total video: 1,121 frames at 24 fps (46.708333 s); original MP3 duration: 46.706939 s. `story_config.json` word timings are approximate sentence-based estimates, not forced alignment.
+This is custom procedural R6-style bedrooms, town porch, upstairs corridor and front lawn with an unmodified `Roblox.mp3` narration. Total video: 1,121 frames at 24 fps (46.708333 s); original MP3 duration: 46.706939 s. `story_config.json` word timings are approximate sentence-based estimates, not forced alignment.
 
 **Preview first; full render requires explicit user approval.** Preview produces 18 frames and a 3x6 labelled storyboard. Four-way full chunks are 1–281, 282–561, 562–841 and 842–1121; the merge upscales to 720x1280 with Lanczos and burns `captions.ass` while mixing the original MP3. Cycles CPU, 480x854, six samples, max bounces 1, diffuse 1, glossy 0, OpenImageDenoise, persistent data; official Blender 4.2.3 tarball and cache, never Snap.
 

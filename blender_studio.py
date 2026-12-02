@@ -1,165 +1,282 @@
-"""The 99-Lock Door.  Run Blender -- preview OR -- full start end.
-Built from an empty scene. Frames evaluate deterministically for matrix rendering.
+"""The 99-Lock Door: procedural narrative sets. Blender -- preview | full start end.
+All animation is evaluated from time, so arbitrary matrix chunks render identically.
 """
-import bpy,math,json,os,sys,time
+import bpy, math, json, os, sys, time
 from pathlib import Path
 from mathutils import Vector
-R=Path(__file__).resolve().parent;C=json.loads((R/'story_config.json').read_text());A=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['preview'];mode=A[0] if A else 'preview'
-if mode not in ('preview','full'):raise SystemExit('Expected preview or full')
-start=int(A[1]) if len(A)>1 else 1;end=int(A[2]) if len(A)>2 else 1121
-if not 1<=start<=end<=1121:raise SystemExit('Invalid frame range')
-OUT=Path(os.environ.get('RENDER_OUTPUT',R/'build'));OUT.mkdir(parents=True,exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene
-s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=6;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.use_adaptive_sampling=True;s.cycles.max_bounces=1;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=0
-s.render.use_persistent_data=True;s.render.resolution_x=480;s.render.resolution_y=854;s.render.resolution_percentage=int(os.environ.get('RENDER_SCALE','100'));s.render.fps=24;s.frame_start=1;s.frame_end=1121;s.render.image_settings.file_format='PNG';s.render.image_settings.color_mode='RGB'
-s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast';s.view_settings.exposure=.05
-s.world=bpy.data.worlds.new('Hall sky');s.world.use_nodes=True;BG=s.world.node_tree.nodes['Background'];BG.inputs['Strength'].default_value=.55
+R=Path(__file__).resolve().parent; C=json.loads((R/'story_config.json').read_text())
+A=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['preview']; mode=A[0]
+if mode not in ('preview','full'): raise SystemExit('Expected preview or full')
+start=int(A[1]) if len(A)>1 else 1; end=int(A[2]) if len(A)>2 else 1121
+if not 1<=start<=end<=1121: raise SystemExit('Invalid frame range')
+OUT=Path(os.environ.get('RENDER_OUTPUT',R/'build')); OUT.mkdir(parents=True,exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene
+s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=6;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.use_adaptive_sampling=True
+s.cycles.max_bounces=1;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=0;s.render.use_persistent_data=True
+s.render.resolution_x=480;s.render.resolution_y=854;s.render.resolution_percentage=int(os.environ.get('RENDER_SCALE','100'));s.render.fps=24;s.frame_start=1;s.frame_end=1121
+s.render.image_settings.file_format='PNG';s.render.image_settings.color_mode='RGB';s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast'
+s.world=bpy.data.worlds.new('Story world');s.world.use_nodes=True;world=s.world.node_tree.nodes['Background']
 
-def rgb(v):
- a=[int(v[i:i+2],16)/255 for i in (1,3,5)];return tuple(x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in a)
-def material(n,c,metal=0,rough=.42,emit=0):
- m=bpy.data.materials.new(n);m.diffuse_color=(*rgb(c),1);m.use_nodes=True;p=m.node_tree.nodes['Principled BSDF'];p.inputs['Base Color'].default_value=m.diffuse_color;p.inputs['Metallic'].default_value=metal;p.inputs['Roughness'].default_value=rough
+def rgb(h):
+ a=[int(h[i:i+2],16)/255 for i in (1,3,5)];return tuple(x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in a)
+def mat(name,color,kind='plain',metal=0,emit=0):
+ m=bpy.data.materials.new(name);m.diffuse_color=(*rgb(color),1);m.use_nodes=True;n=m.node_tree.nodes;l=m.node_tree.links;p=n.get('Principled BSDF');p.inputs['Base Color'].default_value=m.diffuse_color;p.inputs['Metallic'].default_value=metal;p.inputs['Roughness'].default_value=.48
  if emit:p.inputs['Emission Color'].default_value=m.diffuse_color;p.inputs['Emission Strength'].default_value=emit
+ if kind!='plain':
+  tex=n.new('ShaderNodeTexNoise');tex.inputs['Scale'].default_value={'wood':4,'wall':24,'cloth':85,'grass':30,'iron':36}[kind];tex.inputs['Detail'].default_value=3
+  wave=n.new('ShaderNodeTexWave');wave.wave_type='BANDS';wave.bands_direction='X';wave.inputs['Scale'].default_value=3 if kind=='wood' else 32;wave.inputs['Distortion'].default_value=4 if kind=='wood' else .7
+  mix=n.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY';mix.inputs[0].default_value=.45;l.new(tex.outputs['Fac'],mix.inputs[1]);l.new(wave.outputs['Color'],mix.inputs[2])
+  ramp=n.new('ShaderNodeValToRGB');c=rgb(color);ramp.color_ramp.elements[0].color=tuple(v*.63 for v in c)+(1,);ramp.color_ramp.elements[1].color=tuple(min(1,v*1.35+.015) for v in c)+(1,);l.new(mix.outputs['Color'],ramp.inputs[0]);l.new(ramp.outputs['Color'],p.inputs['Base Color'])
+  bump=n.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.16 if kind!='wall' else .08;bump.inputs['Distance'].default_value=.025;l.new(tex.outputs['Fac'],bump.inputs['Height']);l.new(bump.outputs['Normal'],p.inputs['Normal'])
  return m
+M={}
+for n,c,k,met,em in [('oak','#B57B48','wood',0,0),('darkwood','#694631','wood',0,0),('wall','#E6D8C8','wall',0,0),('wallblue','#B7CDD5','wall',0,0),('wallrose','#E4C7C3','wall',0,0),('cream','#F5F0DD','wall',0,0),('grass','#5A9445','grass',0,0),('iron','#536070','iron',.75,0),('gold','#E1B445','iron',.55,0),('blue','#2582C2','cloth',0,0),('white','#F4EAD8','cloth',0,0),('navy','#26374B','cloth',0,0),('red','#AE5A51','cloth',0,0),('teal','#357A78','cloth',0,0),('yellow','#E1BA65','cloth',0,0),('black','#171A23','plain',0,0),('skin','#D99A76','plain',0,0),('skin2','#AD714F','plain',0,0),('hair','#362923','plain',0,0),('blond','#D9B154','plain',0,0),('pink','#ED798A','plain',0,0),('mouth','#421921','plain',0,0),('cyan','#42EFFF','plain',0,2),('glowgold','#FFE884','plain',0,2),('glass','#B3E9FA','plain',0,0),('sky','#0D1C40','plain',0,.18)]:M[n]=mat(n,c,k,met,em)
+# The glass is a translucent pane; it is replaced with actual flying triangular shards.
+gp=M['glass'].node_tree.nodes['Principled BSDF'];gp.inputs['Transmission Weight'].default_value=.8;gp.inputs['Roughness'].default_value=.12
+SETS={}; current=None
+def collection(name):
+ global current
+ current=bpy.data.collections.new(name);s.collection.children.link(current);SETS[name]=current
+ return current
+def place(o,parent=None):
+ for c in list(o.users_collection):c.objects.unlink(o)
+ current.objects.link(o)
+ if parent:o.parent=parent
+ return o
 def empty(n,loc=(0,0,0),parent=None):
- o=bpy.data.objects.new(n,None);s.collection.objects.link(o);o.parent=parent;o.location=loc;return o
-def box(n,loc,dim,mat,parent=None,bevel=.025):
- bpy.ops.mesh.primitive_cube_add(size=1);o=bpy.context.object;o.name=n;o.parent=parent;o.location=loc;o.scale=dim;bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);o.data.materials.append(mat)
- if bevel:m=o.modifiers.new('Edge bevel','BEVEL');m.width=bevel;m.segments=2;o.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
+ o=bpy.data.objects.new(n,None);current.objects.link(o);o.parent=parent;o.location=loc;return o
+def box(n,loc,dim,m,parent=None,bev=.025):
+ bpy.ops.mesh.primitive_cube_add(size=1);o=place(bpy.context.object,parent);o.name=n;o.location=loc;o.scale=dim;bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);o.data.materials.append(M[m]);
+ if bev:
+  mod=o.modifiers.new('Soft edge','BEVEL');mod.width=bev;mod.segments=2;o.modifiers.new('Normals','WEIGHTED_NORMAL')
  return o
-def cyl(n,loc,r,d,mat,parent=None,bevel=0):
- bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=r,depth=d);o=bpy.context.object;o.name=n;o.parent=parent;o.location=loc;o.data.materials.append(mat)
- if bevel:m=o.modifiers.new('Rounded rim','BEVEL');m.width=bevel;m.segments=4;o.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
+def cyl(n,loc,r,d,m,parent=None,bev=0):
+ bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=r,depth=d);o=place(bpy.context.object,parent);o.name=n;o.location=loc;o.data.materials.append(M[m]);
+ if bev:
+  mod=o.modifiers.new('Rounded rim','BEVEL');mod.width=bev;mod.segments=4;o.modifiers.new('Normals','WEIGHTED_NORMAL')
  return o
-def ball(n,loc,dim,mat,parent=None):
- bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8);o=bpy.context.object;o.name=n;o.parent=parent;o.location=loc;o.scale=dim;o.data.materials.append(mat)
- for p in o.data.polygons:p.use_smooth=True
- return o
-def line(n,a,b,r,mat,parent=None):
- a,b=Vector(a),Vector(b);o=cyl(n,(a+b)/2,r,(b-a).length,mat,parent);o.rotation_euler=(b-a).to_track_quat('Z','Y').to_euler();return o
-def text(n,body,loc,size,mat,parent=None):
- d=bpy.data.curves.new(n,'FONT');d.body=body;d.align_x='CENTER';d.size=size;d.extrude=.008;d.bevel_depth=.002;o=bpy.data.objects.new(n,d);s.collection.objects.link(o);o.parent=parent;o.location=loc;d.materials.append(mat);return o
-wall=material('Vanilla plaster','#E8DACA');white=material('Warm white','#F8F7EF');wood=material('Oak wood','#A86E42');darkwood=material('Walnut','#654133');rug=material('Runner rug','#D2664F');navy=material('Dark sky','#10204E',emit=.1)
-blue=material('Hero hoodie','#278DD0');ivory=material('Twin ivory jacket','#F6E7CC');black=material('Ink','#141414');iron=material('Iron locks','#515D6C',metal=.6);gold=material('Metallic gold','#E9B52D',metal=.6);cyan=material('Cyan shield','#22E4FF',emit=1.2);yellow=material('Gold glow','#FFE600',emit=1.1);skin=material('Warm skin','#D89771');hair=material('Dark hair','#30241F');blond=material('Golden hair','#E4BC61');mothermat=material('Mother teal','#257D84');dadmat=material('Father burgundy','#963B4B');thiefmat=material('Thief charcoal','#26303E');tongue=material('Tongue','#E86A6A');red=material('Open mouth','#5A1010')
-# A true deep hallway runs from y=-6 to y=+6; front is open for cameras.
-box('12m wooden floor',(0,0,-.13),(6,12,.26),wood)
-for i in range(13):box('Floor seam',(0,-5.5+i*.9,.005),(6,.015,.008),darkwood,bevel=0)
-box('Long red runner',(0,-.2,.025),(1.25,9,.035),rug)
-for x in (-.53,.53):box('Rug gold trim',(x,-.2,.047),(.035,8.7,.008),gold,bevel=0)
-# Left wall with two side bedroom doors attached.
-box('Left hallway wall',(-3.1,0,2.3),(.2,12,4.6),wall)
-box('End wall',(0,6.0,2.3),(6,.2,4.6),wall)
-for x in (-2.95,2.95):box('Baseboard',(x,0,.2),(.10,12,.24),white)
-# Right wall is genuinely cut around a large openable window: no wall mesh in aperture.
-box('Right front wall',(3.1,-4.2,2.3),(.2,3.6,4.6),wall);box('Right rear wall',(3.1,3.3,2.3),(.2,5.4,4.6),wall)
-box('Right under window',(3.1,-.9,.55),(.2,3.0,1.1),wall);box('Right above window',(3.1,-.9,3.85),(.2,3.0,1.5),wall)
-# Night beyond actual opening; thin glass panes are rotated open at the break-in.
-box('Night sky beyond window',(8.0,-.9,2.3),(.08,9,6),navy)
-for i in range(18):
- y=-2.2+((i*47)%260)/100;z=1.25+((i*37)%200)/100;ball('Star',(7.92,y,z),(.02,.025,.025),yellow)
-for y in (-2.4,.6):box('Window side',(2.98,y,2.2),(.12,.12,2.3),white)
-for z in (1.1,3.3):box('Window sill',(2.98,-.9,z),(.14,3.12,.12),white)
-# Daylight pane retracts on the night break-in, leaving the opening unobstructed.
-glass=material('Window soft glass','#8DD6EC',rough=.1);glass.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value=.85;pane=empty('Opening window',(3.00,-2.37,1.15));box('Window sash',(0,1.5,1.05),(.06,2.9,2.08),glass,pane,.01)
-# Paired doors on left wall, opening into the hallway; neither has permanent signage.
-def door(name,y,mat):
- root=empty(name,(-2.95,y,0));root.rotation_euler[2]=math.pi/2
- box(name+' frame',(0,.01,1.6),(2.4,.18,3.2),gold if name=='Twin' else darkwood,root)
- d=empty(name+' hinged door',(-1.05,-.12,0),root);box(name+' panel',(1.05,0,1.6),(2.1,.18,3.05),mat,d)
- for z in (.7,1.5,2.3):box(name+' raised panel',(1.05,-.11,z),(1.65,.03,.08),gold if name=='Twin' else darkwood,d,.01)
- ball(name+' knob',(1.8,-.17,1.35),(.07,.05,.07),gold,d)
- return root,d
-heroroot,herodoor=door('Hero oak door',1.7,wood);twinroot,twindoor=door('Twin white door',-2.0,white)
-for i in range(99):
- x=.16+(i%11)*.18;z=.32+(i//11)*.30
- box('Padlock %02d'%i,(x,-.17,z),(.11,.055,.13),iron,herodoor,.012)
-for i in range(4):line('Crossed iron chain',(.05,-.22,.54+i*.62),(2.05,-.22,.72+i*.62),.028,iron,herodoor)
-# Framed art on far wall; nothing labelled as permanent title placards.
-for x in (-1.7,1.6):
- box('Picture frame',(x,5.87,2.5),(1.25,.09,1.05),darkwood)
- box('Picture canvas',(x,5.8,2.5),(1.05,.02,.85),white,bevel=.01)
- box('Picture print',(x,5.77,2.5),(.65,.02,.45),mothermat,bevel=.01)
-# Actor arms and head have independent local pivots. Faces are flush decals.
-def actor(name,pos,shirt,hairmat,role):
- root=empty(name,pos);torso=box(name+' torso',(0,0,1.49),(1,.5,1),shirt,root)
- head=empty(name+' head',(0,0,2.40),root);cyl(name+' head cylinder',(0,0,0),.42,.82,skin,head,.14)
- for x in (-.43,.43):ball(name+' ear',(x,0,0),(.07,.07,.1),skin,head)
- for x,y,z in [(-.28,0,.38),(-.13,-.12,.44),(.1,-.11,.46),(.29,0,.4),(-.16,.15,.43),(.12,.15,.45)]:
-  o=ball(name+' hair clump',(x,y,z),(.19,.16,.2),hairmat,head);o.rotation_euler[1]=x*.8
- for x in (-.14,.14):box(name+' dark eye',(x,-.405,.08),(.05,.01,.12),black,head,.02)
- mouth=box(name+' mouth',(0,-.425,-.15),(.22,.01,.035),black,head,.008)
- arms={};legs={}
- for side,sign in [('L',-1),('R',1)]:
-  a=empty(name+' shoulder '+side,(sign*.74,0,1.96),root);box(name+' sleeve',(0,0,-.43),(.48,.48,.86),shirt,a);box(name+' skin hand',(0,0,-.95),(.4,.42,.18),skin,a);arms[side]=a
-  l=empty(name+' hip '+side,(sign*.24,0,1),root);box(name+' leg',(0,0,-.50),(.48,.48,1),thiefmat if role=='thief' else darkwood,l);legs[side]=l
- if role=='hero':
-  box('Hero hoodie pocket',(0,-.268,1.25),(.55,.025,.22),blue,root)
-  for x in (-.14,.14):box('Raised hoodie drawstring',(x,-.275,1.75),(.035,.035,.3),white,root,.006)
- if role=='twin':
-  for x in (-.30,.30):box('Gold lapel',(x,-.265,1.62),(.045,.03,.5),gold,root,.008)
-  box('Twin golden tie',(0,-.27,1.54),(.1,.03,.4),gold,root,.01)
- if role=='thief':box('Black face mask',(0,-.44,-.13),(.68,.045,.20),thiefmat,head,.025)
- return {'root':root,'head':head,'arms':arms,'legs':legs,'mouth':mouth,'role':role,'home':Vector(pos)}
-hero=actor('Hero',(-1.45,1.1,0),blue,hair,'hero');twin=actor('Twin',(.45,-1.0,0),ivory,blond,'twin');mother=actor('Mother',(.75,3.4,0),mothermat,hair,'parent');father=actor('Father',(1.9,3.4,0),dadmat,hair,'parent');thief=actor('Thief',(1.7,-1.5,0),thiefmat,hair,'thief');actors=[hero,twin,mother,father,thief]
-# Floating callouts carry their own dark backing, appear only during specified 1.2s interval.
-callouts=[]
-for i,(body,when,col) in enumerate([('99 LOCKS!',13,yellow),('DANGER!',25,cyan),('KICK!',31,yellow),('SHATTER!',35,cyan),('CRASH!',38,yellow)]):
- g=empty('Callout '+body);back=box('Callout dark backing',(0,0,0),(2.9,.09,.55),black,g,.05);ob=text('Action lettering',body,(0,-.06,-.15),.36,col,g);ob.rotation_euler=(math.pi/2,0,0);callouts.append((g,when))
-shields=[]
-for i in range(24):
- o=box('Shield fragment %d'%i,(0,0,0),(.22,.05,.29),cyan if i%2 else yellow,bevel=.04);shields.append(o)
-# Warm broad light becomes blue moonlight at 24.0s.
-def light(n,pos,power,col,size,target):
- bpy.ops.object.light_add(type='AREA',location=pos);o=bpy.context.object;o.name=n;o.data.energy=power;o.data.color=col;o.data.shape='DISK';o.data.size=size;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler();return o
-key=light('Soft house lights',(0,-4,5),500,(1,.84,.68),5,(0,0,1.4));moon=light('Window moonlight',(4,-1,4),120,(.36,.58,1),3,(0,0,1.5))
-bpy.ops.object.camera_add();cam=bpy.context.object;cam.name='Diagonal narrative camera';cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=36;s.camera=cam;target=empty('Camera target');con=cam.constraints.new('TRACK_TO');con.target=target;con.track_axis='TRACK_NEGATIVE_Z';con.up_axis='UP_Y'
-def smooth(a,b,t):return max(0,min(1,(t-a)/(b-a)))
-def yaw_to(p,q):
- v=Vector(q)-Vector(p);return math.atan2(v.x,-v.y)
-def render_visibility(ob,show):
- for c in ob.children:
-  if c.type in {'MESH','FONT','CURVE'}:c.hide_render=not show
-  render_visibility(c,show)
-def animate(f):
- t=(f-1)/24;s.frame_set(f);night=t>=24;s.view_settings.exposure=-.25 if night else .05;BG.inputs['Color'].default_value=(*rgb('#687DB6' if night else '#F7E7CE'),1);BG.inputs['Strength'].default_value=.20 if night else .55;key.data.energy=200 if night else 500;key.data.color=(.55,.68,1) if night else (1,.84,.68);moon.data.energy=300 if night else 120
- for a in actors:
-  a['root'].location=a['home'].copy();a['root'].rotation_euler=(0,0,0);a['head'].rotation_euler=(0,0,0);a['mouth'].scale=(1,1,1)
-  for b in list(a['arms'].values())+list(a['legs'].values()):b.rotation_euler=(0,0,0)
-  render_visibility(a['root'],a is not thief or 24<=t<39.2)
- if t<24:
-  hero_target=twin['root'].location if t<12 else Vector((-2.95,1.7,1.5));twin_target=hero['root'].location
- else:
-  hero_target=thief['root'].location if t>=31 else Vector((-2.95,1.7,1.5));twin_target=thief['root'].location
- hero['root'].rotation_euler[2]=yaw_to(hero['root'].location,hero_target);twin['root'].rotation_euler[2]=yaw_to(twin['root'].location,twin_target)
- mother['root'].rotation_euler[2]=yaw_to(mother['root'].location,hero['root'].location);father['root'].rotation_euler[2]=yaw_to(father['root'].location,hero['root'].location)
- thief['root'].rotation_euler[2]=yaw_to(thief['root'].location,twin['root'].location)
- for a in actors:
-  a['head'].rotation_euler[2]=.08*math.sin(t*1.4+(actors.index(a)*.6))
- if 24<=t<35:thief['arms']['L'].rotation_euler[0]=.85;twin['mouth'].scale.z=3
- if 30.7<=t<32.4:hero['legs']['R'].rotation_euler[0]=-1.2*math.sin(math.pi*smooth(30.7,32.4,t))
- if t>=39.5:
-  q=smooth(39.5,40.2,t);twin['root'].location.z=-.45*q;twin['legs']['L'].rotation_euler[0]=q;twin['legs']['R'].rotation_euler[0]=q;twin['mouth'].scale.z=3
- if t>=36:
-  q=smooth(36,38.4,t);thief['root'].location=Vector((1.55+3.6*q,-.9,1.85*q));thief['root'].rotation_euler[1]=math.pi/2*q
- # Genuine opening through wall: pane hidden for break-in, out-of-aperture glass and wall do not intersect the flight path.
- render_visibility(pane,t<35);herodoor.rotation_euler[2]=-1.15*smooth(31,32.2,t);pane.rotation_euler[2]=0
- for ob in herodoor.children:
-  if ob.name.startswith(('Padlock','Crossed iron chain')):ob.hide_render=t>=35
- for i,o in enumerate(shields):
-  q=smooth(35,37.7,t);ang=math.tau*i/24;o.hide_render=not(35<=t<38.8);o.location=(-2.0+4.5*q+.7*math.cos(ang),1.7-2.4*q,1.7+.7*math.sin(ang));o.rotation_euler[1]=ang
- # Camera positions always diagonal to the hallway axis, cut every 1.5s.
- beat=int(t/1.5)
- if t<12:poses=[((1.2,-11.8,4.0),(-.2,.6,1.75)),((-1.4,-11.5,3.1),(-.2,.7,1.7))]
- elif t<24:poses=[((1.1,-11.4,3.4),(-.7,1.2,1.8)),((-.7,-11.0,4.2),(-.6,1.4,1.8))]
- elif t<31:poses=[((-1.4,-10.8,3.8),(.4,-.4,1.8)),((1.3,-11.0,3.0),(.3,-.3,1.8))]
- elif t<39:poses=[((-1.8,-10.5,4.1),(.45,-.4,1.9)),((-1.0,-10.8,3.0),(.5,-.5,1.9))]
- else:poses=[((1.1,-11.5,3.5),(-.3,.3,1.6)),((-1.0,-11.1,3.0),(-.2,.4,1.6))]
- pos,aim=poses[beat%2];cam.location=Vector(pos)+Vector((.08*math.sin(t*.5),.07*math.cos(t*.4),0));target.location=aim;cam.data.lens=35
- for g,when in callouts:
-  active=when<=t<when+1.2;render_visibility(g,active);g.location=Vector(aim)+Vector((0,0,2.8));g.rotation_euler[2]=math.atan2(cam.location.x-g.location.x,-(cam.location.y-g.location.y))
- bpy.context.view_layer.update()
+def line(n,a,b,r,m,parent=None):
+ a,b=Vector(a),Vector(b);o=cyl(n,(a+b)*.5,r,(b-a).length,m,parent);o.rotation_euler=(b-a).to_track_quat('Z','Y').to_euler();return o
+def light(n,loc,power,color,size,target):
+ bpy.ops.object.light_add(type='AREA',location=loc);o=place(bpy.context.object);o.name=n;o.data.energy=power;o.data.color=rgb(color);o.data.shape='DISK';o.data.size=size;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler();return o
+def look(o,at):o.rotation_euler=(Vector(at)-o.location).to_track_quat('-Z','Y').to_euler()
+def show(o,yes):
+ o.hide_render=not yes
+ for c in o.children:show(c,yes)
+def ease(a,b,t):return max(0,min(1,(t-a)/(b-a)))
+# Shapes generated as true round-section meshes for lock shackles and interlinked chain rings.
+def addbox(v,f,center,dim):
+ x,y,z=center;dx,dy,dz=[d/2 for d in dim];base=len(v);v.extend([(x+i*dx,y+j*dy,z+k*dz) for k in (-1,1) for j in (-1,1) for i in (-1,1)])
+ f.extend([tuple(base+i for i in q) for q in [(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]])
+def tube(v,f,points,r=.025,sides=6):
+ # parallel transported frame around a polyline, sufficient for small iron parts
+ for i,p in enumerate(points):
+  tangent=Vector(points[min(i+1,len(points)-1)])-Vector(points[max(0,i-1)]);tangent.normalize();axis=tangent.cross(Vector((0,1,0)))
+  if axis.length<.1:axis=tangent.cross(Vector((0,0,1)))
+  axis.normalize();other=tangent.cross(axis).normalized()
+  for k in range(sides):v.append(tuple(Vector(p)+r*(math.cos(k*math.tau/sides)*axis+math.sin(k*math.tau/sides)*other)))
+ base=len(v)-len(points)*sides
+ for i in range(len(points)-1):
+  for k in range(sides):f.append((base+i*sides+k,base+i*sides+(k+1)%sides,base+(i+1)*sides+(k+1)%sides,base+(i+1)*sides+k))
+def mesh_obj(name,v,f,material,parent=None):
+ mesh=bpy.data.meshes.new(name);mesh.from_pydata(v,[],f);mesh.update();o=bpy.data.objects.new(name,mesh);current.objects.link(o);o.parent=parent;mesh.materials.append(M[material]);return o
+def lockmesh(name,coords,parent=None,size=.14):
+ v=[];f=[]
+ for x,y,z in coords:
+  addbox(v,f,(x,y,z),(size,size*.45,size*.72));
+  pts=[(x-size*.32,y,z+size*.3),(x-size*.32,y,z+size*.65)]
+  pts += [(x+size*.32*math.cos(math.pi-math.pi*j/8),y,z+size*.65+size*.32*math.sin(math.pi*j/8)) for j in range(9)]
+  pts += [(x+size*.32,y,z+size*.3)]
+  tube(v,f,pts,size*.09,6)
+ return mesh_obj(name,v,f,'iron',parent)
+def chainmesh(name,parent=None):
+ v=[];f=[]
+ for row in range(9):
+  z=.36+row*.285
+  for k in range(20):
+   x=.05+k*.108;pts=[]
+   for i in range(13):
+    a=i*math.tau/12; pts.append((x+.088*math.cos(a),-.19+(.045*math.sin(a) if k%2 else 0),z+(.045*math.sin(a) if not k%2 else 0)))
+   tube(v,f,pts,.014,4)
+ return mesh_obj(name,v,f,'iron',parent)
 
+def door(name,loc,angle=0,lock_count=0,golden=False):
+ root=empty(name+' frame root',loc);root.rotation_euler[2]=angle
+ box(name+' left jamb',(-.10,0,1.6),(.16,.22,3.2),'gold' if golden else 'cream',root)
+ box(name+' right jamb',(2.20,0,1.6),(.16,.22,3.2),'gold' if golden else 'cream',root)
+ box(name+' top jamb',(1.05,0,3.2),(2.45,.22,.16),'gold' if golden else 'cream',root)
+ panel=empty(name+' panel',parent=root);box(name+' solid door',(1.05,-.03,1.58),(2.1,.16,3.08),'oak' if not golden else 'white',panel,.035)
+ for z in (.65,1.45,2.25):box(name+' inset molding',(1.05,-.13,z),(1.75,.035,.045),'gold' if golden else 'darkwood',panel,.008)
+ box(name+' handle',(1.85,-.17,1.38),(.12,.07,.12),'gold',panel,.025)
+ locks=None;chains=None
+ if lock_count:
+  if lock_count==99:
+   coords=[(.13+(i%11)*.185,-.235,.31+(i//11)*.285) for i in range(99)];locks=lockmesh('Exactly 99 heavy padlocks',coords,panel,.13);chains=chainmesh('Interlocking iron chain links',panel)
+  else:
+   coords=[(.90+i*.22,-.22,1.45) for i in range(lock_count)];locks=lockmesh(name+' padlocks',coords,panel,.23)
+ return root,panel,locks,chains
+
+def actor(name,pos,shirt='blue',hair='hair',skin='skin',face='neutral'):
+ root=empty(name,pos);box(name+' torso',(0,0,1.5),(1,.5,1),shirt,root)
+ head=empty(name+' head',(0,0,2.41),root);cyl(name+' cylindrical head',(0,0,0),.42,.82,skin,head,.14)
+ for i,(x,y,z,rx) in enumerate([(-.27,.01,.39,-.28),(-.10,-.12,.43,-.15),(.1,-.13,.45,.15),(.28,-.02,.39,.30),(-.16,.16,.4,-.16),(.16,.15,.42,.18)]):
+  h=box(name+' sculpted hair %d'%i,(x,y,z),(.25,.23,.23),hair,head,.05);h.rotation_euler[1]=rx
+ features={}
+ for exp in ('neutral','happy','fear','angry','smirk','cry'):
+  g=empty(name+' face '+exp,parent=head);features[exp]=g
+  if exp in ('happy','fear'):
+   for x in (-.15,.15):
+    # two angled strips form ^ or >< respectively
+    if exp=='happy':
+     line('happy eye',(x-.08,-.405,.06),(x,-.416,.15),.018,'black',g);line('happy eye',(x,-.416,.15),(x+.08,-.405,.06),.018,'black',g)
+    else:
+     sign=1 if x<0 else -1;line('fear eye',(x-.07,-.405,.14),(x+.07,-.405,.04),.018,'black',g);line('fear eye',(x-.07,-.405,.04),(x+.07,-.405,.14),.018,'black',g)
+  else:
+   for x in (-.15,.15):
+    box('cartoon eye',(x,-.398,.10),(.048,.018,.12),'black',g,.018)
+    if exp=='angry':
+     o=box('angry brow',(x,-.402,.20),(.14,.02,.035),'black',g,.008);o.rotation_euler[1]=-.35 if x<0 else .35
+  if exp in ('fear','cry'):
+   box('open mouth',(0,-.428,-.15),(.24,.02,.18),'mouth',g,.055);box('pink tongue',(0,-.441,-.19),(.15,.015,.06),'pink',g,.025)
+  else:
+   o=box('cartoon mouth',(0,-.427,-.16),(.23,.02,.035),'black',g,.012)
+   if exp=='smirk':o.rotation_euler[1]=-.18
+  if exp=='cry':
+   for x in (-.18,.18):box('blue tear',(x,-.42,-.04),(.045,.025,.17),'cyan',g,.022)
+ limbs={}
+ for side,sign in [('L',-1),('R',1)]:
+  arm=empty(name+' arm '+side,(sign*.74,0,1.97),root);box('square sleeve',(0,0,-.48),(.48,.48,1),shirt,arm);box('contrasting cuff',(0,-.006,-.91),(.49,.49,.12),'white',arm,.015);box('hand',(0,0,-1.04),(.38,.40,.14),skin,arm,.025)
+  leg=empty(name+' leg '+side,(sign*.25,0,1.0),root);box('square leg',(0,0,-.5),(.48,.48,1),'navy',leg);box('white shoe sole',(0,-.06,-.98),(.48,.60,.10),'white',leg,.02);limbs['arm'+side]=arm;limbs['leg'+side]=leg
+ if shirt=='blue':
+  box('hoodie pocket',(0,-.263,1.29),(.58,.025,.22),'blue',root,.01)
+  for x in (-.14,.14):box('raised white drawstring',(x,-.277,1.76),(.035,.035,.32),'white',root,.006)
+ if shirt=='white':
+  for x in (-.31,.31):box('layered gold lapel',(x,-.268,1.57),(.06,.035,.68),'gold',root,.01)
+  box('gold tie',(0,-.27,1.57),(.11,.035,.40),'gold',root,.01)
+ if name.startswith('Thief'):box('black face mask',(0,-.43,-.09),(.70,.04,.23),'black',head,.025)
+ return {'root':root,'head':head,'faces':features,'limbs':limbs,'pos':Vector(pos),'default':face}
+def expression(a,exp):
+ for k,o in a['faces'].items():show(o,k==exp)
+def yaw(a,angle):a['root'].rotation_euler[2]=angle
+
+def room(name,wallcol,rugcol,locks):
+ collection(name);box('Bedroom plank floor',(0,0,-.10),(7,7,.2),'oak');
+ for x in range(-3,4):box('Floorboard seam',(x+.5,0,.006),(.014,7,.01),'darkwood',bev=0)
+ box('Bedroom back wall',(0,3.5,2),(7,.18,4),wallcol);box('Bedroom left wall',(-3.5,0,2),(.18,7,4),wallcol);box('Bedroom right wall',(3.5,0,2),(.18,7,4),wallcol)
+ box('Molding',(0,3.39,.14),(7,.12,.23),'cream');box('Bed frame',(-2.15,1.1,.35),(1.65,2.8,.5),'darkwood');box('Bed mattress',(-2.15,1.1,.68),(1.6,2.7,.26),'white');box('Bed cover',(-2.15,.58,.83),(1.6,1.6,.12),rugcol);box('Pillow',(-2.15,1.98,.86),(1.18,.55,.18),'cream')
+ box('Desk',(2.4,1.1,.85),(1.6,1,.15),'oak')
+ for x in (1.78,3.02):
+  for y in (.72,1.48):box('Desk leg',(x,y,.42),(.1,.1,.8),'darkwood')
+ box('Poster frame',(2.15,3.35,2.5),(1.35,.06,1.12),'darkwood');box('Poster',(2.15,3.30,2.5),(1.2,.02,.96),rugcol)
+ box('Bedroom rug',(.1,-.7,.025),(2.5,1.7,.04),rugcol)
+ d=door('Bedroom door',(-1.0,3.33,0),0,locks);light('Window daylight',(1,-4,5),700,'#FFF2DF',5,(0,1,1));return d
+r1=room('bedroom_one','wallblue','blue',1)
+r2=room('bedroom_two','wallrose','red',1)
+r3=room('bedroom_three','cream','teal',3)
+kid1=actor('Kid one',(-1.5,.0,0),'red','hair');kid2=actor('Kid two',(1.55,.05,0),'teal','blond','skin2')
+# Rich twin: porch and town gathering in a bright outdoor environment.
+collection('town');box('Porch ground',(0,0,-.11),(12,10,.2),'cream');box('House facade',(0,3.5,2.4),(8,.22,4.8),'wall');box('Porch step',(0,1.5,.12),(5,1.1,.24),'oak');td=door('Spotless golden-trimmed door',(-1.05,3.33,.25),0,0,True)
+town_twin=actor('Rich twin',(.05,1.55,.25),'white','blond',face='happy')
+crowd=[actor('Townsperson %d'%i,(x,y,0),shirt,h,'skin2' if i%2 else 'skin') for i,(x,y,shirt,h) in enumerate([(-2,-1,'teal','hair'),(-1,-2.1,'red','hair'),(1.1,-2.2,'blue','blond'),(2.1,-.6,'yellow','hair')])]
+light('Bright town daylight',(-3,-4,7),950,'#FFF2DE',6,(0,1,1))
+# Upstairs corridor: cut wall around a real opening, plus decorative frames and moldings.
+collection('hall');box('Hall wood floor',(0,0,-.1),(6,12,.2),'oak')
+for y in range(-6,7):box('Floor board seam',(0,y,.008),(6,.012,.012),'darkwood',bev=0)
+box('Left hallway wall',(-3.1,0,2.25),(.2,12,4.5),'wall');box('Hall end wall',(0,6.0,2.25),(6,.2,4.5),'wall')
+for x in (-2.96,2.96):box('Hall baseboard',(x,0,.18),(.11,12,.25),'cream')
+box('Right front wall',(3.1,-3.8,2.25),(.2,4.4,4.5),'wall');box('Right back wall',(3.1,3.8,2.25),(.2,4.4,4.5),'wall');box('Wall below window',(3.1,0,.55),(.2,3.2,1.1),'wall');box('Wall above window',(3.1,0,4.1),(.2,3.2,.8),'wall')
+for y in (-1.6,1.6):box('Window vertical frame',(2.96,y,2.4),(.15,.12,2.65),'cream')
+for z in (1.1,3.7):box('Window sill',(2.96,0,z),(.15,3.3,.12),'cream')
+hallpane=box('Hall glass pane',(3,0,2.4),(.035,3.05,2.45),'glass',bev=0)
+box('Night sky',(7,0,2.8),(.1,10,6),'sky',bev=0)
+for i in range(32):
+ y=-3.5+(i*71%700)/100;z=.7+(i*53%380)/100;box('Distant star',(6.9,y,z),(.02,.035,.035),'glowgold',bev=0)
+for y in (-3,3.8):
+ box('Framed hallway art',(-2.96,y,2.5),(.08,1.2,1.0),'darkwood');box('Art canvas',(-2.90,y,2.5),(.025,1,.8),'teal')
+box('Hall runner',(0,-.3,.03),(1.2,8,.04),'red')
+hd=door('Hero oak door',(-2.94,-.6,0),math.pi/2,99)
+hero=actor('Hero',(-1.55,1.35,0),'blue','hair');twin=actor('Twin',(-.35,-.8,0),'white','blond');mom=actor('Mother',(.4,3.6,0),'teal','hair');dad=actor('Father',(1.55,3.6,0),'red','hair');thief=actor('Thief',(1.25,-.4,0),'navy','hair')
+hallkey=light('Warm hallway key',(0,-4,5.5),800,'#FFF0DA',5,(0,0,1));moon=light('Moon through window',(4,0,4),230,'#16325C',3,(0,0,1.5))
+shields=[]
+for i in range(99):
+ # Shield is a small beveled plate; an embossed colored center gives energy depth.
+ a=empty('Energy shield %02d'%i);v=[(-.12,-.025,.13),(.12,-.025,.13),(.11,-.025,-.04),(0,-.025,-.16),(-.11,-.025,-.04),(-.12,.025,.13),(.12,.025,.13),(.11,.025,-.04),(0,.025,-.16),(-.11,.025,-.04)];f=[(0,1,2,3,4),(9,8,7,6,5)]+[(j,(j+1)%5,(j+1)%5+5,j+5) for j in range(5)];mesh_obj('Pentagonal shield',v,f,'cyan' if i%2==0 else 'glowgold',a);shields.append(a)
+# Night front lawn: the exterior wall is segmented around the upstairs aperture.
+collection('exterior');box('Starry night backdrop',(0,5.0,7.2),(18,.1,8),'sky',bev=0)
+for i in range(32):
+ x=-7+(i*71%1400)/100;z=7.2+(i*47%290)/100;box('Outside star',(x,4.9,z),(.045,.02,.045),'glowgold',bev=0)
+box('Front lawn',(0,0,-.10),(14,12,.20),'grass');box('Facade left',(-3.8,3,3.5),(4.4,.25,7),'wall');box('Facade right',(3.8,3,3.5),(4.4,.25,7),'wall');box('Facade lower',(0,3,1.75),(3.2,.25,3.5),'wall');box('Facade upper',(0,3,6.5),(3.2,.25,1),'wall')
+for x in (-1.6,1.6):box('Exterior window jamb',(x,2.83,4.75),(.13,.15,2.5),'cream')
+for z in (3.5,6):box('Exterior sill',(0,2.83,z),(3.3,.15,.13),'cream')
+box('Interior through aperture',(0,3.55,4.75),(3.0,.05,2.3),'sky',bev=0)
+exthief=actor('Thief outside',(0,3.0,3.7),'navy','hair',face='fear');expression(exthief,'fear')
+shards=[]
+for i in range(24):
+ x=-1.4+(i%6)*.48;z=3.7+(i//6)*.52;v=[(-.17,0,-.13),(.18,0,-.10),(-.05,0,.19)];o=mesh_obj('Glass shard %02d'%i,v,[(0,1,2)],'glass');o.location=(x,2.75,z);shards.append((o,Vector((x,2.75,z)),i))
+light('Night lawn moonlight',(1,-3,8),600,'#507BBF',6,(0,2,3));light('Window blue bounce',(-3,-1,5),200,'#16325C',4,(0,2,4))
+# Camera is the only object outside set collections.
+collection('camera');bpy.ops.object.camera_add();cam=place(bpy.context.object);cam.name='Story camera';cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=36;s.camera=cam
+
+def animate(frame):
+ t=(frame-1)/24;s.frame_set(frame)
+ active='bedroom_one' if t<2.5 else 'bedroom_two' if t<5 else 'bedroom_three' if t<8 else 'town' if t<12.5 else 'hall' if t<36.5 or t>=39.5 else 'exterior'
+ for n,c in SETS.items():c.hide_render=n not in (active,'camera')
+ night=t>=24;s.view_settings.exposure=-.25 if night else .05;world.inputs['Color'].default_value=(*rgb('#91A7C8' if night else '#FFF5E8'),1);world.inputs['Strength'].default_value=.55 if night else .45
+ hallkey.data.energy=1100 if night else 800;hallkey.data.color=rgb('#6286C9' if night else '#FFF0DA');moon.data.energy=600 if night else 140
+ for a in [kid1,kid2,town_twin,*crowd,hero,twin,mom,dad,thief,exthief]:
+  a['root'].location=a['pos'].copy();a['root'].rotation_euler=(0,0,0);a['head'].rotation_euler=(0,0,0)
+  for o in a['limbs'].values():o.rotation_euler=(0,0,0)
+  expression(a,a['default'])
+ # A single padlock snaps down onto the first two doors.
+ for d in (r1,r2):
+  if d[2]:d[2].location.z=max(0,1.0*(1-ease(.3,.8,t%2.5)))
+ for i,k in enumerate((kid1,kid2)):
+  yaw(k,2.70 if i==0 else -2.70);k['limbs']['armR' if i==0 else 'armL'].rotation_euler[0]=-1.15
+ yaw(town_twin,-.45);expression(town_twin,'happy')
+ for i,a in enumerate(crowd):
+  yaw(a,math.pi if i%2 else 2.4);a['limbs']['armL'].rotation_euler[0]=-.75-.25*math.sin(t*4+i);a['limbs']['armR'].rotation_euler[0]=-.9;expression(a,'happy')
+ yaw(hero,-math.pi/2);yaw(twin,math.pi/2);yaw(mom,math.pi);yaw(dad,math.pi)
+ expression(mom,'angry' if 18<=t<24 else 'neutral');expression(dad,'angry' if 18<=t<24 else 'neutral');expression(twin,'smirk' if 20<=t<24 else 'fear' if 24<=t<39.5 else 'cry' if t>=39.5 else 'neutral')
+ if 20<=t<24:
+  twin['root'].location.y=-2+2*ease(20,24,t);twin['limbs']['legL'].rotation_euler[0]=.45*math.sin(t*5);twin['limbs']['legR'].rotation_euler[0]=-.45*math.sin(t*5)
+ show(hero['root'],t>=29.5);show(mom['root'],t<24);show(dad['root'],t<24);show(thief['root'],24<=t<29.5 or 34<=t<36.5);show(twin['root'],not (29.5<=t<34));
+ if not (29.5<=t<34):expression(twin,'smirk' if 20<=t<24 else 'fear' if 24<=t<39.5 else 'cry' if t>=39.5 else 'neutral')
+ if t>=29.5:expression(hero,'neutral')
+ if t<24:expression(mom,'angry' if t>=18 else 'neutral');expression(dad,'angry' if t>=18 else 'neutral')
+ if 24<=t<29.5 or 34<=t<36.5:expression(thief,'neutral')
+ yaw(thief,-math.pi/2);thief['limbs']['armL'].rotation_euler[0]=-1
+ if 29.5<=t<34:
+  hero['root'].location=Vector((-1.8,1.1,0));hero['limbs']['legR'].rotation_euler[0]=-1.35*math.sin(math.pi*ease(30.1,32.0,t))
+ q=ease(31.0,32.4,t);hd[1].location=(.65*q,-.70*q,-.25*q);hd[1].rotation_euler[1]=-.55*q
+ for o in (hd[2],hd[3]):o.hide_render=t>=34
+ hallpane.hide_render=t>=36.5
+ for i,o in enumerate(shields):
+  q=ease(34,36.5,t);ang=math.tau*i/99;r=.12+1.5*q;show(o,34<=t<36.5);o.location=(-2.2+3.1*q,r*math.cos(ang),1.7+r*.65*math.sin(ang));o.rotation_euler=(0,ang,0)
+ if t>=39.5:
+  q=ease(39.5,40.3,t);twin['root'].location=(.05,.1,-.52*q);twin['limbs']['legL'].rotation_euler[0]=1.25*q;twin['limbs']['legR'].rotation_euler[0]=1.25*q;hero['root'].location=(-1.25,.35,0);yaw(hero,1.0);yaw(twin,-1.0)
+ # Exterior action: opening exists in the wall mesh, glass splits into flying pieces.
+ q=ease(36.5,38.8,t);exthief['root'].location=(.1,3.05-4.6*q,4.55-3.95*ease(.38,1,q));exthief['root'].rotation_euler=(math.pi/2*(1-.35*ease(.38,1,q)),0,.4*ease(.38,1,q))
+ for o,pos,i in shards:
+  o.hide_render=not (36.5<=t<39.5);z=(i%4-1.5)*.55;x=(i%6-2.5)*.45;o.location=pos+Vector((x*q,-3*q,z*q-1.2*q*q));o.rotation_euler=(q*i*.21,q*i*.17,q*i*.31)
+ # Narration-matched camera cuts. All camera-target distances are greater than 2.6 m.
+ beat=int(t/1.5)%2
+ if active=='bedroom_one':pos=((2.8,-6.0,3.3) if beat else (2.1,-6.3,2.9));aim=(-.2,2,1.7)
+ elif active=='bedroom_two':pos=((-2.8,-6.1,3.0) if beat else (-2.1,-6.4,3.3));aim=(-.1,2,1.65)
+ elif active=='bedroom_three':pos=((2.4,-7.0,3.1) if beat else (-2.4,-7,3.3));aim=(0,1.0,1.6)
+ elif active=='town':pos=((5.4,-6.8,3.1) if beat else (-5.4,-6.8,3.3));aim=(0,.7,1.8)
+ elif active=='exterior':pos=((3.5,-10,4.0) if beat else (-3.5,-10,4.4));aim=(0,1.0,2.7)
+ elif t<18:
+  k=ease(12.5,18,t);pos=(1.8-1.0*k+(.5 if beat else -.5),-5.5+1.5*k,2.9+(.25 if beat else -.15));aim=(-2, .5,1.7)
+ elif t<24:pos=((3,-5.4,3.1) if beat else (2.5,-5.0,2.8));aim=(-.4,1.3,1.75)
+ elif t<29.5:pos=((1.6,-6.8,1.5) if beat else (-1.3,-6.8,1.6));aim=(.45,-.4,1.7)
+ elif t<34:pos=((1.8,-5.8,2.5) if beat else (2.1,-6.0,3.1));aim=(-1.8,.6,1.7)
+ elif t<36.5:pos=((1.8,-5.5,2.3) if beat else (2.1,-5.8,2.9));aim=(-.8,.4,1.8)
+ else:pos=((.8,-5.8,2.7) if beat else (-.5,-5.8,2.8));aim=(-.6,.25,1.65)
+ cam.location=pos;look(cam,aim);cam.data.lens=38
+ assert (Vector(pos)-Vector(aim)).length>=2.6
+ bpy.context.view_layer.update()
 frames=C['preview_frames'] if mode=='preview' else range(start,end+1)
+if os.environ.get('RENDER_TEST_FRAMES'): frames=[int(x) for x in os.environ['RENDER_TEST_FRAMES'].split(',')]
 if mode=='full':(OUT/'animation').mkdir(exist_ok=True)
 durations=[];began=time.monotonic()
 for count,fr in enumerate(frames,1):

@@ -71,6 +71,10 @@ def main():
         y = GAP + row * (cell_h + GAP)
         img = Image.open(path).convert('RGB')
         img = img.resize((PANEL_W, PANEL_H), Image.LANCZOS)
+        caption_draw = ImageDraw.Draw(img)
+        word = word.upper()
+        caption_fill = '#FFFFFF' if i % 2 == 0 else '#00FFFF'
+        caption_draw.text((PANEL_W // 2, int(PANEL_H * .82)), word, font=font, anchor='mm', fill=caption_fill, stroke_width=3, stroke_fill='#000000')
         sheet.paste(img, (x, y + LABEL_H))
         draw.rectangle([x, y, x + cell_w, y + LABEL_H], fill=LABEL_BG)
         label = f'{t:05.1f}s  {word}'
