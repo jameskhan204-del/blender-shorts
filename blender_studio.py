@@ -11,8 +11,8 @@ start=int(A[1]) if len(A)>1 else 1; end=int(A[2]) if len(A)>2 else 1346
 if not 1<=start<=end<=1346: raise SystemExit('Invalid frame range')
 OUT=Path(os.environ.get('RENDER_OUTPUT',R/'build')); OUT.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene
-s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=12;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.filter_width=1.8;s.render.filter_size=1.8;s.cycles.use_adaptive_sampling=True
-s.cycles.max_bounces=1;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=0;s.render.use_persistent_data=True
+s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=6;s.cycles.adaptive_threshold=.05;s.cycles.denoising_input_passes='RGB_ALBEDO';s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.filter_width=1.8;s.render.filter_size=1.8;s.cycles.use_adaptive_sampling=True
+s.cycles.max_bounces=1;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=0;s.cycles.transmission_bounces=2;s.render.use_persistent_data=True
 s.render.resolution_x=720;s.render.resolution_y=1280;s.render.resolution_percentage=int(os.environ.get('RENDER_SCALE','100'));s.render.fps=24;s.frame_start=1;s.frame_end=1346
 s.render.image_settings.file_format='PNG';s.render.image_settings.color_mode='RGB';s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast'
 s.world=bpy.data.worlds.new('Story world');s.world.use_nodes=True;world=s.world.node_tree.nodes['Background']
@@ -209,9 +209,9 @@ def txt(n,text,loc,size,material,parent=None):
  curve=bpy.data.curves.new(n,'FONT');curve.body=text;curve.align_x='CENTER';curve.align_y='CENTER';curve.size=size;curve.extrude=.003;o=bpy.data.objects.new(n,curve);current.objects.link(o);o.parent=parent;o.location=loc;o.rotation_euler=(math.pi/2,0,0);curve.materials.append(M[material]);return o
 
 def briefcase(n,loc,material='silver',parent=None):
- root=empty(n,loc,parent);box('Case body',(0,0,0),(.66,.23,.45),material,root,.045);box('Case band',(0,-.121,0),(.04,.015,.42),'gold' if material=='gold' else 'iron',root,.004)
- for sign in (-1,1):line('Handle upright',(sign*.15,0,.22),(sign*.15,0,.31),.015,material,root)
- line('Handle top',(-.15,0,.31),(.15,0,.31),.015,material,root);return root
+ root=empty(n,loc,parent);box('Case body',(0,0,0),(.45,.16,.32),material,root,.035);box('Case band',(0,-.085,0),(.035,.015,.30),'gold' if material=='gold' else 'iron',root,.004)
+ for sign in (-1,1):line('Handle upright',(sign*.11,0,.16),(sign*.11,0,.24),.015,material,root)
+ line('Handle top',(-.11,0,.24),(.11,0,.24),.015,material,root);return root
 
 def orb(n,pos,label=False,parent=None,r=.23):
  root=empty(n,pos,parent);sphere('Cyan time orb',(0,0,0),r,'cyan',root);cyl('Orb metal pedestal',(0,0,-r-.04),r*.8,.07,'gold',root)
@@ -248,11 +248,47 @@ seller=actor('Seller',(.75,-1.8,0),'blue','hair',face='happy');billion_shop=acto
 for a in (billion_shop,):
  for x in (-.28,.28):box('Gold suit lapel',(x,-.28,1.58),(.08,.03,.70),'gold',a['root'])
 tradeorb=orb('Seller places time orb',(.65,-.2,2.0),True,r=.22);case=briefcase('Seller cash briefcase',(1.42,-1.90,1.0));ding=txt('Bell sound','DING!',(.98,-.08,1.93),.34,'cyan')
+# Front interior backdrop used only for the rear over-the-shoulder angle.
+otswall=box('Interior entrance backdrop',(.5,-4.35,2.5),(9,.12,5),'brick')
+otsdoor=box('Interior door',(.8,-4.27,1.55),(1.5,.08,3.0),'darkwood')
+# Separate hand-and-cuff prop enables an unobstructed tabletop bell press.
+bellhand=empty('Clerk bell pressing hand',(.98,-.03,1.75));box('Bell pressing hand',(0,0,0),(.24,.26,.13),'skin',bellhand,.05);box('Bell pressing cuff',(-.30,.12,.12),(.50,.32,.24),'navy',bellhand,.04)
 lighting(0,'Shop')
 # An exterior establishing facade within the same location; camera sees it separately.
 _before_exterior=set(current.objects)
-box('Outside night alley',(0,-9,-.11),(16,10,.2),'road');box('Shop facade',(0,-4.8,2.6),(7,.2,5.2),'brick');box('Shop exterior entrance',(0,-4.92,1.6),(2.2,.08,3.2),'black');box('Neon sign backing',(0,-4.94,4.1),(5,.06,1.0),'black');txt('Exterior neon','TIME PAWN',(0,-5.0,4.1),.68,'cyan');box('Alley sky',(0,2,7.0),(16,.1,6),'sky');stars(0,1.9)
+box('Outside night alley',(0,-9,-.11),(16,10,.2),'road');box('Shop facade',(0,-4.8,2.6),(7,.2,5.2),'brick');box('Shop exterior entrance',(0,-4.92,1.6),(2.2,.08,3.2),'black');box('Neon sign backing',(0,-4.94,4.1),(5,.06,1.0),'black');txt('Exterior neon','TIME PAWN',(0,-5.0,4.1),.68,'cyan');box('Alley sky',(0,2,7.0),(60,.1,14),'sky');stars(0,1.9)
+# Customer silhouette on the pavement, deliberately unreadable as a back-facing face.
+silhouette=empty('Customer silhouette',(-1,-8,0));box('Silhouette coat',(0,0,1.3),(.70,.4,1.25),'black',silhouette,.08);sphere('Silhouette head',(0,0,2.15),.31,'black',silhouette)
+for q in (-1,1):box('Silhouette leg',(q*.18,0,.38),(.27,.33,.75),'black',silhouette,.04)
+for x in (-1.16,1.16):box('Glowing doorway edge',(x,-5.02,1.65),(.04,.04,3.3),'cyan')
 exterior_objects=set(current.objects)-_before_exterior
+# Compact watch inserts are placed as separate forearm props and shown only in inserts.
+def wrist_insert(name,loc):
+ root=empty(name,loc);box('Sleeved forearm',(-.06,0,0),(.80,.25,.24),'crimson',root,.09);sphere('Hand',(.39,0,0),.13,'skin',root)
+ band=box('Gold watch band',(.05,-.14,0),(.19,.06,.29),'gold',root,.04)
+ face=cyl('Gold watch bezel radius 0.14m',(.05,-.19,0),.14,.045,'gold',root);face.rotation_euler[0]=math.pi/2
+ face=cyl('Watch black dial',(.05,-.22,0),.115,.02,'black',root);face.rotation_euler[0]=math.pi/2
+ digits=txt('Watch digits 200 years','200 YRS',(.05,-.235,0),.052,'cyan',root)
+ zero=txt('Watch digits zero','00:00',(.05,-.238,0),.065,'redglow',root)
+ return root,digits,zero
+M['redglow']=mat('Watch red glow','#FF263A',emit=2)
+shopwatch,shop200,shopzero=wrist_insert('Shop wrist insert',(4.3,-2.8,2.4))
+# Exact transmission/roughness, closed solid faceted geometry and bevel; no wireframe.
+cm=bpy.data.materials.new('Solid translucent cyan ice');cm.use_nodes=True;ice=cm.node_tree.nodes['Principled BSDF'];ice.inputs['Base Color'].default_value=(.16,.8,.92,1);ice.inputs['Transmission Weight'].default_value=.85;ice.inputs['Roughness'].default_value=.12
+# Preserve the requested principled ice parameters while mixing a clear surface
+# for visibility under the requested single total-bounce limit.
+out=cm.node_tree.nodes['Material Output'];mix=cm.node_tree.nodes.new('ShaderNodeMixShader');tr=cm.node_tree.nodes.new('ShaderNodeBsdfTransparent');mix.inputs[0].default_value=.45;ice.inputs['Emission Color'].default_value=(.05,.8,1,1);ice.inputs['Emission Strength'].default_value=.2;cm.node_tree.links.new(ice.outputs['BSDF'],mix.inputs[1]);cm.node_tree.links.new(tr.outputs[0],mix.inputs[2]);cm.node_tree.links.new(mix.outputs[0],out.inputs['Surface'])
+shopcrystal=empty('Frozen billionaire ice shell',(1.15,-1.45,1.5))
+verts=[]
+for z,r in [(-1.5,.68),(-1.1,1.20),(.95,1.20),(1.35,.80)]:
+ for i in range(6):
+  ang=math.tau*i/6;verts.append((r*math.cos(ang),.78*r*math.sin(ang),z))
+verts.append((0,0,1.72));verts.append((0,0,-1.65));faces=[]
+for j in range(3):
+ for i in range(6):faces.append((j*6+i,j*6+(i+1)%6,(j+1)*6+(i+1)%6,(j+1)*6+i))
+for i in range(6):faces.append((18+i,18+(i+1)%6,24));faces.append(((i+1)%6,i,25))
+mesh=bpy.data.meshes.new('Closed crystal mesh');mesh.from_pydata(verts,[],faces);mesh.update();shell=bpy.data.objects.new('Solid beveled ice crystal',mesh);current.objects.link(shell);shell.parent=shopcrystal;shell.data.materials.append(cm);bevel=shell.modifiers.new('Beveled ice facets','BEVEL');bevel.width=.075;bevel.segments=2
+
 
 collection('vault'); X=90
 box('Polished marble',(X,0,-.1),(13,12,.2),'marble');box('Penthouse back wall',(X,4,3.5),(12,.2,7),'darkwood')
@@ -268,14 +304,7 @@ for x in (X-3.4,X+3.4):
 billion=actor('Billionaire vault',(X,0,0),'crimson','blond',face='smirk')
 for x in (-.30,.30):box('Gold suit lapel',(x,-.28,1.56),(.08,.03,.72),'gold',billion['root'])
 vaultcase=briefcase('Golden time vault case',(X+.9,-.3,1.05),'gold');vaultorb=orb('Orb swept into case',(X+.4,-.1,2.0),r=.18)
-# An enlarged wristwatch insert, physically in this set for a readable 45-degree cut.
-watch=empty('Hero watch insert',(X,-1.6,1.65));box('Watch band',(0,0,0),(1.35,.33,.65),'crimson',watch,.10);body=cyl('Gold watch face',(0,-.2,0),.47,.12,'gold',watch);body.rotation_euler[0]=math.pi/2;face=cyl('Glowing watch display',(0,-.27,0),.37,.05,'black',watch);face.rotation_euler[0]=math.pi/2
-watch200=txt('Watch 200 years','200 YRS',(0,-.305,0),.15,'cyan',watch);watchzero=txt('Watch zero','00:00',(0,-.305,0),.19,'cyan',watch)
-crystal=empty('Frozen crystal',(X,0,1.5))
-# A transparent cyan, faceted shell with a luminous wire rim keeps the face legible.
-cm=bpy.data.materials.new('Translucent cyan crystal');cm.use_nodes=True; nodes=cm.node_tree.nodes;nodes.clear();out=nodes.new('ShaderNodeOutputMaterial');mix=nodes.new('ShaderNodeMixShader');mix.inputs[0].default_value=.18;transparent=nodes.new('ShaderNodeBsdfTransparent');tint=nodes.new('ShaderNodeEmission');tint.inputs['Color'].default_value=(.03,.8,1,1);tint.inputs['Strength'].default_value=.4;cm.node_tree.links.new(transparent.outputs[0],mix.inputs[1]);cm.node_tree.links.new(tint.outputs[0],mix.inputs[2]);cm.node_tree.links.new(mix.outputs[0],out.inputs['Surface'])
-bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=1);shell=place(bpy.context.object,crystal);shell.name='Faceted translucent cyan crystal';shell.location=(0,0,0);shell.scale=(.9,.65,1.65);shell.data.materials.append(cm)
-bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=1.01);rim=place(bpy.context.object,crystal);rim.name='Crystal luminous edges';rim.location=(0,0,0);rim.scale=(.9,.65,1.65);rim.data.materials.append(M['cyan']);wire=rim.modifiers.new('Fine crystalline edges','WIREFRAME');wire.thickness=.018
+vaultwatch,vault200,vaultzero=wrist_insert('Vault wrist insert',(X+5.0,-2.8,2.4))
 lighting(X,'Vault',True)
 
 collection('crash');X=180
@@ -286,11 +315,11 @@ for side in (-1,1):
   x=X+side*4;box('Guardrail post',(x,y,.5),(.10,.1,1),'silver');box('Guardrail',(x,y+1.0,.8),(.12,2.1,.15),'silver')
  for y in (-3,4):
   x=X+side*5;box('Streetlight pole',(x,y,2.6),(.12,.12,5.2),'iron');box('Streetlight glowing head',(x,y,5.2),(.7,.4,.16),'glowgold')
-car=empty('Skidding car',(X-2,0,.45));box('Car chassis',(0,0,.42),(2.5,1.3,.65),'red',car,.14);box('Car cabin',(.15,0,.94),(1.2,1.2,.6),'navy',car,.10)
-for x in (-.75,.75):
- for y in (-.67,.67):
+car=empty('Skidding car',(X-2,0,.45));box('Car chassis',(0,0,.42),(1.4,2.6,.65),'red',car,.14);box('Car cabin',(0,.2,.94),(1.25,1.3,.6),'navy',car,.10)
+for x in (-.76,.76):
+ for y in (-.80,.80):
   w=cyl('Black car wheel',(x,y,.15),.28,.15,'black',car);w.rotation_euler[0]=math.pi/2
-for x in (-.8,.8):sphere('Bright headlights',(x,-.69,.5),.14,'glowgold',car)
+for x in (-.46,.46):sphere('Bright headlights',(x,-1.32,.5),.14,'glowgold',car)
 crashseller=actor('Seller in danger',(X+1.7,-1.3,0),'blue','hair',face='fear')
 lighting(X,'Crash')
 
@@ -302,52 +331,110 @@ for j in range(-3,4):
   for z in (1,1.8):box('Sunrise window',(x+(k-.5)*.65,3.70,z),(.36,.03,.46),'glowgold')
 for x in (X-4,X+4):
  cyl('Tree trunk',(x,1.8,.8),.15,1.6,'darkwood');sphere('Tree crown',(x,1.8,2.0),.85,'grass')
+# Road and street furniture add depth to the walking route.
+box('Sunrise road',(X,-4,-.075),(18,4,.06),'road')
+for x in range(-8,9,3):box('Sunrise road marking',(X+x,-4,.0),(1.5,.12,.02),'white',bev=0)
+for x in (X-3.5,X+3.5):
+ box('Sunrise streetlight pole',(x,2.0,1.8),(.09,.09,3.6),'iron');box('Sunrise streetlight head',(x,2,3.65),(.48,.24,.12),'glowgold')
 sunpeople=[];suncases=[]
 for i in range(3):
- a=actor('Sunrise seller %d'%i,(X+(i-1)*1.8,0,0),['blue','teal','white'][i],['hair','blond','hair'][i],face='happy');sunpeople.append(a);suncases.append(briefcase('Sunrise silver briefcase',(0,0,0),'silver',a['root']))
+ a=actor('Sunrise seller %d'%i,(X+(i-1)*1.8,0,0),['blue','teal','white'][i],['hair','blond','hair'][i],face='happy');sunpeople.append(a);suncases.append(briefcase('Sunrise silver briefcase',(0,-.06,-1.22),'silver',a['limbs']['armR']))
 lighting(X,'Sunrise',True)
 collection('camera');bpy.ops.object.camera_add();cam=place(bpy.context.object);s.camera=cam;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=36
 
+# Each cut has two keyed poses. At the last frame of a shot interpolation becomes
+# CONSTANT; the shot's start key interpolates LINEARLY to a 0.65 m dolly endpoint.
+# Positions and targets are world coordinates. Interior OTS uses the clerk's
+# shoulder in the foreground; his head is hidden in that one setup.
+shot_specs=[
+ (0,(-6.5,-13,7.2),(0,-4.8,2.9),30,36,0),
+ (1.75,(-4.7,-11.7,6.6),(0,-4.8,3.1),33,36,0),
+ (3.5,(-4.1,-3.1,2.9),(-.1,.45,1.5),35,36,0),
+ (5.25,(3.8,-2.7,2.8),(.1,.5,1.55),35,36,0),
+ (7,(-.65,2.9,2.65),(.7,-1.7,1.8),31,36,0),
+ (8.75,(-1.15,2.7,2.8),(.7,-1.65,1.75),31,36,0),
+ (10.5,(4.9,-5.5,1.1),(1.0,-1.8,1.7),31,36,0),
+ (12.35,(5.4,-5.7,1.0),(1.4,-2.1,1.65),31,36,0),
+ (14.2,(85.0,-4.4,3.7),(90,0,1.65),31,36,0),
+ (16.1,(85.7,-5.5,2.9),(90,0,1.65),33,36,0),
+ (18,(94.6,-5.0,.9),(90,0,1.85),35,36,0),
+ (19.5,(93.6,-5.2,1.1),(90,0,1.8),38,36,0),
+ (21,(95.5,-6,2.8),(95.05,-2.8,2.4),50,14,0),
+ (22.75,(94.5,-6,2.8),(95.05,-2.8,2.4),50,14,0),
+ (24.5,(93.4,-5.0,2.6),(90,0,1.85),38,36,0),
+ (25.75,(87.6,-5.3,3.0),(90,0,1.85),36,36,0),
+ (27,(4.2,-4.9,2.8),(.15,.0,1.7),28,36,0),
+ (28.5,(-3.9,-4.6,2.9),(.15,0,1.75),28,36,0),
+ (30,(3.6,-5.5,2.5),(.1,0,1.7),30,36,0),
+ (31.5,(-3.6,-5.2,2.7),(.1,0,1.7),30,36,0),
+ (33,(3.0,-3.0,2.9),(.98,-.03,1.38),45,36,0),
+ (34.33,(3.2,-2.9,2.8),(.98,-.03,1.38),48,36,0),
+ (35.67,(2.7,-3.4,3.0),(.98,-.03,1.38),45,36,0),
+ (37,(-3.8,-3.8,3.2),(-.85,1.35,2.1),42,36,8),
+ (38.375,(-3.2,-4.1,2.8),(-.85,1.35,2.15),43,36,-8),
+ (39.75,(4.1,-4.4,3.0),(1.15,-1.45,2.0),42,36,8),
+ (41.125,(3.6,-4.9,2.6),(1.15,-1.45,1.95),42,36,-8),
+ (42.5,(177.5,-7.5,1.0),(180.5,-.4,1.15),27,36,0),
+ (43.93,(177,-7.8,1.2),(180.5,-.4,1.15),27,36,0),
+ (45.37,(182.1,-7.5,1.1),(180.3,-.5,1.1),27,36,0),
+ (46.8,(4.8,-6,2.8),(4.35,-2.8,2.4),50,14,0),
+ (48.15,(3.8,-6,2.8),(4.35,-2.8,2.4),50,14,0),
+ (49.5,(2.0,-7.4,3.2),(.10,0,1.7),27,36,0),
+ (51.2,(274.2,-7.5,2.7),(270,0,1.7),27,36,0),
+ (52.83,(274.8,-7.8,2.4),(270,0,1.7),27,36,0),
+ (54.46,(273.8,-8.0,3.0),(270,0,1.7),27,36,0),
+]
+def set_pose(pos,target,lens,sensor,roll,frame):
+ cam.location=pos;look(cam,target);cam.rotation_euler.rotate_axis('Z',math.radians(roll));cam.data.lens=lens;cam.data.sensor_height=sensor
+ cam.keyframe_insert(data_path='location',frame=frame);cam.keyframe_insert(data_path='rotation_euler',frame=frame)
+ cam.data.keyframe_insert(data_path='lens',frame=frame);cam.data.keyframe_insert(data_path='sensor_height',frame=frame)
+def configure_camera():
+ for i,(seconds,pos,aim,lens,sensor,roll) in enumerate(shot_specs):
+  first=round(seconds*24)+1;last=(round(shot_specs[i+1][0]*24) if i+1<len(shot_specs) else 1346)
+  p=Vector(pos);a=Vector(aim);assert (p-a).length>=2.6,(i,(p-a).length)
+  direction=(a-p).normalized();side=direction.cross(Vector((0,0,1))).normalized();movement=.65*side
+  # Tracking final sellers: camera also travels backward with the subjects.
+  if sensor<20:movement=direction*.65
+  elif seconds>=51.2:movement=Vector((.32,-.57,0))
+  set_pose(p,a,lens,sensor,roll,first);set_pose(p+movement,a if sensor<20 else a+movement*.18,lens,sensor,roll,last)
+ for fc in cam.animation_data.action.fcurves:
+  for i,k in enumerate(fc.keyframe_points):k.interpolation='LINEAR' if i%2==0 else 'CONSTANT'
+ for fc in cam.data.animation_data.action.fcurves:
+  for k in fc.keyframe_points:k.interpolation='CONSTANT'
+configure_camera()
+
 def animate(frame):
  t=(frame-1)/24;s.frame_set(frame)
- active='pawnshop' if t<14 or 27<=t<37 else 'vault' if 14<=t<27 or 37<=t<43 or 46<=t<51 else 'crash' if 43<=t<46 else 'sunrise'
+ active='pawnshop' if t<14.2 or 27<=t<42.5 or 46.8<=t<51.2 else 'vault' if 14.2<=t<27 else 'crash' if 42.5<=t<46.8 else 'sunrise'
  for n,c in SETS.items():c.hide_render=n not in (active,'camera')
- for obj in exterior_objects:obj.hide_render=not (frame<102)
+ for obj in exterior_objects:obj.hide_render=not (t<3.5)
+ show(otswall,7<=t<10.5);show(otsdoor,7<=t<10.5)
+ silhouette.location=(-1+0.9*ease(0,3.5,t),-8+1.5*ease(0,3.5,t),0)
  s.view_settings.exposure=.1 if active=='sunrise' else -.2;world.inputs['Color'].default_value=(*rgb('#FFD7A2' if active=='sunrise' else '#879EBF'),1);world.inputs['Strength'].default_value=.6 if active=='sunrise' else .45
  for a in (clerk,seller,billion_shop,billion,crashseller,*sunpeople):
   a['root'].location=a['pos'].copy();a['root'].rotation_euler=(0,0,0);a['head'].rotation_euler=(.035*math.sin(t*2),0,0)
   for o in a['limbs'].values():o.rotation_euler=(0,0,0)
   expression(a,a['default'])
- show(seller['root'],7<=t<14);expression(seller,'happy');show(billion_shop['root'],27<=t<37);expression(billion_shop,'smirk')
- if 7<=t<14:
-  seller['root'].location.x=.75+1.2*ease(11,14,t);seller['root'].location.y=-1.8-.5*ease(11,14,t);walk_cycle(seller,193,336,1.0);yaw(seller,.2)
- show(tradeorb,7<=t<11);tradeorb.location.z=2.0-.47*ease(7.5,8.7,t);show(case,9.2<=t<14);case.location=(1.42+1.2*ease(11,14,t),-1.90-.5*ease(11,14,t),1.0)
+ show(seller['root'],7<=t<14.2);expression(seller,'happy');show(billion_shop['root'],27<=t<42.5 or 46.8<=t<51.2)
+ expression(billion_shop,'shock' if t>=40 else 'smirk')
+ show(clerk['root'],not (33<=t<37));expression(clerk,'smirk')
+ if 7<=t<10.5:show(clerk['head'],False)
+ show(bellhand,33<=t<37);bellhand.location.z=1.75-.18*ease(33.4,34.2,t)
+ if 33<=t<37:show(billion_shop['root'],False)
+ if 7<=t<10.5:yaw(seller,math.pi-.32)
+ if 10.5<=t<14.2:
+  seller['root'].location.x=.75+.65*ease(10.5,14.2,t);seller['root'].location.y=-1.8-1.15*ease(10.5,14.2,t);walk_cycle(seller,253,341,1.0);yaw(seller,.3)
+ show(tradeorb,7<=t<10.5);tradeorb.location.z=2.0-.47*ease(7.5,8.7,t)
+ show(case,10.5<=t<14.2);case.location=(1.5+.65*ease(10.5,14.2,t),-2.0-1.15*ease(10.5,14.2,t),.95+.15*math.sin(t*math.tau))
  clerk['limbs']['armR'].rotation_euler[0]=-.9*ease(33,34,t) if 33<=t<37 else 0
  for r in ripple:show(r,34<=t<37)
  show(ding,34<=t<37)
- billion['limbs']['armR'].rotation_euler[0]=-.9*math.sin(math.pi*ease(14,21,t));vaultorb.location.x=90+.4+.5*ease(14,21,t);vaultorb.location.z=2.0-.8*ease(14,21,t)
- expression(billion,'shock' if t>=39 else 'smirk');show(watch,21<=t<27 or 1145<=frame<1185);show(watch200,21<=t<27);show(watchzero,1145<=frame<1185);show(crystal,47.0<=t<51)
- car.location.x=178+5*ease(43,46,t);car.rotation_euler[2]=.35*math.sin(math.pi*ease(43,46,t));expression(crashseller,'fear')
+ billion['limbs']['armR'].rotation_euler[0]=-.9*math.sin(math.pi*ease(14.2,21,t));vaultorb.location.x=90+.4+.5*ease(14.2,21,t);vaultorb.location.z=2.0-.8*ease(14.2,21,t)
+ show(vaultwatch,21<=t<24.5);show(vault200,21<=t<24.5);show(vaultzero,False)
+ show(shopwatch,46.8<=t<49.5);show(shop200,46.8<=t<47.5);show(shopzero,47.5<=t<49.5);show(shopcrystal,49.5<=t<51.2)
+ car.location=(179.25,3.3-6.3*ease(42.5,46.8,t),.45);car.rotation_euler[2]=.10*math.sin(math.pi*ease(42.5,46.8,t));expression(crashseller,'fear');crashseller['root'].location=(181.4-.9*ease(43,46.4,t),-1.8-.7*ease(43,46.4,t),-.45*ease(44,46.4,t));crashseller['root'].rotation_euler[1]=-.6*ease(44,46.4,t)
  for i,a in enumerate(sunpeople):
-  a['root'].location.x+=.8*ease(51,56.08,t);a['root'].location.y=-.45*ease(51,56.08,t);walk_cycle(a,1225,1346,1.0);yaw(a,.15);expression(a,'happy');suncases[i].location=(.82,-.48,.95)
- # Hard-cut boundaries, all full shots 1.33–1.75 seconds; last is a short tail.
- cut_frames=[1,35,68,102,135,169,203,236,270,303,337,371,404,438,471,505,541,577,613,649,685,721,757,793,825,857,889,925,961,997,1033,1069,1105,1145,1185,1225,1261,1297,1333]
- beat=sum(frame>=x for x in cut_frames)%2
- if frame<35:pos=(2,-13,3.0);aim=(0,-4.8,3.1);lens=32
- elif frame<102:pos=((1 if beat else -1),-11,3.8);aim=(0,-4.8,3.3);lens=27
- elif frame<169:pos=((.7 if beat else -.7),-4.6,2.8);aim=(0,.5,1.5);lens=48
- elif t<14:pos=((1.3 if beat else -.9),-7.3,3.0);aim=(0,0,1.65);lens=29
- elif t<21:pos=((91.1 if beat else 89),-7.0,3.1);aim=(90,0,1.7);lens=38
- elif t<27:pos=((92.8 if beat else 87.3),-5.6,3.3);aim=(90,-1.6,1.65);lens=55
- elif t<33:pos=((1.0 if beat else -1),-7.2,3.1);aim=(0,0,1.7);lens=29
- elif t<37:pos=((1 if beat else -.5),-5.6,2.8);aim=(.4,.5,1.65);lens=34
- elif t<43:pos=((90.8 if beat else 89.3),-5.7,2.9);aim=(90,0,1.9);lens=43
- elif t<46:pos=((181.5 if beat else 178.5),-8.0,3.5);aim=(180,0,1.3);lens=35
- elif frame<1145:pos=((90.7 if beat else 89.3),-5.7,2.9);aim=(90,0,1.9);lens=43
- elif frame<1185:pos=((92.7 if beat else 87.3),-5.6,3.3);aim=(90,-1.6,1.65);lens=55
- elif t<51:pos=((90.9 if beat else 89.2),-6.4,3.3);aim=(90,0,1.7);lens=42
- else:pos=((271 if beat else 269),-8,3.5);aim=(270,0,1.5);lens=23
- cam.location=pos;look(cam,aim);cam.data.lens=lens;assert (Vector(pos)-Vector(aim)).length>=2.6
+  a['root'].location.x+=.2*ease(51.2,56.08,t);a['root'].location.y=-1.5*ease(51.2,56.08,t)+(i-1)*.3;walk_cycle(a,1230,1346,1.0);yaw(a,.2);expression(a,'happy')
  bpy.context.view_layer.update()
 frames=C['preview_frames'] if mode=='preview' else range(start,end+1)
 if os.environ.get('RENDER_TEST_FRAMES'):frames=[int(x) for x in os.environ['RENDER_TEST_FRAMES'].split(',')]
