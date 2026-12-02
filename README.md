@@ -1,7 +1,7 @@
 # The 99-Lock Door — preview-first Blender short
 
-This is custom procedural R6-style bedrooms, town porch, upstairs corridor and front lawn with an unmodified `Roblox.mp3` narration. Total video: 1,121 frames at 24 fps (46.708333 s); original MP3 duration: 46.706939 s. `story_config.json` word timings are approximate sentence-based estimates, not forced alignment.
+Procedural bedrooms, town square, upstairs hallway and front lawn. Full original narration, 1,121 frames at 24 fps. Caption timings are approximate, not forced-aligned.
 
-**Preview first; full render requires explicit user approval.** Preview produces 18 frames and a 3x6 labelled storyboard. Twelve full chunks cover all 1,121 frames with 93 or 94 frames each; the merge upscales to 720x1280 with Lanczos and burns `captions.ass` while stream-copying the original MP3 audio without retiming or re-encoding. Cycles CPU, 480x854, 10 samples, max bounces 1, diffuse 1, glossy 0, no per-frame denoising, 1.8 pixel filter, persistent data; FFmpeg hqdn3d temporal denoise; official Blender 4.2.3 tarball and cache, never Snap.
+Preview first; full rendering requires explicit approval. The full workflow has 16 contiguous chunks of 70 or 71 frames. Native 720×1280 Cycles CPU, 12 samples, OpenImageDenoise, persistent data, AgX High Contrast. The merge burns one-word captions and copies the original MP3 stream without retiming or re-encoding. Official Blender 4.2.3, never Snap.
 
-A contact sheet does not validate animation continuity, lip-sync or collision-free motion. Render estimates depend on the current GitHub runner, scene and pipeline overhead. The four-minute target is not guaranteed.
+Render time depends on runner speed and concurrency; preview sample extrapolations exclude queue, setup, uploads, merge and encoding. A contact sheet cannot prove continuous walk cycles, collision-free action or exact caption sync.

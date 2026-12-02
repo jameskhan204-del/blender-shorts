@@ -59,7 +59,7 @@ jobs:
           import json, os
           t=json.load(open('build/timing.json'))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-              f.write(f"## Preview ready\nMean frame: {t['mean_frame_seconds']:.1f}s. Estimated twelve-worker rendering: {t['estimated_twelve_worker_render_seconds']/60:.1f} min (at most 94 frames per chunk), plus queue, setup, upload, merge and encoding. This is an estimate, not a guarantee.\n\nFull rendering requires separate approval and a new workflow dispatch.\n")
+              f.write(f"## Preview ready\nMean frame: {t['mean_frame_seconds']:.1f}s. Estimated sixteen-worker rendering: {t['estimated_sixteen_worker_render_seconds']/60:.1f} min (at most 71 frames per chunk), plus queue, setup, upload, merge and encoding. This is an estimate, not a guarantee.\n\nFull rendering requires separate approval and a new workflow dispatch.\n")
           PY
       - name: Upload Preview
         uses: actions/upload-artifact@v4
@@ -87,7 +87,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chunk: [1,2,3,4,5,6,7,8,9,10,11,12]
+        chunk: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]
     env:
       PYTHONUNBUFFERED: "1"
       XDG_CACHE_HOME: /tmp/render-cache
@@ -118,8 +118,8 @@ jobs:
           CHUNK: ${{ matrix.chunk }}
         run: |
           set -o pipefail
-          start=$(( (CHUNK-1)*1121/12+1 ))
-          end=$(( CHUNK*1121/12 ))
+          start=$(( (CHUNK-1)*1121/16+1 ))
+          end=$(( CHUNK*1121/16 ))
           echo "Chunk $CHUNK covers frames $start through $end"
           mkdir -p build/animation
           xvfb-run -a -s "-screen 0 1280x1920x24" /tmp/blender/blender -b --python-exit-code 1 -P blender_studio.py -- full "$start" "$end" 2>&1 | tee build/render.log
@@ -179,11 +179,11 @@ jobs:
                   pass
           if vals:
               mean=sum(v['mean_frame_seconds'] for v in vals)/len(vals)
-              out={'mode':'full','chunks':len(vals),'mean_frame_seconds':round(mean,3),'estimated_serial_render_seconds':round(mean*1121),'estimated_twelve_worker_render_seconds':round(mean*94),'chunk_timings':vals}
+              out={'mode':'full','chunks':len(vals),'mean_frame_seconds':round(mean,3),'estimated_serial_render_seconds':round(mean*1121),'estimated_sixteen_worker_render_seconds':round(mean*71),'chunk_timings':vals}
               json.dump(out, open('build/timing.json','w'), indent=2)
               print(out)
           PY
-      - name: Upscale, burn captions, and mix voiceover
+      - name: Burn captions and mix voiceover
         run: python3 compose_video.py
       - name: Upload Final Short
         uses: actions/upload-artifact@v4
