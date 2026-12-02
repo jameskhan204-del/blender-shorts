@@ -312,7 +312,7 @@ def animate(frame):
  t=(frame-1)/24;s.frame_set(frame)
  active='pawnshop' if t<14 or 27<=t<37 else 'vault' if 14<=t<27 or 37<=t<43 or 46<=t<51 else 'crash' if 43<=t<46 else 'sunrise'
  for n,c in SETS.items():c.hide_render=n not in (active,'camera')
- for obj in exterior_objects:obj.hide_render=not (t<4)
+ for obj in exterior_objects:obj.hide_render=not (frame<102)
  s.view_settings.exposure=.1 if active=='sunrise' else -.2;world.inputs['Color'].default_value=(*rgb('#FFD7A2' if active=='sunrise' else '#879EBF'),1);world.inputs['Strength'].default_value=.6 if active=='sunrise' else .45
  for a in (clerk,seller,billion_shop,billion,crashseller,*sunpeople):
   a['root'].location=a['pos'].copy();a['root'].rotation_euler=(0,0,0);a['head'].rotation_euler=(.035*math.sin(t*2),0,0)
@@ -326,15 +326,16 @@ def animate(frame):
  for r in ripple:show(r,34<=t<37)
  show(ding,34<=t<37)
  billion['limbs']['armR'].rotation_euler[0]=-.9*math.sin(math.pi*ease(14,21,t));vaultorb.location.x=90+.4+.5*ease(14,21,t);vaultorb.location.z=2.0-.8*ease(14,21,t)
- expression(billion,'shock' if t>=39 else 'smirk');show(watch,21<=t<27 or 47<=t<48);show(watch200,21<=t<27);show(watchzero,47<=t<48);show(crystal,47.0<=t<51)
+ expression(billion,'shock' if t>=39 else 'smirk');show(watch,21<=t<27 or 1145<=frame<1185);show(watch200,21<=t<27);show(watchzero,1145<=frame<1185);show(crystal,47.0<=t<51)
  car.location.x=178+5*ease(43,46,t);car.rotation_euler[2]=.35*math.sin(math.pi*ease(43,46,t));expression(crashseller,'fear')
  for i,a in enumerate(sunpeople):
   a['root'].location.x+=.8*ease(51,56.08,t);a['root'].location.y=-.45*ease(51,56.08,t);walk_cycle(a,1225,1346,1.0);yaw(a,.15);expression(a,'happy');suncases[i].location=(.82,-.48,.95)
- # Repeated hard cuts every 36 frames (1.5s); each camera is front-facing.
- beat=int(frame//36)%2
- if t<2:pos=(2,-13,3.0);aim=(0,-4.8,3.1);lens=32
- elif t<4:pos=((1 if beat else -1),-11,3.8);aim=(0,-4.8,3.3);lens=27
- elif t<7:pos=((.7 if beat else -.7),-4.6,2.8);aim=(0,.5,1.5);lens=48
+ # Hard-cut boundaries, all full shots 1.33–1.75 seconds; last is a short tail.
+ cut_frames=[1,35,68,102,135,169,203,236,270,303,337,371,404,438,471,505,541,577,613,649,685,721,757,793,825,857,889,925,961,997,1033,1069,1105,1145,1185,1225,1261,1297,1333]
+ beat=sum(frame>=x for x in cut_frames)%2
+ if frame<35:pos=(2,-13,3.0);aim=(0,-4.8,3.1);lens=32
+ elif frame<102:pos=((1 if beat else -1),-11,3.8);aim=(0,-4.8,3.3);lens=27
+ elif frame<169:pos=((.7 if beat else -.7),-4.6,2.8);aim=(0,.5,1.5);lens=48
  elif t<14:pos=((1.3 if beat else -.9),-7.3,3.0);aim=(0,0,1.65);lens=29
  elif t<21:pos=((91.1 if beat else 89),-7.0,3.1);aim=(90,0,1.7);lens=38
  elif t<27:pos=((92.8 if beat else 87.3),-5.6,3.3);aim=(90,-1.6,1.65);lens=55
@@ -342,8 +343,8 @@ def animate(frame):
  elif t<37:pos=((1 if beat else -.5),-5.6,2.8);aim=(.4,.5,1.65);lens=34
  elif t<43:pos=((90.8 if beat else 89.3),-5.7,2.9);aim=(90,0,1.9);lens=43
  elif t<46:pos=((181.5 if beat else 178.5),-8.0,3.5);aim=(180,0,1.3);lens=35
- elif t<47:pos=((90.7 if beat else 89.3),-5.7,2.9);aim=(90,0,1.9);lens=43
- elif t<48:pos=((92.7 if beat else 87.3),-5.6,3.3);aim=(90,-1.6,1.65);lens=55
+ elif frame<1145:pos=((90.7 if beat else 89.3),-5.7,2.9);aim=(90,0,1.9);lens=43
+ elif frame<1185:pos=((92.7 if beat else 87.3),-5.6,3.3);aim=(90,-1.6,1.65);lens=55
  elif t<51:pos=((90.9 if beat else 89.2),-6.4,3.3);aim=(90,0,1.7);lens=42
  else:pos=((271 if beat else 269),-8,3.5);aim=(270,0,1.5);lens=23
  cam.location=pos;look(cam,aim);cam.data.lens=lens;assert (Vector(pos)-Vector(aim)).length>=2.6

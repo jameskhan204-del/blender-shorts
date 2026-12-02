@@ -42,9 +42,13 @@ jobs:
       - name: Install CPU render and storyboard dependencies
         run: |
           python3 -m pip install --user pillow
-          ffmpeg -version | head -n 1
           /tmp/blender/blender --version
-          python3 compose_video.py --validate-only
+          python3 - <<'PY'
+          import hashlib, json
+          c=json.load(open('story_config.json'))
+          assert c['frame_count']==1346 and c['fps']==24
+          assert hashlib.md5(open('Roblox.mp3','rb').read()).hexdigest()==c['audio']['md5']
+          PY
       - name: Render 18-frame preview
         env:
           GITHUB_TOKEN: ${{ github.token }}
