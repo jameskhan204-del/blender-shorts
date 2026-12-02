@@ -113,8 +113,6 @@ def make_character(name,x,y,z,body='hero_jacket',pants='hero_denim',expression='
  else:
   part(cube(name+' hair cap',(0,0,2.49),(.71,.59,.18),M[hair],.08))
   if hair=='brown':part(cube(name+' hair bun',(0,.28,2.46),(.33,.3,.3),M[hair],.12))
-  if body in ('worker_suit','guard_suit'):
-   part(cube(name+' visor cap',(0,0,2.53),(.75,.6,.16),M['navy'],.04));part(cube(name+' visor',(0,-.36,2.49),(.65,.25,.06),M['dark']))
  return root
 def swap_faces(root, schedule):
  first=next(o for o in root.children if o.name.startswith('face.')); orig=first['expression']; names={e for _,e in schedule};names.add(orig); planes={orig:first}
@@ -156,6 +154,8 @@ for side in [-1,1]:
   cube('locker handle',(x-side*.30,y-.35,1.55),(.05,.07,.3),M['silver'],.01)
 cube('corridor end door',(0,7.85,1.6),(2,.12,3.2),M['wood']);cube('door glass',(0,7.75,2.1),(.7,.04,1.05),M['glass'])
 hc=actor('HERO hallway',(1.1,1,0),scale=1.22,target=(-1,2,0));sc=actor('Sneaky hallway',(-1,2,0),body='guard_suit',pants='navy',hair='blonde',expression='evil_scheming',target=(1,1,0))
+for t,scal in [(0,1),(2.8,1),(3.2,.88)]:
+ sc.scale=(scal,)*3;sc.keyframe_insert('scale',frame=max(1,round(t*FPS)))
 # exam classroom, and principal office offset in y but both at x=90
 room(90,0)
 cube('chalkboard',(90,7.72,3.1),(7,.10,2.4),M['chalk']);text('FINAL EXAM',(90,7.63,3.4),.35,M['white'])
@@ -181,13 +181,15 @@ for x in [171,172,173,187,188,189]:cube('red curtain folds',(x,9.55,4),(1.25,.45
 for i in range(4):cube('stage stair',(180,1.3+i*.32,(i+1)*.1),(3,1,.2*(i+1)),M['wood'])
 line3('chrome microphone stand',(180,4,.8),(180,4,2.8),.035,M['chrome']);cyl('microphone base',(180,4,.84),.35,.08,M['dark']);mic=cyl('microphone head',(180,4,2.91),.11,.27,M['chrome'])
 bpy.ops.object.light_add(type='SPOT',location=(180,3,7.5));spot=bpy.context.object;spot.data.energy=1100;spot.data.spot_size=math.radians(55);spot.rotation_euler=(0,0,0)
-ha=actor('HERO auditorium',(178.4,4,.8),scale=1.22,target=(181,5,.8));sa=actor('Sneaky auditorium',(181,5,.8),body='guard_suit',pants='navy',hair='blonde',expression='nervous_sweat',target=(178.4,4,.8));pa=actor('Principal auditorium',(184,5,.8),body='boss_suit',pants='dark',hair='gray',expression='neutral_smile',target=(178.4,4,.8));glasses(pa)
+ha=actor('HERO auditorium',(176.8,4,.8),scale=1.22,target=(181,5,.8));sa=actor('Sneaky auditorium',(181,5,.8),body='guard_suit',pants='navy',hair='blonde',expression='nervous_sweat',target=(176.8,4,.8));pa=actor('Principal auditorium',(184,5,.8),body='boss_suit',pants='dark',hair='gray',expression='neutral_smile',target=(176.8,4,.8));glasses(pa)
 for t,scale in [(0,.88),(28.57,.88),(28.78,.65),(31.21,.65),(31.42,.42),(33.59,.42),(34.67,.28)]:
  sa.scale=(scale,)*3;sa.keyframe_insert('scale',frame=max(1,round(t*FPS)))
 # Oversized garment stays independently sized as body shrinks; cloth-like folds are staged around him.
 for side in [-1,1]:
- cuff=cube('hanging blazer cuff',(181+side*.53,5,1.57),(.32,.45,1.05),M['blazer'])
- for t,z,sz in [(0,1.57,1),(28.57,1.57,1),(28.78,1.4,1),(31.21,1.4,1),(31.42,1.16,.8),(34.67,1.02,.4)]:cuff.location.z=z;cuff.scale=(sz,sz,sz);cuff.keyframe_insert('location',frame=max(1,round(t*FPS)));cuff.keyframe_insert('scale',frame=max(1,round(t*FPS)))
+ cuff=cube('hanging blazer cuff',(181+side*.57,5,1.72),(.32,.45,1.05),M['blazer'])
+ for t,body,cloth in [(0,.88,.88),(28.57,.88,.88),(28.78,.65,.75),(31.21,.65,.75),(31.42,.42,.52),(34.67,.28,.35)]:
+  cuff.location=(181+side*.65*body,5,.8+1.05*body);cuff.scale=(cloth,cloth,cloth)
+  cuff.keyframe_insert('location',frame=max(1,round(t*FPS)));cuff.keyframe_insert('scale',frame=max(1,round(t*FPS)))
 for j in range(5):
  o=cube('collapsed cloth fold',(181+(j-2)*.32,5,.86),(.42,1.05,.12+j*.025),M['blazer'],.08)
  for t,hide in [(0,True),(34.67,False)]:o.hide_render=hide;o.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
@@ -196,17 +198,31 @@ for i in range(12):
  x=174+(i%6)*2.4;y=-7+(i//6)*2.1
  cube('auditorium seat',(x,y,.48),(1,.8,.95),M['curtain']);person=actor('student %02d'%i,(x,y,.48),body='worker_suit',pants='navy',hair='brown' if i%2 else 'dark',expression='surprised_gasp',scale=.65,target=(180,5,.8))
 # The principal approaches to clear the hero's name during the closing shot.
-for t,pos in [(38.73,(184,5,.8)),(40.1,(180.25,5,.8))]:
+for t,pos in [(38.73,(184,5,.8)),(40.1,(178.65,5,.8))]:
  pa.location=pos;pa.keyframe_insert('location',frame=round(t*FPS))
 # Linear transforms keep motion consistent inside a shot.
 for ob in [sof,sa,pa]:
  if ob.animation_data and ob.animation_data.action:
   for fc in ob.animation_data.action.fcurves:
    for k in fc.keyframe_points:k.interpolation='LINEAR'
+# Closing contact: independent posed arms connect the two actors at frame 962.
+s.frame_set(round(40.1*FPS));bpy.context.view_layer.update()
+hero_shoulder=ha.matrix_world @ Vector((-.60,0,1.48));principal_shoulder=pa.matrix_world @ Vector((.60,0,1.48))
+meeting=(ha.location+pa.location)*.5;meeting.z=1.90
+for who,side in [(ha,-1),(pa,1)]:
+ for ob in who.children:
+  if (' arm' in ob.name or ' hand' in ob.name) and (ob.location.x*side>0):
+   for f,hide in [(1,False),(round(40.1*FPS)-1,False),(round(40.1*FPS),True)]:ob.hide_render=hide;ob.keyframe_insert('hide_render',frame=f)
+for name,a,material in [('hero handshake arm',hero_shoulder,M['dark']),('principal handshake arm',principal_shoulder,M['dark'])]:
+ ob=line3(name,a,meeting,.14,material)
+ for f,hide in [(1,True),(round(40.1*FPS)-1,True),(round(40.1*FPS),False)]:ob.hide_render=hide;ob.keyframe_insert('hide_render',frame=f)
+hand=cube('handshake joined hands',meeting,(.30,.30,.22),M['skin'],.04)
+for f,hide in [(1,True),(round(40.1*FPS)-1,True),(round(40.1*FPS),False)]:hand.hide_render=hide;hand.keyframe_insert('hide_render',frame=f)
+s.frame_set(1)
 # Words define cuts. At adjacent boundaries a constant segment creates a hard cut.
 starts=[0,6.92,11.5,14.86,16.88,18.66,21.82,24.29,27.11,29.33,31.97,36.37,38.73]
 # (camera location, target, lens, roll, azimuth descriptive)
-shots=[((-3,-4,.35),(-1,2,1.5),24,0,0),((4,-4,.7),(1.1,1,1.8),35,0,90),((87,-3,2.4),(90,1,1.4),35,0,180),((94,21,1),(90,28,1.9),35,0,270),((95,24,1.7),(91,24,1.2),50,0,0),((89.7,22,1.5),(91,24,1.25),65,0,90),((183,0,2),(180,4,2),28,0,180),((175,-5,7.2),(180,-5,1),24,0,270),((181,2.9,2.75),(181,5,2.5),65,0,0),((185,3,2),(181,5,1.9),28,18,90),((177.8,3,2.9),(181,5,1.7),50,0,180),((184,4,1.1),(181,5,1.1),35,0,270),((176,1,1.2),(181,5,2),35,0,0)]
+shots=[((-3,-4,.35),(-1,2,1.5),24,0,0),((4,-4,.7),(1.1,1,1.8),35,0,90),((87,-3,2.4),(90,1,1.4),35,0,180),((94,21,1),(90,28,1.9),35,0,270),((95,24,1.7),(91,24,1.2),50,0,0),((89.7,22,1.5),(91,24,1.25),65,0,90),((183,0,2),(180,4,2),28,0,180),((178.3,-8.5,7.2),(180,-5,1),24,0,270),((179.1,4.45,2.5),(181,5,2.5),65,0,0),((182,2,2.5),(181,5,1.9),28,18,90),((178.5,3.5,2.5),(181,5,1.7),50,0,180),((184,6,1.1),(181,5,1.1),35,0,270),((183,0,1.2),(180,5,2),35,0,0)]
 camdata=bpy.data.cameras.new('story camera');cam=bpy.data.objects.new('story camera',camdata);bpy.context.collection.objects.link(cam);s.camera=cam
 plan=[]
 for i,(pos,target,lens,roll,az) in enumerate(shots):
