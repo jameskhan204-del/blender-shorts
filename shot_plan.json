@@ -76,72 +76,72 @@
     "start_frame": 357,
     "end_frame": 404,
     "camera": [
-      85,
-      19,
-      2.1
+      88.4,
+      18,
+      2.2
     ],
     "target": [
-      89.5,
-      26.1,
+      89.7,
+      26,
       1.8
     ],
-    "focal": 28,
+    "focal": 24,
     "roll_deg": 0,
-    "azimuth_deg": -147.63336193527502
+    "azimuth_deg": -170.7701137562723
   },
   {
     "start": 16.88,
     "start_frame": 405,
     "end_frame": 447,
     "camera": [
-      94,
-      21,
-      1.5
+      88.5,
+      18,
+      2
     ],
     "target": [
-      89,
-      24,
+      89.1,
+      24.5,
       1.6
     ],
-    "focal": 35,
+    "focal": 28,
     "roll_deg": 0,
-    "azimuth_deg": 120.96375653207352
+    "azimuth_deg": -174.7261040426483
   },
   {
     "start": 18.66,
     "start_frame": 448,
     "end_frame": 523,
     "camera": [
-      89,
-      20.2,
-      2.0
+      85,
+      24,
+      1.65
     ],
     "target": [
       89.25,
       24,
-      1.6
+      1.4
     ],
     "focal": 50,
     "roll_deg": 0,
-    "azimuth_deg": -176.2359651350943
+    "azimuth_deg": -90.0
   },
   {
     "start": 21.82,
     "start_frame": 524,
     "end_frame": 582,
     "camera": [
-      175.5,
-      0,
-      2.4
+      179,
+      -3,
+      2.6
     ],
     "target": [
-      178.8,
+      179,
       4,
       2
     ],
     "focal": 28,
     "roll_deg": 0,
-    "azimuth_deg": -140.47736872882876
+    "azimuth_deg": 180.0
   },
   {
     "start": 24.29,
@@ -149,15 +149,15 @@
     "end_frame": 650,
     "camera": [
       180,
-      -7.5,
-      7.25
+      -4.5,
+      7.6
     ],
     "target": [
       180,
       -4,
-      1
+      0
     ],
-    "focal": 24,
+    "focal": 16,
     "roll_deg": 0,
     "azimuth_deg": 180.0
   },

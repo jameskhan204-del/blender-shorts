@@ -210,6 +210,9 @@ cube('office bookshelf',(96,30,2.5),(1.5,.6,4.8),M['mahogany'])
 for zz in (1,1.8,2.6,3.4):
  for i in range(5):cube('books',(95.5+i*.22,29.66,zz),(.16,.35,.52),M['lockerred'] if i%2 else M['navy'])
 hof=actor('HERO_RIG office',(87.7,24,0),scale=1.2,target=(91,28,0));sof=actor('Sneaky office',(89.25,24,0),body='guard_suit',pants='navy',hair='blonde',expression='nervous_sweat',target=(87.7,24,0));principal=actor('Principal office',(92,29,0),body='boss_suit',pants='dark',hair='gray',target=(89,24,0));glasses(principal)
+for t,pos in [(0,(87.7,24,0)),(18.60,(87.7,24,0)),(18.66,(87.7,22,0))]:hof.location=pos;hof.keyframe_insert('location',frame=max(1,round(t*FPS)))
+for fc in hof.animation_data.action.fcurves:
+ for key in fc.keyframe_points:key.interpolation='LINEAR'
 arm_pose(sof,'right',14.86,rx=0);arm_pose(sof,'right',15.4,rx=-80);arm_pose(sof,'right',16.8,rx=-65);key_scale(sof,[(0,1),(16.88,1),(17.22,.85)]);pose_head(sof,[(16.88,0),(17.3,12),(20.5,-10)])
 # Two hollow cuffs built as four strips each and attached to the arms.
 for side in ('right','left'):
@@ -223,13 +226,13 @@ cube('stage',(180,5,.4),(18,6,.8),M['wood']);cube('stage backdrop',(180,9.8,4),(
 for x in (171,172,173,187,188,189):cube('velvet curtain',(x,9.55,4),(1.3,.5,8),M['curtain'],.12)
 for i in range(4):cube('stage steps',(180,1.3+i*.35,(i+1)*.1),(3,1,.2*(i+1)),M['wood'])
 light((179,4,7.6),1100,3,(1,.72,.38));light((182,4,7.5),750,3,(1,.55,.3))
-line3('chrome mic stand',(177.7,3.6,.8),(177.7,3.6,3),.035,M['chrome']);cyl('microphone base',(177.7,3.6,.84),.3,.08,M['dark']);cyl('mic head',(177.7,3.6,3.08),.1,.25,M['chrome'])
+line3('chrome mic stand',(179.1,3.1,.8),(179.1,3.1,2.83),.035,M['chrome']);cyl('microphone base',(179.1,3.1,.84),.3,.08,M['dark']);cyl('mic head',(179.1,3.1,2.90),.1,.25,M['chrome'])
 ha=actor('HERO_RIG stage',(178,4,.8),scale=1.2,target=(180,4,.8),expression='cocky_grin');sa=actor('Sneaky stage',(180,4,.8),body='guard_suit',pants='navy',hair='blonde',expression='nervous_sweat',target=(178,4,.8));pa=actor('Principal stage',(175.2,4,.8),body='boss_suit',pants='dark',hair='gray',target=(178,4,.8));glasses(pa)
 key_scale(sa,[(0,1),(28.57,1),(28.78,.85),(31.21,.85),(31.42,.55),(34.0,.55),(34.67,.28)])
 for side in ('right','left'):
  for t,ang in [(0,0),(27.1,10),(28.57,-65 if side=='right' else 65),(31.21,-75 if side=='right' else 75),(33.2,-40 if side=='right' else 40)]:arm_pose(sa,side,t,rz=ang)
 for side in ('right','left'):
- for t,rx in [(21.82,0),(22.9,-75 if side=='right' else -15),(26,-65 if side=='right' else 5),(35,-40 if side=='right' else 5)]:arm_pose(ha,side,t,rx=rx)
+ for t,rx in [(21.82,0),(22.9,-75 if side=='right' else -15),(26,-65 if side=='right' else 5),(27.1,0),(33.3,0),(35,-40 if side=='right' else 5)]:arm_pose(ha,side,t,rx=rx)
 for t in (28.57,31.21):r=ring('vertical shrink pop',(180,4,.85),.9);flash(r,t,t+.32)
 # Layered draped conical blazer folds with an open center for the tiny pupil.
 for layer in range(3):
@@ -248,7 +251,7 @@ pose_head(sa,[(0,0),(34.0,0),(34.67,90)])
 # 24 grounded seated pupils, organized into four rows.
 student_rows=[]
 for i in range(24):
- x=173.8+(i%6)*2.45;y=-8+(i//6)*1.8
+ x=176.325+(i%4)*2.45;y=-8+(i//4)*1.6
  cube('red seat cushion',(x,y+.13,.45),(1,.75,.15),M['curtain']);cube('red seat back',(x,y+.47,.85),(1,.14,.85),M['curtain']);
  p=actor('audience student %02d'%i,(x,y,0),body='worker_suit',pants='navy',hair='brown' if i%2 else 'dark',skin=('skin1','skin2','skin3')[i%3],scale=.65,seated=True,expression='surprised_gasp',target=(180,5,0));student_rows.append(p)
  for side in ('right','left'):
@@ -303,11 +306,11 @@ shots=[
  ((2,-5,1.4),(-1.1,1.6,1.55),28,0),
  ((1,-6,1.0),(1.3,-.5,1.8),28,0),
  ((88.55,-7,3.0),(88.55,0,1.8),28,0),
- ((85,19,2.1),(89.5,26.1,1.8),28,0),
- ((94,21,1.5),(89,24,1.6),35,0),
- ((89,20.2,2.0),(89.25,24,1.6),50,0),
- ((175.5,0,2.4),(178.8,4,2),28,0),
- ((180,-7.5,7.25),(180,-4,1),24,0),
+ ((88.4,18,2.2),(89.7,26,1.8),24,0),
+ ((88.5,18,2),(89.1,24.5,1.6),28,0),
+ ((85,24,1.65),(89.25,24,1.4),50,0),
+ ((179,-3,2.6),(179,4,2),28,0),
+ ((180,-4.5,7.6),(180,-4,0),16,0),
  ((177.9,1,3),(180,4,3.1),65,0),
  ((177.9,1,2.7),(180,4,2.76),65,0),
  ((182.5,0,2.4),(180,4,2.6),28,18),
