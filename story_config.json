@@ -1,1166 +1,717 @@
 {
-  "schema_version": 2,
-  "title": "The One Dollar Royal Dish",
-  "instructions": "Rooftop kitchen: a smug billionaire critic scorns a plain wooden bowl, discovers the lost royal noodle dish, then begs the young chef to sell the kitchen.",
+  "title": "The 99-Lock Door",
   "fps": 24,
-  "frame_count": 595,
-  "duration_seconds": 24.791666666666668,
-  "requested_duration_seconds": 24.8,
+  "frame_count": 1121,
+  "duration_seconds": 46.708333333333336,
   "audio": {
     "file": "Roblox.mp3",
-    "source_duration_seconds": 25.417063,
-    "retime_mode": "pitch-preserving per-beat atempo",
-    "beats": [
-      {
-        "start": 0,
-        "end": 4,
-        "source_start": 0,
-        "source_end": 4.65,
-        "text": "Everyone laughed when he served a $1 bowl to a billionaire food critic.",
-        "speaker": "critic"
-      },
-      {
-        "start": 4,
-        "end": 7,
-        "source_start": 4.65,
-        "source_end": 8.05,
-        "text": "The critic called it cheap garbage and pushed it away.",
-        "speaker": "critic"
-      },
-      {
-        "start": 7,
-        "end": 10,
-        "source_start": 8.05,
-        "source_end": 10.15,
-        "text": "Until he smelled the steam.",
-        "speaker": "critic"
-      },
-      {
-        "start": 10,
-        "end": 14,
-        "source_start": 10.15,
-        "source_end": 14.67,
-        "text": "He took one tiny bite and froze in total shock.",
-        "speaker": "critic"
-      },
-      {
-        "start": 14,
-        "end": 20,
-        "source_start": 14.67,
-        "source_end": 21.02,
-        "text": "That $1 recipe was the lost royal dish he spent 10 years hunting.",
-        "speaker": "chef"
-      },
-      {
-        "start": 20,
-        "end": 24.791666666666668,
-        "source_start": 21.02,
-        "source_end": 25.417063,
-        "text": "He dropped his golden fork and begged to buy the whole kitchen.",
-        "speaker": "critic"
-      }
-    ]
+    "source_duration_seconds": 46.706939
   },
-  "timing_provenance": "Words transcribed with faster-whisper base.en on the downloaded MP3, then linearly mapped within each spoken beat. Word-level ASR alignment is approximate, not phoneme forced alignment.",
   "preview_frames": [
-    12,
-    45,
-    78,
-    111,
-    144,
-    177,
-    210,
-    243,
-    276,
-    289,
-    312,
-    345,
-    378,
-    409,
-    442,
-    475,
-    508,
-    595
+    1,
+    65,
+    129,
+    193,
+    257,
+    313,
+    361,
+    433,
+    505,
+    577,
+    601,
+    667,
+    745,
+    841,
+    865,
+    913,
+    961,
+    1081
   ],
-  "set": {
-    "type": "rooftop_kitchen",
-    "colors": {
-      "sky": "#1D8FE1",
-      "navy": "#1E293B",
-      "wood": "#B07D4F",
-      "crimson": "#DC2626",
-      "gold": "#FFB703"
-    },
-    "extra_props": []
-  },
-  "characters": [
-    {
-      "id": "chef",
-      "position": [
-        -1.1,
-        1.9,
-        0
-      ],
-      "shirt": "#1E293B",
-      "skin": "#C98A61",
-      "chef_hat": true
-    },
-    {
-      "id": "critic",
-      "position": [
-        0.95,
-        -0.2,
-        0
-      ],
-      "shirt": "#332340",
-      "skin": "#BB7B55",
-      "billionaire": true
-    },
-    {
-      "id": "guest_left",
-      "position": [
-        -3.2,
-        2.05,
-        0
-      ],
-      "shirt": "#6D28D9",
-      "skin": "#75452E"
-    },
-    {
-      "id": "guest_right",
-      "position": [
-        3.2,
-        2.05,
-        0
-      ],
-      "shirt": "#1765C1",
-      "skin": "#D9A47D"
-    }
-  ],
-  "camera_cuts": [
-    {
-      "start_frame": 1,
-      "end_frame": 48,
-      "name": "01 Rooftop establishing",
-      "position": [
-        4,
-        -7,
-        4.1
-      ],
-      "end_position": [
-        3.4,
-        -6.2,
-        3.6
-      ],
-      "target": [
-        0,
-        1,
-        1.35
-      ],
-      "lens": 36,
-      "roll": 0
-    },
-    {
-      "start_frame": 49,
-      "end_frame": 96,
-      "name": "02 Cheap bowl and smug critic",
-      "position": [
-        2,
-        -3.5,
-        2.45
-      ],
-      "end_position": [
-        1.6,
-        -2.9,
-        2.25
-      ],
-      "target": [
-        0.55,
-        0.4,
-        1.55
-      ],
-      "lens": 40,
-      "roll": 0
-    },
-    {
-      "start_frame": 97,
-      "end_frame": 132,
-      "name": "03 Angry critic low angle",
-      "position": [
-        1.8,
-        -2.8,
-        0.95
-      ],
-      "end_position": [
-        1.65,
-        -2.55,
-        1.0
-      ],
-      "target": [
-        0.95,
-        -0.2,
-        1.6
-      ],
-      "lens": 40,
-      "roll": 0
-    },
-    {
-      "start_frame": 133,
-      "end_frame": 168,
-      "name": "04 Bowl shove insert",
-      "position": [
-        -0.2,
-        -1.1,
-        2.5
-      ],
-      "end_position": [
-        -0.5,
-        -0.95,
-        2.4
-      ],
-      "target": "bowl",
-      "lens": 45,
-      "roll": 0
-    },
-    {
-      "start_frame": 169,
-      "end_frame": 204,
-      "name": "05 Steam and golden reveal",
-      "position": [
-        -0.45,
-        -0.8,
-        2.0
-      ],
-      "end_position": [
-        -0.4,
-        -0.65,
-        1.92
-      ],
-      "target": "bowl",
-      "lens": 46,
-      "roll": 0
-    },
-    {
-      "start_frame": 205,
-      "end_frame": 240,
-      "name": "06 Critic smells the steam",
-      "position": [
-        1.1,
-        -1.85,
-        2.1
-      ],
-      "end_position": [
-        1.05,
-        -1.65,
-        2.06
-      ],
-      "target": "critic.face",
-      "lens": 55,
-      "roll": 0
-    },
-    {
-      "start_frame": 241,
-      "end_frame": 288,
-      "name": "07 One tiny bite",
-      "position": [
-        1.4,
-        -1.85,
-        1.98
-      ],
-      "end_position": [
-        1.27,
-        -1.73,
-        1.99
-      ],
-      "target": "critic.face",
-      "lens": 55,
-      "roll": 0
-    },
-    {
-      "start_frame": 289,
-      "end_frame": 336,
-      "name": "08 Shock at exactly twelve seconds",
-      "position": [
-        1.08,
-        -1.73,
-        2.06
-      ],
-      "end_position": [
-        1.0,
-        -1.6,
-        2.04
-      ],
-      "target": "critic.face",
-      "lens": 55,
-      "roll": 0
-    },
-    {
-      "start_frame": 337,
-      "end_frame": 372,
-      "name": "09 Royal dish tableau",
-      "position": [
-        2.9,
-        -4,
-        2.9
-      ],
-      "end_position": [
-        2.7,
-        -3.8,
-        2.7
-      ],
-      "target": [
-        0,
-        0.8,
-        1.5
-      ],
-      "lens": 38,
-      "roll": 0
-    },
-    {
-      "start_frame": 373,
-      "end_frame": 408,
-      "name": "10 Calm young chef",
-      "position": [
-        -1.25,
-        0.16,
-        2.2
-      ],
-      "end_position": [
-        -1.18,
-        0.28,
-        2.2
-      ],
-      "target": "chef.face",
-      "lens": 45,
-      "roll": 0
-    },
-    {
-      "start_frame": 409,
-      "end_frame": 444,
-      "name": "11 Royal recipe counter reverse",
-      "position": [
-        0.2,
-        -4.5,
-        2.55
-      ],
-      "end_position": [
-        0.45,
-        -4.2,
-        2.45
-      ],
-      "target": [
-        0,
-        0.7,
-        1.45
-      ],
-      "lens": 34,
-      "roll": -7
-    },
-    {
-      "start_frame": 445,
-      "end_frame": 480,
-      "name": "12 Lost dish golden insert",
-      "position": [
-        0.5,
-        -0.9,
-        2.15
-      ],
-      "end_position": [
-        0.42,
-        -0.75,
-        2.03
-      ],
-      "target": "bowl",
-      "lens": 48,
-      "roll": 0
-    },
-    {
-      "start_frame": 481,
-      "end_frame": 516,
-      "name": "13 Golden fork drop",
-      "position": [
-        2.1,
-        -0.8,
-        2.4
-      ],
-      "end_position": [
-        1.95,
-        -0.65,
-        2.3
-      ],
-      "target": "fork",
-      "lens": 43,
-      "roll": 0
-    },
-    {
-      "start_frame": 517,
-      "end_frame": 552,
-      "name": "14 Billionaire begs for kitchen",
-      "position": [
-        3,
-        -3,
-        2.15
-      ],
-      "end_position": [
-        2.8,
-        -2.8,
-        2.1
-      ],
-      "target": [
-        0.1,
-        0.75,
-        1.6
-      ],
-      "lens": 35,
-      "roll": 0
-    },
-    {
-      "start_frame": 553,
-      "end_frame": 595,
-      "name": "15 Chef smirk finale",
-      "position": [
-        -1.4,
-        0.1,
-        2.15
-      ],
-      "end_position": [
-        -1.3,
-        0.25,
-        2.15
-      ],
-      "target": [
-        -1.1,
-        1.9,
-        2.12
-      ],
-      "lens": 45,
-      "roll": -10
-    }
-  ],
-  "expressions": {
-    "critic": [
-      {
-        "time": 0,
-        "name": "smug"
-      },
-      {
-        "time": 4,
-        "name": "angry"
-      },
-      {
-        "time": 7,
-        "name": "neutral"
-      },
-      {
-        "time": 12,
-        "name": "shock"
-      }
-    ],
-    "chef": [
-      {
-        "time": 0,
-        "name": "neutral"
-      },
-      {
-        "time": 20,
-        "name": "smug"
-      }
-    ],
-    "guest_left": [
-      {
-        "time": 0,
-        "name": "smug"
-      },
-      {
-        "time": 12,
-        "name": "shock"
-      }
-    ],
-    "guest_right": [
-      {
-        "time": 0,
-        "name": "smug"
-      },
-      {
-        "time": 12,
-        "name": "shock"
-      }
-    ]
-  },
-  "poses": {
-    "critic": [
-      {
-        "time": 0,
-        "name": "laugh"
-      },
-      {
-        "time": 4,
-        "name": "push"
-      },
-      {
-        "time": 7,
-        "name": "sniff"
-      },
-      {
-        "time": 10,
-        "name": "bite"
-      },
-      {
-        "time": 12,
-        "name": "idle"
-      },
-      {
-        "time": 20,
-        "name": "beg"
-      }
-    ],
-    "chef": [
-      {
-        "time": 0,
-        "name": "present"
-      },
-      {
-        "time": 7,
-        "name": "idle"
-      },
-      {
-        "time": 14,
-        "name": "present"
-      }
-    ],
-    "guest_left": [
-      {
-        "time": 0,
-        "name": "laugh"
-      },
-      {
-        "time": 4,
-        "name": "idle"
-      }
-    ],
-    "guest_right": [
-      {
-        "time": 0,
-        "name": "laugh"
-      },
-      {
-        "time": 4,
-        "name": "idle"
-      }
-    ]
-  },
-  "props": {
-    "bowl": {
-      "position": [
-        0.28,
-        0.8,
-        1.34
-      ],
-      "x_offset_m": 0.28,
-      "motion": [
-        {
-          "frame": 1,
-          "value": [
-            0.28,
-            0.8,
-            1.34
-          ]
-        },
-        {
-          "frame": 113,
-          "value": [
-            0.28,
-            0.8,
-            1.34
-          ]
-        },
-        {
-          "frame": 153,
-          "value": [
-            -0.32,
-            0.93,
-            1.34
-          ]
-        },
-        {
-          "frame": 240,
-          "value": [
-            -0.32,
-            0.93,
-            1.34
-          ]
-        },
-        {
-          "frame": 263,
-          "value": [
-            0.05,
-            0.75,
-            1.34
-          ]
-        },
-        {
-          "frame": 595,
-          "value": [
-            0.05,
-            0.75,
-            1.34
-          ]
-        }
-      ]
-    },
-    "fork": {
-      "face_clearance_offset_m": 0.3,
-      "motion": [
-        {
-          "frame": 1,
-          "value": [
-            1.55,
-            0.57,
-            1.365
-          ]
-        },
-        {
-          "frame": 240,
-          "value": [
-            1.55,
-            0.57,
-            1.365
-          ]
-        },
-        {
-          "frame": 265,
-          "value": [
-            0.98,
-            -0.7,
-            1.84
-          ]
-        },
-        {
-          "frame": 280,
-          "value": [
-            0.98,
-            -0.7,
-            1.84
-          ]
-        },
-        {
-          "frame": 300,
-          "value": [
-            1.3,
-            -0.6,
-            1.4
-          ]
-        },
-        {
-          "frame": 480,
-          "value": [
-            1.3,
-            -0.6,
-            1.4
-          ]
-        },
-        {
-          "frame": 485,
-          "value": [
-            1.55,
-            0.4,
-            1.88
-          ]
-        },
-        {
-          "frame": 498,
-          "value": [
-            1.55,
-            0.4,
-            1.365
-          ]
-        },
-        {
-          "frame": 502,
-          "value": [
-            1.55,
-            0.4,
-            1.41
-          ]
-        },
-        {
-          "frame": 509,
-          "value": [
-            1.55,
-            0.4,
-            1.365
-          ]
-        },
-        {
-          "frame": 595,
-          "value": [
-            1.55,
-            0.4,
-            1.365
-          ]
-        }
-      ],
-      "rotation": [
-        {
-          "frame": 1,
-          "value": [
-            0,
-            0,
-            -0.25
-          ]
-        },
-        {
-          "frame": 240,
-          "value": [
-            0,
-            0,
-            -0.25
-          ]
-        },
-        {
-          "frame": 265,
-          "value": [
-            0.12,
-            0,
-            0
-          ]
-        },
-        {
-          "frame": 480,
-          "value": [
-            0,
-            0,
-            -0.25
-          ]
-        },
-        {
-          "frame": 485,
-          "value": [
-            0.4,
-            0.3,
-            0.4
-          ]
-        },
-        {
-          "frame": 498,
-          "value": [
-            0,
-            0,
-            0.65
-          ]
-        },
-        {
-          "frame": 595,
-          "value": [
-            0,
-            0,
-            0.65
-          ]
-        }
-      ]
-    }
-  },
-  "captions": {
-    "file": "captions.srt",
-    "font": "DejaVu Sans",
-    "font_size": 64,
-    "alignment": 8,
-    "margin_v": 280,
-    "outline": 4,
-    "highlight_words": [
-      "$1",
-      "billionaire",
-      "cheap",
-      "garbage",
-      "steam",
-      "bite",
-      "shock",
-      "royal",
-      "10",
-      "golden",
-      "fork",
-      "begged",
-      "kitchen"
-    ]
-  },
   "words": [
     {
-      "start": 0.0,
-      "end": 0.396,
-      "text": "Everyone",
-      "speaker": "critic"
+      "start": 0,
+      "end": 0.193,
+      "text": "In"
     },
     {
-      "start": 0.396,
-      "end": 0.671,
-      "text": "laughed",
-      "speaker": "critic"
+      "start": 0.193,
+      "end": 0.496,
+      "text": "this"
     },
     {
-      "start": 0.671,
-      "end": 1.187,
-      "text": "when",
-      "speaker": "critic"
+      "start": 0.496,
+      "end": 0.846,
+      "text": "world"
     },
     {
-      "start": 1.187,
-      "end": 1.29,
-      "text": "he",
-      "speaker": "critic"
+      "start": 0.846,
+      "end": 1.196,
+      "text": "every"
     },
     {
-      "start": 1.29,
-      "end": 1.48,
-      "text": "served",
-      "speaker": "critic"
+      "start": 1.196,
+      "end": 1.591,
+      "text": "secret"
     },
     {
-      "start": 1.48,
-      "end": 1.617,
-      "text": "a",
-      "speaker": "critic"
+      "start": 1.591,
+      "end": 1.842,
+      "text": "you"
     },
     {
-      "start": 1.617,
-      "end": 2.082,
-      "text": "$1",
-      "speaker": "critic"
+      "start": 1.842,
+      "end": 2.145,
+      "text": "keep"
     },
     {
-      "start": 2.082,
-      "end": 2.34,
-      "text": "bowl",
-      "speaker": "critic"
+      "start": 2.145,
+      "end": 2.448,
+      "text": "adds"
     },
     {
-      "start": 2.34,
-      "end": 2.581,
-      "text": "to",
-      "speaker": "critic"
+      "start": 2.448,
+      "end": 2.699,
+      "text": "one"
     },
     {
-      "start": 2.581,
-      "end": 2.667,
-      "text": "a",
-      "speaker": "critic"
+      "start": 2.699,
+      "end": 3.049,
+      "text": "heavy"
     },
     {
-      "start": 2.667,
-      "end": 2.994,
-      "text": "billionaire",
-      "speaker": "critic"
+      "start": 3.049,
+      "end": 3.352,
+      "text": "iron"
     },
     {
-      "start": 2.994,
-      "end": 3.372,
-      "text": "food",
-      "speaker": "critic"
+      "start": 3.352,
+      "end": 3.655,
+      "text": "lock"
     },
     {
-      "start": 3.372,
-      "end": 3.613,
-      "text": "critic.",
-      "speaker": "critic"
+      "start": 3.655,
+      "end": 3.958,
+      "text": "onto"
     },
     {
-      "start": 4.203,
-      "end": 4.309,
-      "text": "The",
-      "speaker": "critic"
+      "start": 3.958,
+      "end": 4.261,
+      "text": "your"
     },
     {
-      "start": 4.309,
-      "end": 4.503,
-      "text": "critic",
-      "speaker": "critic"
+      "start": 4.261,
+      "end": 4.697,
+      "text": "bedroom"
     },
     {
-      "start": 4.503,
-      "end": 4.785,
-      "text": "called",
-      "speaker": "critic"
+      "start": 4.697,
+      "end": 5.0,
+      "text": "door"
     },
     {
-      "start": 4.785,
-      "end": 4.909,
-      "text": "it",
-      "speaker": "critic"
+      "start": 5.66,
+      "end": 5.884,
+      "text": "Most"
     },
     {
-      "start": 4.909,
-      "end": 5.174,
-      "text": "cheap",
-      "speaker": "critic"
+      "start": 5.884,
+      "end": 6.107,
+      "text": "kids"
     },
     {
-      "start": 5.174,
-      "end": 5.526,
-      "text": "garbage",
-      "speaker": "critic"
+      "start": 6.107,
+      "end": 6.331,
+      "text": "only"
     },
     {
-      "start": 5.526,
-      "end": 6.038,
-      "text": "and",
-      "speaker": "critic"
+      "start": 6.331,
+      "end": 6.555,
+      "text": "have"
     },
     {
-      "start": 6.038,
-      "end": 6.25,
-      "text": "pushed",
-      "speaker": "critic"
+      "start": 6.555,
+      "end": 6.74,
+      "text": "two"
     },
     {
-      "start": 6.25,
-      "end": 6.462,
-      "text": "it",
-      "speaker": "critic"
+      "start": 6.74,
+      "end": 6.883,
+      "text": "or"
     },
     {
-      "start": 6.462,
-      "end": 6.691,
-      "text": "away.",
-      "speaker": "critic"
+      "start": 6.883,
+      "end": 7.141,
+      "text": "three"
     },
     {
-      "start": 7.329,
-      "end": 7.5,
-      "text": "Until",
-      "speaker": "critic"
+      "start": 7.141,
+      "end": 7.4,
+      "text": "locks"
     },
     {
-      "start": 7.5,
-      "end": 8.014,
-      "text": "he",
-      "speaker": "critic"
+      "start": 7.98,
+      "end": 8.175,
+      "text": "My"
     },
     {
-      "start": 8.014,
-      "end": 8.357,
-      "text": "smelled",
-      "speaker": "critic"
+      "start": 8.175,
+      "end": 8.482,
+      "text": "rich"
     },
     {
-      "start": 8.357,
-      "end": 8.757,
-      "text": "the",
-      "speaker": "critic"
+      "start": 8.482,
+      "end": 8.789,
+      "text": "twin"
     },
     {
-      "start": 8.757,
-      "end": 9.214,
-      "text": "steam.",
-      "speaker": "critic"
+      "start": 8.789,
+      "end": 9.23,
+      "text": "brother"
     },
     {
-      "start": 10.257,
-      "end": 10.292,
-      "text": "He",
-      "speaker": "critic"
+      "start": 9.23,
+      "end": 9.484,
+      "text": "has"
     },
     {
-      "start": 10.292,
-      "end": 10.451,
-      "text": "took",
-      "speaker": "critic"
+      "start": 9.484,
+      "end": 9.791,
+      "text": "zero"
     },
     {
-      "start": 10.451,
-      "end": 10.717,
-      "text": "one",
-      "speaker": "critic"
+      "start": 9.791,
+      "end": 9.986,
+      "text": "so"
     },
     {
-      "start": 10.717,
-      "end": 11.142,
-      "text": "tiny",
-      "speaker": "critic"
+      "start": 9.986,
+      "end": 10.24,
+      "text": "the"
     },
     {
-      "start": 11.142,
-      "end": 11.478,
-      "text": "bite",
-      "speaker": "critic"
+      "start": 10.24,
+      "end": 10.595,
+      "text": "whole"
     },
     {
-      "start": 11.478,
-      "end": 12.257,
-      "text": "and",
-      "speaker": "critic"
+      "start": 10.595,
+      "end": 10.901,
+      "text": "town"
     },
     {
-      "start": 12.257,
-      "end": 12.558,
-      "text": "froze",
-      "speaker": "critic"
+      "start": 10.901,
+      "end": 11.256,
+      "text": "calls"
     },
     {
-      "start": 12.558,
-      "end": 12.876,
-      "text": "in",
-      "speaker": "critic"
+      "start": 11.256,
+      "end": 11.51,
+      "text": "him"
     },
     {
-      "start": 12.876,
-      "end": 13.142,
-      "text": "total",
-      "speaker": "critic"
+      "start": 11.51,
+      "end": 11.706,
+      "text": "an"
     },
     {
-      "start": 13.142,
-      "end": 13.584,
-      "text": "shock.",
-      "speaker": "critic"
+      "start": 11.706,
+      "end": 12.06,
+      "text": "angel"
     },
     {
-      "start": 14.18,
-      "end": 14.425,
-      "text": "That",
-      "speaker": "chef"
+      "start": 12.82,
+      "end": 13.506,
+      "text": "Meanwhile"
     },
     {
-      "start": 14.425,
-      "end": 14.841,
-      "text": "$1",
-      "speaker": "chef"
+      "start": 13.506,
+      "end": 13.764,
+      "text": "my"
     },
     {
-      "start": 14.841,
-      "end": 15.446,
-      "text": "recipe",
-      "speaker": "chef"
+      "start": 13.764,
+      "end": 14.17,
+      "text": "door"
     },
     {
-      "start": 15.446,
-      "end": 15.918,
-      "text": "was",
-      "speaker": "chef"
+      "start": 14.17,
+      "end": 14.506,
+      "text": "has"
     },
     {
-      "start": 15.918,
-      "end": 16.069,
-      "text": "the",
-      "speaker": "chef"
+      "start": 14.506,
+      "end": 15.033,
+      "text": "ninety"
     },
     {
-      "start": 16.069,
-      "end": 16.466,
-      "text": "lost",
-      "speaker": "chef"
+      "start": 15.033,
+      "end": 15.438,
+      "text": "nine"
     },
     {
-      "start": 16.466,
-      "end": 16.844,
-      "text": "royal",
-      "speaker": "chef"
+      "start": 15.438,
+      "end": 15.843,
+      "text": "iron"
     },
     {
-      "start": 16.844,
-      "end": 17.411,
-      "text": "dish.",
-      "speaker": "chef"
+      "start": 15.843,
+      "end": 16.312,
+      "text": "locks"
     },
     {
-      "start": 18.205,
-      "end": 18.261,
-      "text": "He",
-      "speaker": "chef"
+      "start": 16.312,
+      "end": 16.895,
+      "text": "chained"
     },
     {
-      "start": 18.261,
-      "end": 18.45,
-      "text": "spent",
-      "speaker": "chef"
+      "start": 16.895,
+      "end": 17.422,
+      "text": "across"
     },
     {
-      "start": 18.45,
-      "end": 18.847,
-      "text": "10",
-      "speaker": "chef"
+      "start": 17.422,
+      "end": 17.68,
+      "text": "it"
     },
     {
-      "start": 18.847,
-      "end": 19.169,
-      "text": "years",
-      "speaker": "chef"
+      "start": 18.12,
+      "end": 18.332,
+      "text": "Even"
     },
     {
-      "start": 19.169,
-      "end": 19.528,
-      "text": "hunting.",
-      "speaker": "chef"
+      "start": 18.332,
+      "end": 18.467,
+      "text": "my"
     },
     {
-      "start": 20.283,
-      "end": 20.436,
-      "text": "He",
-      "speaker": "critic"
+      "start": 18.467,
+      "end": 18.643,
+      "text": "own"
     },
     {
-      "start": 20.436,
-      "end": 20.697,
-      "text": "dropped",
-      "speaker": "critic"
+      "start": 18.643,
+      "end": 18.948,
+      "text": "parents"
     },
     {
-      "start": 20.697,
-      "end": 21.046,
-      "text": "his",
-      "speaker": "critic"
+      "start": 18.948,
+      "end": 19.159,
+      "text": "look"
     },
     {
-      "start": 21.046,
-      "end": 21.351,
-      "text": "golden",
-      "speaker": "critic"
+      "start": 19.159,
+      "end": 19.294,
+      "text": "at"
     },
     {
-      "start": 21.351,
-      "end": 21.765,
-      "text": "fork",
-      "speaker": "critic"
+      "start": 19.294,
+      "end": 19.43,
+      "text": "me"
     },
     {
-      "start": 21.765,
-      "end": 22.245,
-      "text": "and",
-      "speaker": "critic"
+      "start": 19.43,
+      "end": 19.641,
+      "text": "like"
     },
     {
-      "start": 22.245,
-      "end": 22.572,
-      "text": "begged",
-      "speaker": "critic"
+      "start": 19.641,
+      "end": 19.727,
+      "text": "a"
     },
     {
-      "start": 22.572,
-      "end": 22.899,
-      "text": "to",
-      "speaker": "critic"
+      "start": 19.727,
+      "end": 20.06,
+      "text": "criminal"
     },
     {
-      "start": 22.899,
-      "end": 23.051,
-      "text": "buy",
-      "speaker": "critic"
+      "start": 20.48,
+      "end": 20.721,
+      "text": "and"
     },
     {
-      "start": 23.051,
-      "end": 23.247,
-      "text": "the",
-      "speaker": "critic"
+      "start": 20.721,
+      "end": 20.907,
+      "text": "my"
     },
     {
-      "start": 23.247,
-      "end": 23.487,
-      "text": "whole",
-      "speaker": "critic"
+      "start": 20.907,
+      "end": 21.326,
+      "text": "brother"
     },
     {
-      "start": 23.487,
-      "end": 23.988,
-      "text": "kitchen.",
-      "speaker": "critic"
+      "start": 21.326,
+      "end": 21.704,
+      "text": "smirks"
+    },
+    {
+      "start": 21.704,
+      "end": 22.041,
+      "text": "every"
+    },
+    {
+      "start": 22.041,
+      "end": 22.332,
+      "text": "time"
+    },
+    {
+      "start": 22.332,
+      "end": 22.517,
+      "text": "he"
+    },
+    {
+      "start": 22.517,
+      "end": 22.854,
+      "text": "walks"
+    },
+    {
+      "start": 22.854,
+      "end": 23.145,
+      "text": "past"
+    },
+    {
+      "start": 23.145,
+      "end": 23.33,
+      "text": "my"
+    },
+    {
+      "start": 23.33,
+      "end": 23.749,
+      "text": "chained"
+    },
+    {
+      "start": 23.749,
+      "end": 24.04,
+      "text": "door"
+    },
+    {
+      "start": 24.62,
+      "end": 24.87,
+      "text": "Last"
+    },
+    {
+      "start": 24.87,
+      "end": 25.16,
+      "text": "night"
+    },
+    {
+      "start": 25.16,
+      "end": 25.261,
+      "text": "a"
+    },
+    {
+      "start": 25.261,
+      "end": 25.587,
+      "text": "masked"
+    },
+    {
+      "start": 25.587,
+      "end": 25.876,
+      "text": "thief"
+    },
+    {
+      "start": 25.876,
+      "end": 26.166,
+      "text": "broke"
+    },
+    {
+      "start": 26.166,
+      "end": 26.416,
+      "text": "into"
+    },
+    {
+      "start": 26.416,
+      "end": 26.624,
+      "text": "our"
+    },
+    {
+      "start": 26.624,
+      "end": 26.913,
+      "text": "house"
+    },
+    {
+      "start": 26.913,
+      "end": 27.121,
+      "text": "and"
+    },
+    {
+      "start": 27.121,
+      "end": 27.513,
+      "text": "cornered"
+    },
+    {
+      "start": 27.513,
+      "end": 27.673,
+      "text": "my"
+    },
+    {
+      "start": 27.673,
+      "end": 28.033,
+      "text": "brother"
+    },
+    {
+      "start": 28.033,
+      "end": 28.192,
+      "text": "in"
+    },
+    {
+      "start": 28.192,
+      "end": 28.4,
+      "text": "the"
+    },
+    {
+      "start": 28.4,
+      "end": 28.76,
+      "text": "hallway"
+    },
+    {
+      "start": 28.76,
+      "end": 29.14,
+      "text": "While"
+    },
+    {
+      "start": 29.14,
+      "end": 29.349,
+      "text": "my"
+    },
+    {
+      "start": 29.349,
+      "end": 29.821,
+      "text": "brother"
+    },
+    {
+      "start": 29.821,
+      "end": 30.201,
+      "text": "froze"
+    },
+    {
+      "start": 30.201,
+      "end": 30.41,
+      "text": "in"
+    },
+    {
+      "start": 30.41,
+      "end": 30.837,
+      "text": "terror"
+    },
+    {
+      "start": 30.837,
+      "end": 30.971,
+      "text": "I"
+    },
+    {
+      "start": 30.971,
+      "end": 31.398,
+      "text": "kicked"
+    },
+    {
+      "start": 31.398,
+      "end": 31.607,
+      "text": "my"
+    },
+    {
+      "start": 31.607,
+      "end": 32.08,
+      "text": "chained"
+    },
+    {
+      "start": 32.08,
+      "end": 32.408,
+      "text": "door"
+    },
+    {
+      "start": 32.408,
+      "end": 32.68,
+      "text": "off"
+    },
+    {
+      "start": 32.68,
+      "end": 32.953,
+      "text": "its"
+    },
+    {
+      "start": 32.953,
+      "end": 33.38,
+      "text": "hinges"
+    },
+    {
+      "start": 34.26,
+      "end": 34.485,
+      "text": "All"
+    },
+    {
+      "start": 34.485,
+      "end": 34.839,
+      "text": "ninety"
+    },
+    {
+      "start": 34.839,
+      "end": 35.111,
+      "text": "nine"
+    },
+    {
+      "start": 35.111,
+      "end": 35.425,
+      "text": "locks"
+    },
+    {
+      "start": 35.425,
+      "end": 35.886,
+      "text": "shattered"
+    },
+    {
+      "start": 35.886,
+      "end": 36.157,
+      "text": "into"
+    },
+    {
+      "start": 36.157,
+      "end": 36.548,
+      "text": "glowing"
+    },
+    {
+      "start": 36.548,
+      "end": 36.939,
+      "text": "shields"
+    },
+    {
+      "start": 36.939,
+      "end": 37.165,
+      "text": "and"
+    },
+    {
+      "start": 37.165,
+      "end": 37.556,
+      "text": "blasted"
+    },
+    {
+      "start": 37.556,
+      "end": 37.781,
+      "text": "the"
+    },
+    {
+      "start": 37.781,
+      "end": 38.095,
+      "text": "thief"
+    },
+    {
+      "start": 38.095,
+      "end": 38.321,
+      "text": "out"
+    },
+    {
+      "start": 38.321,
+      "end": 38.546,
+      "text": "the"
+    },
+    {
+      "start": 38.546,
+      "end": 38.9,
+      "text": "window"
+    },
+    {
+      "start": 39.64,
+      "end": 39.801,
+      "text": "My"
+    },
+    {
+      "start": 39.801,
+      "end": 40.165,
+      "text": "brother"
+    },
+    {
+      "start": 40.165,
+      "end": 40.528,
+      "text": "dropped"
+    },
+    {
+      "start": 40.528,
+      "end": 40.689,
+      "text": "to"
+    },
+    {
+      "start": 40.689,
+      "end": 40.899,
+      "text": "his"
+    },
+    {
+      "start": 40.899,
+      "end": 41.191,
+      "text": "knees"
+    },
+    {
+      "start": 41.191,
+      "end": 41.52,
+      "text": "crying"
+    },
+    {
+      "start": 42.3,
+      "end": 42.635,
+      "text": "Every"
+    },
+    {
+      "start": 42.635,
+      "end": 43.012,
+      "text": "single"
+    },
+    {
+      "start": 43.012,
+      "end": 43.302,
+      "text": "lock"
+    },
+    {
+      "start": 43.302,
+      "end": 43.542,
+      "text": "was"
+    },
+    {
+      "start": 43.542,
+      "end": 43.66,
+      "text": "a"
+    },
+    {
+      "start": 43.66,
+      "end": 43.995,
+      "text": "crime"
+    },
+    {
+      "start": 43.995,
+      "end": 44.113,
+      "text": "I"
+    },
+    {
+      "start": 44.113,
+      "end": 44.402,
+      "text": "took"
+    },
+    {
+      "start": 44.402,
+      "end": 44.643,
+      "text": "the"
+    },
+    {
+      "start": 44.643,
+      "end": 44.978,
+      "text": "blame"
+    },
+    {
+      "start": 44.978,
+      "end": 45.218,
+      "text": "for"
+    },
+    {
+      "start": 45.218,
+      "end": 45.403,
+      "text": "to"
+    },
+    {
+      "start": 45.403,
+      "end": 45.82,
+      "text": "protect"
+    },
+    {
+      "start": 45.82,
+      "end": 46.06,
+      "text": "him"
     }
   ]
 }

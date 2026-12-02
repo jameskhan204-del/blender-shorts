@@ -59,7 +59,7 @@ jobs:
           import json, os
           t=json.load(open('build/timing.json'))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-              f.write(f"## Preview ready\nMean frame: {t['mean_frame_seconds']:.1f}s. Estimated 595-frame render: {t['estimated_full_render_seconds']/60:.0f} min, plus setup/encoding. This is an estimate, not a guarantee.\n\nFull rendering requires separate approval and a new workflow dispatch.\n")
+              f.write(f"## Preview ready\nMean frame: {t['mean_frame_seconds']:.1f}s. Estimated 1121-frame render: {t['estimated_full_render_seconds']/60:.0f} min, plus setup/encoding. This is an estimate, not a guarantee.\n\nFull rendering requires separate approval and a new workflow dispatch.\n")
           PY
       - name: Upload Preview
         uses: actions/upload-artifact@v4
@@ -90,16 +90,16 @@ jobs:
         include:
           - chunk: 1
             start: 1
-            end: 153
+            end: 281
           - chunk: 2
-            start: 154
-            end: 306
+            start: 282
+            end: 561
           - chunk: 3
-            start: 307
-            end: 459
+            start: 562
+            end: 841
           - chunk: 4
-            start: 460
-            end: 595
+            start: 842
+            end: 1121
     env:
       PYTHONUNBUFFERED: "1"
       XDG_CACHE_HOME: /tmp/render-cache
@@ -170,13 +170,13 @@ jobs:
           pattern: Blender-frames-chunk-*
           path: build/chunks
           merge-multiple: false
-      - name: Merge 595 frames
+      - name: Merge 1121 frames
         run: |
           mkdir -p build/animation
           find build/chunks -name 'frame_*.png' -exec cp -n {} build/animation/ \;
           count=$(find build/animation -name 'frame_*.png' | wc -l)
           echo "Merged frames: $count"
-          test "$count" -eq 595
+          test "$count" -eq 1121
           python3 - <<'PY'
           import json, glob
           vals=[]
@@ -187,7 +187,7 @@ jobs:
                   pass
           if vals:
               mean=sum(v['mean_frame_seconds'] for v in vals)/len(vals)
-              out={'mode':'full','chunks':len(vals),'mean_frame_seconds':round(mean,3),'estimated_full_render_seconds':round(mean*595),'chunk_timings':vals}
+              out={'mode':'full','chunks':len(vals),'mean_frame_seconds':round(mean,3),'estimated_full_render_seconds':round(mean*1121),'chunk_timings':vals}
               json.dump(out, open('build/timing.json','w'), indent=2)
               print(out)
           PY
