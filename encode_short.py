@@ -37,7 +37,7 @@ def main():
         # amix preserves narration timing and volume; foley is -30 dB before mixing.
         run([a.ffmpeg,'-v','error','-y','-framerate',str(FPS),'-start_number','1','-i',frames/'frame_%04d.png','-i','Roblox.mp3','-i',foley,
              '-filter_complex','[2:a]volume=0.0316[sfx];[1:a][sfx]amix=inputs=2:duration=first:normalize=0[a]',
-             '-vf','ass=captions.ass','-map','0:v:0','-map','[a]','-frames:v',str(EXPECTED),'-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',out])
+             '-vf','ass=captions.ass','-map','0:v:0','-map','[a]','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',out])
     info=json.loads(subprocess.check_output([a.ffprobe,'-v','error','-count_frames','-show_entries','stream=codec_type,width,height,nb_read_frames,avg_frame_rate','-of','json',str(out)]))
     v=next((x for x in info['streams'] if x['codec_type']=='video'),None)
     if not v or (v['width'],v['height'])!=(720,1280) or int(v.get('nb_read_frames',0))!=EXPECTED or v['avg_frame_rate']!='24/1' or not any(x['codec_type']=='audio' for x in info['streams']):raise SystemExit('Encoded video validation failed')
