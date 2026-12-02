@@ -55,7 +55,6 @@ jobs:
       - name: Submit and verify Kaggle T4 kernel
         id: submit
         if: steps.credentials.outcome == 'success'
-        continue-on-error: true
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}

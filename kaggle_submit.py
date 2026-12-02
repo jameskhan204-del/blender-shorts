@@ -6,6 +6,34 @@ from pathlib import Path
 def command(args,timeout=60):
     return subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=timeout)
 
+def parse_status(text):
+    # CLI versions have emitted both KernelWorkerStatus.CANCEL_ACKNOWLEDGED
+    # and camelCase cancelAcknowledged. Do not inspect the username/kernel slug.
+    match=re.search(r'KernelWorkerStatus[.:]([A-Za-z_]+)',text,re.I)
+    if not match:match=re.search(r'has status\s*["\']?([A-Za-z_]+)',text,re.I)
+    if not match:
+        try:
+            data=json.loads(text);value=data.get('status') or data.get('state')
+            return re.sub(r'[^A-Z]','',str(value).upper()) if value else None
+        except (ValueError,AttributeError):return None
+    return re.sub(r'[^A-Z]','',match.group(1).upper())
+
+def show_failure_log(kernel,out):
+    # A failed/queued version may have no output; any returned log may be from
+    # an earlier version, so label it and do not treat it as verified output.
+    try:result=command(['kaggle','kernels','output',kernel,'-p',str(out),'--force'],5)
+    except subprocess.TimeoutExpired:
+        print('Kaggle error log retrieval timed out; continuing CPU fallback.',flush=True);return
+    logs=sorted(out.rglob('*.log')) if result.returncode==0 else []
+    if not logs:
+        print('Kaggle returned no output log for diagnosis.',flush=True);return
+    secrets=[os.environ.get('KAGGLE_KEY','')]
+    for log in logs:
+        content=log.read_bytes()[-16000:].decode('utf8','replace')
+        for secret in secrets:
+            if secret:content=content.replace(secret,'[REDACTED]')
+        print('Kaggle output log (may be an older version):\n'+content,flush=True)
+
 def valid_output(folder,mode,sha,run_id):
     try:
         manifest=json.loads((folder/'render_manifest.json').read_text());name='preview_sheet.jpg' if mode=='preview' else 'final_short.mp4'
@@ -43,27 +71,31 @@ def submit():
         start=time.monotonic();p=command(['kaggle','kernels','push','-p',str(path),'--accelerator','NvidiaTeslaT4','-t','900'],90)
         if p.returncode:print('Kaggle push failed (credentials, quota, accelerator or network); CPU fallback.',flush=True);return False
         print('Kaggle kernel submitted; polling every 15 seconds, up to 15 minutes.',flush=True)
-        deadline=start+900
+        deadline=start+900;last_status=None
         while time.monotonic()<deadline:
             r=command(['kaggle','kernels','status',kernel],30)
-            if r.returncode:print('Kaggle status failed; CPU fallback.',flush=True);return False
-            text=r.stdout.upper()
-            if any(x in text for x in ('ERROR','CANCELLED','CANCELED','FAILED')):
-                print('Kaggle reported a failed run; CPU fallback.',flush=True);return False
-            if 'COMPLETE' in text:
+            if r.returncode:print('Kaggle status request failed; CPU fallback.',flush=True);return False
+            status=parse_status(r.stdout)
+            if status!=last_status:
+                print('Kaggle status:',status or 'unrecognized response',flush=True);last_status=status
+            if status in ('ERROR','FAILED','CANCELLED','CANCELED','CANCELACKNOWLEDGED'):
+                print('Kaggle reached terminal failure:',status,flush=True)
+                show_failure_log(kernel,out)
+                return False
+            if status=='COMPLETE':
                 result=command(['kaggle','kernels','output',kernel,'-p',str(out),'--force'],120)
                 if result.returncode==0 and valid_output(out,mode,sha,run_id):
                     print('GPU output verified against current run and commit.',flush=True);return True
                 # An old completed version or incompletely published output must not be accepted.
                 print('Output not yet verified for this run; retrying.',flush=True)
             time.sleep(min(15,max(0,deadline-time.monotonic())))
-        print('Kaggle timeout; CPU fallback.',flush=True);return False
+        print('Kaggle timeout; last status:',last_status or 'unknown','CPU fallback.',flush=True);return False
 
 def main():
     success=False
     try:success=submit()
     except (Exception, KeyboardInterrupt) as e:print('Kaggle unavailable:',type(e).__name__,'CPU fallback.',flush=True)
     with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('verified='+('true' if success else 'false')+'\n')
-    # Expected Kaggle errors are a fallback, not a failed workflow.
-    return 0
+    # Mark the GPU job failed while its always() dependent starts CPU fallback.
+    return 0 if success else 1
 if __name__=='__main__':sys.exit(main())

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Secret-free Kaggle kernel runner, bootstrapped at an immutable Git SHA."""
-import argparse, hashlib, json, os, re, shutil, subprocess, sys, tarfile, urllib.request
+import argparse, ctypes, hashlib, json, os, re, selectors, shutil, subprocess, sys, tarfile, time, urllib.request
 from pathlib import Path
 
 REPO='https://github.com/jameskhan204-del/blender-shorts.git'
@@ -9,6 +9,78 @@ STATIC='https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.ta
 
 def run(*cmd,**kwargs):
     print('+', ' '.join(str(x) for x in cmd),flush=True);subprocess.run([str(x) for x in cmd],check=True,**kwargs)
+
+HEADLESS_LIBS={'libxi6':'libXi.so.6','libxxf86vm1':'libXxf86vm.so.1','libxfixes3':'libXfixes.so.3','libxrender1':'libXrender.so.1','libgl1':'libGL.so.1'}
+
+def missing_libraries():
+    missing=[]
+    for package,soname in HEADLESS_LIBS.items():
+        try:ctypes.CDLL(soname)
+        except OSError:missing.append(package)
+    return missing
+
+def ensure_headless_libraries():
+    missing=missing_libraries()
+    if not missing:
+        print('All required headless Linux libraries are available.',flush=True);return
+    print('Installing missing headless libraries:',', '.join(missing),flush=True)
+    if not shutil.which('apt-get'):raise RuntimeError('Missing headless libraries and apt-get is unavailable: '+', '.join(missing))
+    if os.geteuid()==0:prefix=[]
+    elif shutil.which('sudo'):prefix=['sudo','-n']
+    else:raise RuntimeError('Missing libraries and no root or non-interactive sudo: '+', '.join(missing))
+    env=dict(os.environ,DEBIAN_FRONTEND='noninteractive')
+    run(*prefix,'apt-get','update','-qq',env=env,timeout=180)
+    run(*prefix,'apt-get','install','-y','--no-install-recommends',*missing,env=env,timeout=180)
+    missing=missing_libraries()
+    if missing:raise RuntimeError('Libraries still missing after installation: '+', '.join(missing))
+
+def run_blender(command,stall_seconds=180):
+    # Stream logs while watching for a fatal Blender error or a stalled process.
+    print('+', ' '.join(map(str,command)),flush=True)
+    proc=subprocess.Popen([str(x) for x in command],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,bufsize=0)
+    selector=selectors.DefaultSelector();selector.register(proc.stdout,selectors.EVENT_READ)
+    last=time.monotonic();pending=b'';fatal=None;seen=set()
+    def display(line):
+        nonlocal fatal
+        text=line.decode('utf8','replace').rstrip('\r');print(text,flush=True)
+        m=re.search(r"Saved:.*frame_(\d+)\.png",text)
+        if m:
+            frame=int(m.group(1))
+            if frame%100==0 and frame not in seen:
+                seen.add(frame);print(f'BLENDER_PROGRESS: completed frame {frame}',flush=True)
+        if not fatal and re.search(r'^\s*(?:Error:|FATAL:|Blender quit with error|Traceback \(most recent call last\):)',text,re.I):fatal=text[:1000]
+    try:
+        while True:
+            events=selector.select(timeout=1)
+            if events:
+                data=os.read(proc.stdout.fileno(),65536)
+                if data:
+                    last=time.monotonic();pending+=data
+                    while b'\n' in pending:
+                        line,pending=pending.split(b'\n',1);display(line)
+                    if len(pending)>65536:display(pending);pending=b''
+                else:break
+            if fatal:
+                proc.terminate()
+                try:proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:proc.kill();proc.wait()
+                # Preserve any diagnostics buffered before termination.
+                for line in (pending+proc.stdout.read()).splitlines():display(line)
+                raise RuntimeError('Blender reported a fatal error: '+fatal)
+            if proc.poll() is not None and not events:break
+            if time.monotonic()-last>stall_seconds:
+                proc.terminate()
+                try:proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:proc.kill();proc.wait()
+                raise RuntimeError(f'Blender produced no output for {stall_seconds} seconds')
+        if pending:display(pending)
+        code=proc.wait()
+        if fatal:raise RuntimeError('Blender reported a fatal error: '+fatal)
+        if code!=0:raise subprocess.CalledProcessError(code,command)
+    finally:
+        selector.close()
+        if proc.poll() is None:proc.kill();proc.wait()
+        proc.stdout.close()
 
 def unpack(url,dest):
     archive=Path('/tmp')/('blender.tar.xz' if 'blender' in url else 'ffmpeg.tar.xz')
@@ -33,8 +105,11 @@ def main():
     actual=subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()
     if actual!=a.sha:raise RuntimeError('Checkout does not match requested SHA')
     os.chdir(repo)
+    ensure_headless_libraries()
     blender=Path('/tmp/blender/blender')
     if not blender.exists():unpack(BLENDER,blender.parent)
+    check=subprocess.run(['ldd',str(blender)],capture_output=True,text=True,timeout=30)
+    if check.returncode or 'not found' in check.stdout:raise RuntimeError('Blender shared-library check failed: '+(check.stdout+check.stderr)[-3000:])
     ffmpeg=shutil.which('ffmpeg');ffprobe=shutil.which('ffprobe')
     if not ffmpeg or not ffprobe or ' ass ' not in subprocess.run([ffmpeg,'-filters'],capture_output=True,text=True).stdout:
         unpack(STATIC,Path('/tmp/ffmpeg'));ffmpeg='/tmp/ffmpeg/ffmpeg';ffprobe='/tmp/ffmpeg/ffprobe'
@@ -42,7 +117,7 @@ def main():
     except ImportError:run(sys.executable,'-m','pip','install','--no-cache-dir','Pillow')
     frames=Path('/tmp/frames');shutil.rmtree(frames,ignore_errors=True);frames.mkdir()
     working=Path('/kaggle/working');working.mkdir(parents=True,exist_ok=True)
-    run(blender,'-b','--python-exit-code','1','--python','blender_studio.py','--','--mode',a.mode,'--device','gpu','--require-gpu','--output-dir',frames)
+    run_blender([blender,'-b','--python-exit-code','1','--python','blender_studio.py','--','--mode',a.mode,'--device','gpu','--require-gpu','--output-dir',frames])
     if a.mode=='preview':
         # Existing storyboard script expects build/; use a local symlink, not copies.
         build=repo/'build'

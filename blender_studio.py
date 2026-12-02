@@ -26,17 +26,18 @@ def choose_device(request,backends=('OPTIX','CUDA')):
    prefs.compute_device_type=backend;prefs.get_devices()
    devices=[d for d in prefs.devices if d.type==backend]
    if devices:
-    for d in prefs.devices:d.use=(d.type==backend)
-    print('CYCLES_GPU_BACKEND',backend,'devices',len(devices),flush=True)
+    selected_id=devices[0].id
+    for d in prefs.devices:d.use=(d.type==backend and d.id==selected_id)
+    print('CYCLES_GPU_BACKEND',backend,'selected_devices',1,'available_devices',len(devices),flush=True)
     return backend
   except Exception as exc:print('GPU backend unavailable:',backend,str(exc),flush=True)
  return None
 backend=choose_device(args.device)
 if args.require_gpu and not backend:raise RuntimeError('No OPTIX or CUDA GPU detected; orchestration should use CPU fallback')
 s.cycles.device='GPU' if backend else 'CPU'
-s.cycles.samples=(6 if mode=='preview' else 24) if backend else (3 if mode=='preview' else 6)
-s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.03 if backend else (.08 if mode=='preview' else .05)
-s.cycles.max_bounces=4 if backend else 1;s.cycles.diffuse_bounces=2 if backend else 1;s.cycles.glossy_bounces=2 if backend else 0;s.cycles.transmission_bounces=4 if backend else 2
+s.cycles.samples=(6 if mode=='preview' else 12) if backend else (3 if mode=='preview' else 6)
+s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.04 if backend else (.08 if mode=='preview' else .05)
+s.cycles.max_bounces=2 if backend else 1;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=1 if backend else 0;s.cycles.transmission_bounces=2
 s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.denoising_input_passes='RGB_ALBEDO';s.render.use_persistent_data=True
 print('RENDER_CONFIGURATION',mode,s.cycles.device,'samples',s.cycles.samples,'resolution_percent',s.render.resolution_percentage,flush=True)
 s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast';s.view_settings.exposure=.05
