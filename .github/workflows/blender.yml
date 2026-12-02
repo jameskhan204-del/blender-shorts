@@ -112,10 +112,13 @@ jobs:
           rm /tmp/blender.tar.xz
       - name: Install CPU render dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb ffmpeg fonts-dejavu-core libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1-mesa-dri libxkbcommon0 libsm6 libice6
           /tmp/blender/blender --version
-          python3 compose_video.py --validate-only
+          python3 - <<'PY'
+          import hashlib, json
+          c=json.load(open('story_config.json'))
+          assert c['frame_count']==1346 and c['fps']==24
+          assert hashlib.md5(open('Roblox.mp3','rb').read()).hexdigest()==c['audio']['md5']
+          PY
       - name: Render frame chunk ${{ matrix.chunk }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -126,7 +129,7 @@ jobs:
           end=$(( CHUNK*1346/16 ))
           echo "Chunk $CHUNK covers frames $start through $end"
           mkdir -p build/animation
-          xvfb-run -a -s "-screen 0 1280x1920x24" /tmp/blender/blender -b --python-exit-code 1 -P blender_studio.py -- full "$start" "$end" 2>&1 | tee build/render.log
+          /tmp/blender/blender -b --python-exit-code 1 -P blender_studio.py -- full "$start" "$end" 2>&1 | tee build/render.log
       - name: Upload frame chunk
         uses: actions/upload-artifact@v4
         with:
@@ -157,8 +160,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install merge dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          mkdir -p /tmp/ffmpeg-static
+          curl --fail --retry 3 -L https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg-static.tar.xz
+          tar -xf /tmp/ffmpeg-static.tar.xz -C /tmp/ffmpeg-static --strip-components=1
+          export PATH="/tmp/ffmpeg-static:$PATH"
+          echo /tmp/ffmpeg-static >> "$GITHUB_PATH"
           python3 compose_video.py --validate-only
       - name: Download frame chunks
         uses: actions/download-artifact@v4
