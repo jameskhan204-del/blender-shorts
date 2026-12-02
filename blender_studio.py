@@ -192,6 +192,8 @@ for dx in [-1.6,1.6]:
 for x in [264,276]:
  cyl('camera tripod leg',(x,-4,1),.04,2,M['dark']);cube('TV broadcast camera',(x,-4,2.1),(.9,.45,.42),M['dark'])
 for x in [263,265,275,277]:cube('crowd barrier',(x,-3.2,.6),(1.7,.1,.65),M['metal'])
+# Keep the recovered Mom off the tank reveal and introduce her only at the wake-up shot.
+for t,x in [(0,280),(42.1,280),(42.2,271)]:hallmom.location.x=x;hallmom.keyframe_insert('location',frame=max(1,round(t*FPS)))
 # Key pose the collapsing mother, sprint lean, curtain action, sleeping mayor, and timed hug.
 for t,angle in [(18.4,0),(20.0,math.radians(80)),(23.8,math.radians(80)),(25.3,math.radians(80))]:trackmom.rotation_euler[1]=angle;trackmom.keyframe_insert('rotation_euler',frame=round(t*FPS))
 for t,x,y in [(23.8,180,1.2),(24.8,180,1.2),(26.2,181.2,-.9)]:trackmom.location.x=x;trackmom.location.y=y;trackmom.keyframe_insert('location',frame=round(t*FPS))
@@ -236,7 +238,7 @@ for f in range(1,END+1,12):red.default_value=2 if f//12%2 else .25;red.keyframe_
 # shots cut on narrated events (shorter recording than original timing); each shot is <1.6 sec.
 # camera points and compositions, cut to the story currently narrated.
 segments=[(0,3.5,'plaza'),(3.5,5.8,'atm'),(5.8,8.6,'boss'),(8.6,11.4,'workers'),(11.4,15.4,'clinic'),(15.4,18.4,'mom'),(18.4,21.8,'tracks'),(21.8,23.8,'train'),(23.8,26.6,'rescue'),(26.6,29.4,'stage'),(29.4,32.4,'mayor'),(32.4,36.6,'tank'),(36.6,39.0,'lever'),(39,42.2,'stagewide'),(42.2,44.6,'wake'),(44.6,47.255,'debt')]
-views={'plaza':((-1.3,-7,6.5),(-1.2,0,1.8),24),'atm':((3,-5,3.5),(2,1,1.7),46),'boss':((1.3,-5,1.2),(1.6,0,2.1),48),'workers':((-4,-5,3),(-4,3,2),38),'clinic':((90,-9,4),(90,1.8,2),36),'mom':((92,-4,3.2),(92,1.7,2.9),60),'tracks':((180,-8,5),(180,1,1.2),40),'train':((186,-6,3),(185,1,1.6),42),'rescue':((178,-7,3.5),(179,1,1.5),40),'stage':((269,-11,4.5),(270,3,2),37),'mayor':((267,-4,2.5),(267.3,2.2,3),48),'tank':((272,-6,4),(272,4,2.5),43),'lever':((274,-1.2,2.35),(274,2.4,1.8),65),'stagewide':((270,-13,6),(270,2,2),32),'wake':((270.5,-6,3),(270.5,-1,2.1),43),'debt':((267,-9,4.6),(267,2.2,2.8),35)}
+views={'plaza':((-1.3,-7,6.5),(-1.2,0,1.8),24),'atm':((4.6,-5,3.4),(3.1,1.2,1.8),42),'boss':((1.3,-5,1.2),(1.6,0,2.1),48),'workers':((-4,-5,3),(-4,3,2),38),'clinic':((90,-9,4),(90,1.8,2),36),'mom':((92,-4,3.2),(92,1.7,2.9),60),'tracks':((180,-8,5),(180,1,1.2),40),'train':((186,-6,3),(185,1,1.6),42),'rescue':((180,-10,4.2),(180,1,1.3),33),'stage':((267,-11,4.5),(268,3,2),35),'mayor':((267,-4,2.5),(267.3,2.2,3),48),'tank':((272,-6,4),(272,4,2.5),43),'lever':((274,-1.2,2.35),(274,2.4,1.8),65),'stagewide':((270,-13,6),(270,2,2),32),'wake':((270.5,-6,3),(270.5,-1,2.1),43),'debt':((267,-9,4.6),(267,2.2,2.8),35)}
 bpy.ops.object.camera_add();cam=bpy.context.object;s.camera=cam;cam.data.lens=40
 for start,end,name in segments:
  loc,target,lens=views[name];cut=start
