@@ -17,11 +17,21 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Blender
+      - name: Restore Blender cache
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/blender
+          key: blender-4.2.3-${{ runner.os }}-${{ runner.arch }}
+      - name: Download Blender on cache miss
+        if: steps.blender-cache.outputs.cache-hit != 'true'
         run: |
           curl -fsSL --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
           tar -xf /tmp/blender.tar.xz -C /tmp
           mv /tmp/blender-4.2.3-linux-x64 /tmp/blender
+          rm /tmp/blender.tar.xz
+      - name: Storyboard dependencies and audio check
+        run: |
           python3 -m pip install --user pillow
           python3 -c "import hashlib; assert hashlib.md5(open('Roblox.mp3','rb').read()).hexdigest()=='6cf033e19813e8bfc7e9be7bf6d63e3d'"
       - name: Render 18 stills (Cycles CPU)
@@ -46,11 +56,19 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
-      - name: Blender
+      - name: Restore Blender cache
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/blender
+          key: blender-4.2.3-${{ runner.os }}-${{ runner.arch }}
+      - name: Download Blender on cache miss
+        if: steps.blender-cache.outputs.cache-hit != 'true'
         run: |
           curl -fsSL --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
           tar -xf /tmp/blender.tar.xz -C /tmp
           mv /tmp/blender-4.2.3-linux-x64 /tmp/blender
+          rm /tmp/blender.tar.xz
       - name: Render chunk
         env:
           CHUNK: ${{ matrix.chunk }}
