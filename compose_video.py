@@ -12,5 +12,5 @@ if a.validate_only:raise SystemExit(0)
 shutil.copyfile(R/'captions.ass',B/'captions.ass')
 inputs=['-loop','1','-framerate','24','-i',a.test_still] if a.test_still else ['-framerate','24','-start_number','1','-i',str(B/'animation/frame_%04d.png')]
 out=B/('composition_test.mp4' if a.test_still else 'final_short.mp4')
-subprocess.run(['ffmpeg','-hide_banner','-y',*inputs,'-i',str(audio),'-vf','scale=720:1280:flags=lanczos,ass=filename=build/captions.ass','-map','0:v:0','-map','1:a:0','-frames:v','1121','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',str(out)],cwd=R,check=True)
+subprocess.run(['ffmpeg','-hide_banner','-y',*inputs,'-i',str(audio),'-vf','hqdn3d=1.5:1.5:3:3,scale=720:1280:flags=lanczos,ass=filename=build/captions.ass','-map','0:v:0','-map','1:a:0','-frames:v','1121','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart',str(out)],cwd=R,check=True)
 print('VIDEO_COMPLETE',out,flush=True)

@@ -3,7 +3,7 @@ All animation is evaluated from time, so arbitrary matrix chunks render identica
 """
 import bpy, math, json, os, sys, time
 from pathlib import Path
-from mathutils import Vector
+from mathutils import Vector, Matrix
 R=Path(__file__).resolve().parent; C=json.loads((R/'story_config.json').read_text())
 A=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['preview']; mode=A[0]
 if mode not in ('preview','full'): raise SystemExit('Expected preview or full')
@@ -11,7 +11,7 @@ start=int(A[1]) if len(A)>1 else 1; end=int(A[2]) if len(A)>2 else 1121
 if not 1<=start<=end<=1121: raise SystemExit('Invalid frame range')
 OUT=Path(os.environ.get('RENDER_OUTPUT',R/'build')); OUT.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene
-s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=6;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.use_adaptive_sampling=True
+s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=10;s.cycles.use_denoising=False;s.cycles.filter_width=1.8;s.render.filter_size=1.8;s.cycles.use_adaptive_sampling=True
 s.cycles.max_bounces=1;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=0;s.render.use_persistent_data=True
 s.render.resolution_x=480;s.render.resolution_y=854;s.render.resolution_percentage=int(os.environ.get('RENDER_SCALE','100'));s.render.fps=24;s.frame_start=1;s.frame_end=1121
 s.render.image_settings.file_format='PNG';s.render.image_settings.color_mode='RGB';s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast'
@@ -119,30 +119,53 @@ def door(name,loc,angle=0,lock_count=0,golden=False):
 def actor(name,pos,shirt='blue',hair='hair',skin='skin',face='neutral'):
  root=empty(name,pos);box(name+' torso',(0,0,1.5),(1,.5,1),shirt,root)
  head=empty(name+' head',(0,0,2.41),root);cyl(name+' cylindrical head',(0,0,0),.42,.82,skin,head,.14)
- for i,(x,y,z,rx) in enumerate([(-.27,.01,.39,-.28),(-.10,-.12,.43,-.15),(.1,-.13,.45,.15),(.28,-.02,.39,.30),(-.16,.16,.4,-.16),(.16,.15,.42,.18)]):
-  h=box(name+' sculpted hair %d'%i,(x,y,z),(.25,.23,.23),hair,head,.05);h.rotation_euler[1]=rx
+ # Full sculpted cap, back and side coverage, with separately tilted bangs.
+ cyl(name+' full hair cap',(0,0,.36),.44,.20,hair,head,.035)
+ box(name+' hair back',(0,.31,.22),(.70,.25,.38),hair,head,.10)
+ for sign in (-1,1):
+  side=box(name+' thick side hair',(sign*.35,.08,.22),(.18,.52,.36),hair,head,.06)
+ for i,(x,z,angle) in enumerate([(-.29,.32,-.32),(-.16,.36,-.22),(0,.38,.05),(.16,.36,.22),(.29,.32,.32)]):
+  fringe=box(name+' chunky front fringe %d'%i,(x,-.32,z),(.21,.21,.25),hair,head,.055);fringe.rotation_euler[1]=angle
+ for i,(x,y,z,angle) in enumerate([(-.27,-.08,.49,-.25),(-.10,.06,.52,-.15),(.10,-.03,.53,.15),(.27,.08,.49,.25)]):
+  clump=box(name+' layered hair spike %d'%i,(x,y,z),(.24,.28,.22),hair,head,.05);clump.rotation_euler[1]=angle
  features={}
  for exp in ('neutral','happy','fear','angry','smirk','cry'):
   g=empty(name+' face '+exp,parent=head);features[exp]=g
   if exp in ('happy','fear'):
-   for x in (-.15,.15):
-    # two angled strips form ^ or >< respectively
+   for x in (-.09,.09):
     if exp=='happy':
-     line('happy eye',(x-.08,-.405,.06),(x,-.416,.15),.018,'black',g);line('happy eye',(x,-.416,.15),(x+.08,-.405,.06),.018,'black',g)
+     line('bold happy eye',(x-.045,-.405,.055),(x,-.405,.11),.0073,'black',g);line('bold happy eye',(x,-.405,.11),(x+.045,-.405,.055),.0073,'black',g)
     else:
-     sign=1 if x<0 else -1;line('fear eye',(x-.07,-.405,.14),(x+.07,-.405,.04),.018,'black',g);line('fear eye',(x-.07,-.405,.04),(x+.07,-.405,.14),.018,'black',g)
+     side=1 if x<0 else -1
+     line('bold frightened eye',(x-side*.042,-.405,.11),(x+side*.042,-.405,.06),.0073,'black',g)
+     line('bold frightened eye',(x+side*.042,-.405,.06),(x-side*.042,-.405,.01),.0073,'black',g)
   else:
-   for x in (-.15,.15):
-    box('cartoon eye',(x,-.398,.10),(.048,.018,.12),'black',g,.018)
+   for x in (-.09,.09):
+    box('large cartoon eye',(x,-.398,.075),(.052,.018,.12),'black',g,.012)
     if exp=='angry':
-     o=box('angry brow',(x,-.402,.20),(.14,.02,.035),'black',g,.008);o.rotation_euler[1]=-.35 if x<0 else .35
+     o=box('angry brow',(x,-.402,.16),(.105,.02,.015),'black',g,.006);o.rotation_euler[1]=-.35 if x<0 else .35
   if exp in ('fear','cry'):
-   box('open mouth',(0,-.428,-.15),(.24,.02,.18),'mouth',g,.055);box('pink tongue',(0,-.441,-.19),(.15,.015,.06),'pink',g,.025)
+   box('open dark red mouth',(0,-.428,-.055),(.22,.02,.14),'mouth',g,.045)
+   box('large pink tongue',(0,-.442,-.09),(.14,.014,.040),'pink',g,.015)
+  elif exp in ('happy','smirk'):
+   box('bold grin outline',(0,-.427,-.065),(.21,.02,.085),'black',g,.025)
+   box('white clenched teeth',(0,-.442,-.060),(.17,.014,.038),'white',g,.008)
   else:
-   o=box('cartoon mouth',(0,-.427,-.16),(.23,.02,.035),'black',g,.012)
-   if exp=='smirk':o.rotation_euler[1]=-.18
+   box('bold cartoon mouth',(0,-.427,-.075),(.18,.02,.018),'black',g,.007)
   if exp=='cry':
-   for x in (-.18,.18):box('blue tear',(x,-.42,-.04),(.045,.025,.17),'cyan',g,.022)
+   for x in (-.12,.12):
+    shape=[(-.014,.01),(0,.045),(.014,.01),(.022,-.04),(.014,-.075),(0,-.09),(-.014,-.075),(-.022,-.04)]
+    mesh_obj('large glowing blue teardrop',[(x+dx,-.43,z) for dx,z in shape],[tuple(range(8))],'cyan',g)
+  # Enlarge the decals by 2.4 about the face centre, and wrap them to the
+  # cylindrical head rather than projecting a floating billboard in front.
+  for ob in g.children:
+   if ob.type!='MESH':continue
+   matrix=Matrix.Translation(ob.location) @ ob.rotation_euler.to_matrix().to_4x4() @ Matrix.Diagonal((*ob.scale,1))
+   for vert in ob.data.vertices:
+    co=matrix @ vert.co; x=co.x*2.4; z=co.z*2.4-.055
+    x=max(-.405,min(.405,x));surface=-math.sqrt(max(.004,.42*.42-x*x))
+    vert.co=(x,surface-.013+(co.y+.405),z)
+   ob.location=(0,0,0);ob.rotation_euler=(0,0,0);ob.scale=(1,1,1)
  limbs={}
  for side,sign in [('L',-1),('R',1)]:
   arm=empty(name+' arm '+side,(sign*.74,0,1.97),root);box('square sleeve',(0,0,-.48),(.48,.48,1),shirt,arm);box('contrasting cuff',(0,-.006,-.91),(.49,.49,.12),'white',arm,.015);box('hand',(0,0,-1.04),(.38,.40,.14),skin,arm,.025)
@@ -225,7 +248,7 @@ def animate(frame):
  hallkey.data.energy=1100 if night else 800;hallkey.data.color=rgb('#6286C9' if night else '#FFF0DA');moon.data.energy=600 if night else 140
  for a in [kid1,kid2,town_twin,*crowd,hero,twin,mom,dad,thief,exthief]:
   a['root'].location=a['pos'].copy();a['root'].rotation_euler=(0,0,0);a['head'].rotation_euler=(0,0,0)
-  for o in a['limbs'].values():o.rotation_euler=(0,0,0)
+  for o in a['limbs'].values():o.rotation_euler=(0,0,0);o.scale=(1,1,1)
   expression(a,a['default'])
  # A single padlock snaps down onto the first two doors.
  for d in (r1,r2):
@@ -246,8 +269,8 @@ def animate(frame):
  if 24<=t<29.5 or 34<=t<36.5:expression(thief,'neutral')
  yaw(thief,-math.pi/2);thief['limbs']['armL'].rotation_euler[0]=-1
  if 29.5<=t<34:
-  hero['root'].location=Vector((-1.8,1.1,0));hero['limbs']['legR'].rotation_euler[0]=-1.35*math.sin(math.pi*ease(30.1,32.0,t))
- q=ease(31.0,32.4,t);hd[1].location=(.65*q,-.70*q,-.25*q);hd[1].rotation_euler[1]=-.55*q
+  hero['root'].location=Vector((-1.5,1.1,0));hero['limbs']['legR'].rotation_euler[0]=-math.pi/2*math.sin(math.pi*ease(30.5,32.5,t));hero['limbs']['legR'].scale.z=1.1
+ q=ease(31.3,32.4,t);hd[1].location=(.65*q,-.70*q,-.25*q);hd[1].rotation_euler[1]=-.55*q
  for o in (hd[2],hd[3]):o.hide_render=t>=34
  hallpane.hide_render=t>=36.5
  for i,o in enumerate(shields):
@@ -282,6 +305,6 @@ durations=[];began=time.monotonic()
 for count,fr in enumerate(frames,1):
  then=time.monotonic();animate(fr);s.render.filepath=str(OUT/(f'shot_{fr:04d}.png' if mode=='preview' else f'animation/frame_{fr:04d}.png'))
  print(f'RENDER_START frame={fr}',flush=True);bpy.ops.render.render(write_still=True);durations.append(time.monotonic()-then);mean=sum(durations)/len(durations)
- progress={'mode':mode,'completed_frames':count,'total_frames':len(frames),'timeline_frame':fr,'mean_frame_seconds':round(mean,3),'estimated_serial_render_seconds':round(mean*1121),'estimated_four_worker_render_seconds':round(mean*281),'elapsed_seconds':round(time.monotonic()-began,2)}
+ progress={'mode':mode,'completed_frames':count,'total_frames':len(frames),'timeline_frame':fr,'mean_frame_seconds':round(mean,3),'estimated_serial_render_seconds':round(mean*1121),'estimated_twelve_worker_render_seconds':round(mean*94),'elapsed_seconds':round(time.monotonic()-began,2)}
  (OUT/'progress.json').write_text(json.dumps(progress,indent=2));print(f'Frame {fr}/1121 chunk {count}/{len(frames)} mean {mean:.2f}s',flush=True)
 (OUT/'timing.json').write_text(json.dumps(progress,indent=2));print('RENDER_COMPLETE',mode,flush=True)
