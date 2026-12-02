@@ -123,7 +123,7 @@ def city(cx,colors=False):
  street_floor(cx)
  for side in [-1,1]:
   for i,y in enumerate(range(-18,19,5)):
-   material=M['brickred'] if colors else M['stone_gray'];facade(cx+side*10,y,material,side)
+   material=M['brickred'] if colors else M['stone_gray'];facade(cx+side*7.2,y,material,side)
    if i%2==0:
     tree(cx+side*6,y+2)
     cyl('utility pole',(cx+side*5.8,y,3),.10,6,M['wood']);cube('utility cross arm',(cx+side*5.8,y,5.8),(1.2,.1,.1),M['dark'])
@@ -164,7 +164,7 @@ swap_faces(hero_city,[(0,'annoyed_deadpan')])
 def academy(cx,color=False):
  cube('academy courtyard',(cx,1,-.05),(27,22,.1),M['stone_gray']);cube('academy brick facade',(cx,9,4.6),(22,.7,9.2),M['brickred'] if color else M['stone_gray']);
  for x in [cx-8,cx-4,cx+4,cx+8]:cyl('fluted stone pillar',(x,8.4,4),.34,8,M['white']);cube('pillar cornice',(x,8.4,8),(1,.8,.25),M['white'])
- for i in range(6):cube('grand stone stair',(cx,4.4+i*.55,.15+i*.22),(15,1.05,.3+i*.44),M['stone_gray'])
+ for i in range(6):cube('grand stone stair',(cx,4.4+i*.55,.15+i*.22),(9,1.05,.3+i*.44),M['stone_gray'])
  cube('framed academy sign',(cx,8.52,7.7),(7,.22,.85),M['dark']);text('ART ACADEMY',(cx,8.38,7.7),.52,M['white'])
  for x in [cx-12,cx+12]:facade(x,5,M['brickred'] if color else M['stone_gray'],1 if x>cx else -1)
 academy(90,False);academy(270,True);street_floor(270)
@@ -172,6 +172,8 @@ judge=make_character('Art academy head judge',90,5.3,1.5,body='boss_suit',pants=
 hero_rain=actor('HERO_RIG rain',(88.7,-1,0),'worried_frown',target=(90,5,1));
 for i in range(11):
  x=83+i*1.35;y=-3+(i%3)*2;a=npc('NPC academy %02d'%i,(x,y,0),'cocky_grin',i,target=(x+2,y+2,0));walk_actor(a,(19,(x,y,0)),(25,(x+2,y+1.6,0)),i*.8)
+ for ob in a.children:
+  for t,hidden in [(0,False),(18.74,True),(20.36,False)]:ob.hide_render=hidden;ob.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
 # Rain drops and puddles.
 for i in range(100):
  x=82+random.random()*16;y=-5+random.random()*13;z=1+random.random()*7;line3('falling rain',(x,y,z),(x+.06,y,z+.48),.012,M['rain'])
@@ -208,6 +210,9 @@ for side in [-1,1]:
 for t,x,y in [(25.2,178.9,4.6),(27,182.5,3.2),(30.5,182.5,3.2),(31.1,178.9,4.6)]:
  hero_tunnel.location.x=x;hero_tunnel.location.y=y;hero_tunnel.keyframe_insert('location',index=0,frame=round(t*FPS));hero_tunnel.keyframe_insert('location',index=1,frame=round(t*FPS))
 for t,target in [(25.2,(180,5.8,2)),(27,(181,4.2,1)),(31.1,(180,5.8,2))]:aim_character_at(hero_tunnel,target);hero_tunnel.keyframe_insert('rotation_euler',index=2,frame=round(t*FPS))
+for t,x,y in [(35.48,178.9,4.6),(36.04,182.6,4.2)]:
+ hero_tunnel.location.x=x;hero_tunnel.location.y=y;hero_tunnel.keyframe_insert('location',index=0,frame=round(t*FPS));hero_tunnel.keyframe_insert('location',index=1,frame=round(t*FPS))
+for t,target in [(0,(178.9,4.6,1)),(36.04,(182.6,4.2,1))]:aim_character_at(girl,target);girl.keyframe_insert('rotation_euler',index=2,frame=max(1,round(t*FPS)))
 # Her sweater changes from gray to bright pink-yellow at the color wave.
 girlcolor=mat('girl sweater color shift',(.40,.40,.40))
 for o in girl.children:
@@ -223,7 +228,7 @@ trophy=cyl('gold trophy cup',(270.2,4.9,3.0),.22,.42,M['gold']);trophy.data.mate
 for t,z in [(42.74,3),(44.32,3),(45.3,1.35)]:trophy.location.z=z;trophy.keyframe_insert('location',frame=round(t*FPS))
 # Blue and gold animated wave rings with muted scale before narration.
 for j in range(3):
- bpy.ops.mesh.primitive_torus_add(major_radius=1.0+j*.25,minor_radius=.06,major_segments=32,minor_segments=8,location=(180,2,1.5));o=bpy.context.object;o.name='color wave';o.data.materials.append(M['blue'] if j%2 else M['sun'])
+ bpy.ops.mesh.primitive_torus_add(major_radius=1.0+j*.25,minor_radius=.06,major_segments=32,minor_segments=8,location=(180,-2,1.5));o=bpy.context.object;o.name='color wave';o.data.materials.append(M['blue'] if j%2 else M['sun'])
  for t,sc in [(0,.001),(37.76+j*.13,.001),(40.6,6+j),(42.2,.001)]:o.scale=(sc,sc,sc);o.keyframe_insert('scale',frame=max(1,round(t*FPS)))
 # Every cut is derived from the recognized word onset, not from a guessed interval.
 words=json.load(open('words.json'))
@@ -236,16 +241,16 @@ assert all(a<b for a,b in zip(starts,starts[1:])),starts
 # Azimuth measured clockwise from the camera's -Y side. Each preset is intentionally distinct.
 AZ={'WORM_EYE_CORRIDOR':0,'HIGH_DRONE_45':135,'OTS_LEFT':-20,'EXTREME_HERO':30,'LOW_POWER_UP':-90,'MACRO_FULLSCREEN_INSERT':45,'TRUE_SIDE_PROFILE_90':90,'HIGH_CROWD_DOWN':-50,'REAR_FOLLOW_CAM':0,'OTS_BANDAGE':65,'TRUE_SIDE_PAINT':-85,'EXTREME_GIRL':35,'DUTCH_VERTIGO':150,'LOW_ANGLE_3_4':-45,'SLOW_DOLLY_OUT_REVEAL':60}
 shots=[
- ('WORM_EYE_CORRIDOR',(0,3,2.15),4.0,24,0),('HIGH_DRONE_45',(0,0,1.8),11.2,26,0),('OTS_LEFT',(0,1,1.6),5.3,35,0),('EXTREME_HERO',(-1,-3,2.1),1.55,65,0),
+ ('WORM_EYE_CORRIDOR',(0,3,2.15),4.0,24,0),('HIGH_DRONE_45',(0,0,1.8),11.2,26,0),('OTS_LEFT',(0,1,1.6),6.3,35,0),('EXTREME_HERO',(-1,-3,2.1),1.9,65,0),
  ('LOW_POWER_UP',(90,5.3,3.3),8.3,28,0),('MACRO_FULLSCREEN_INSERT',(90,-3,1.08),1.7,70,0),('TRUE_SIDE_PROFILE_90',(90,-3,.4),4,35,0),('HIGH_CROWD_DOWN',(90,0,1),2.95,28,0),
- ('REAR_FOLLOW_CAM',(178.9,4,1.6),5,28,0),('OTS_BANDAGE',(181,4.2,1.25),3.0,35,0),('TRUE_SIDE_PAINT',(179.5,5.4,1.5),5.5,35,0),('EXTREME_GIRL',(181,4.2,1.48),1.25,65,0),
- ('DUTCH_VERTIGO',(180,3,2.7),8,24,20),('LOW_ANGLE_3_4',(270,5.3,3.2),7,32,0),('SLOW_DOLLY_OUT_REVEAL',(270,5.3,3.2),8,35,0)]
+ ('REAR_FOLLOW_CAM',(180.2,4,1.6),6,28,0),('OTS_BANDAGE',(181,4.2,1.25),3.6,35,0),('TRUE_SIDE_PAINT',(179.5,5.4,1.5),5.5,35,0),('EXTREME_GIRL',(181.2,4.2,1.48),2.6,65,0),
+ ('DUTCH_VERTIGO',(180,-2,2),8,24,20),('LOW_ANGLE_3_4',(270,5.3,3.2),7,32,0),('SLOW_DOLLY_OUT_REVEAL',(270,5.3,3.2),8,35,0)]
 for i in range(len(shots)-1):
  a=AZ[shots[i][0]];b=AZ[shots[i+1][0]];delta=abs((a-b+180)%360-180);assert delta>=45,(i,a,b,delta)
 # Dedicated coordinate matrix; target is a 3D world-space point, dist is horizontal separation.
 def set_shot(cam,target,preset,dist,focal,roll_deg):
  az=math.radians(AZ[preset]);target=Vector(target);cam.location=target+Vector((math.sin(az)*dist,-math.cos(az)*dist,0))
- z={'WORM_EYE_CORRIDOR':.7,'HIGH_DRONE_45':13,'LOW_POWER_UP':.6,'TRUE_SIDE_PROFILE_90':.4,'HIGH_CROWD_DOWN':4.5,'REAR_FOLLOW_CAM':1.5,'MACRO_FULLSCREEN_INSERT':4.0,'LOW_ANGLE_3_4':.9,'OTS_LEFT':1.8,'OTS_BANDAGE':2.4}.get(preset,target.z+(.3 if 'EXTREME' in preset else 2.2))
+ z={'WORM_EYE_CORRIDOR':.7,'HIGH_DRONE_45':13,'LOW_POWER_UP':.6,'TRUE_SIDE_PROFILE_90':.4,'HIGH_CROWD_DOWN':4.5,'REAR_FOLLOW_CAM':1.5,'MACRO_FULLSCREEN_INSERT':4.0,'LOW_ANGLE_3_4':.9,'OTS_LEFT':2.7,'OTS_BANDAGE':4.1}.get(preset,target.z+(.3 if 'EXTREME' in preset else 2.2))
  cam.location.z=z;cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler();cam.rotation_euler.rotate_axis('Z',math.radians(roll_deg));cam.data.lens=focal
  return cam.location.copy()
 bpy.ops.object.camera_add();cam=bpy.context.object;s.camera=cam
@@ -266,7 +271,7 @@ for i,t in enumerate(starts):
  end=starts[i+1] if i+1<len(starts) else DURATION;preview.append(min(end-.08,t+(end-t)*.55))
 for i in [0,10,12]:
  end=starts[i+1] if i+1<len(starts) else DURATION;preview.append(starts[i]+(end-starts[i])*.82)
-preview.sort();preview=[round(t,3) for t in preview]
+preview[1]=6.5;preview.sort();preview=[round(t,3) for t in preview]
 os.makedirs('build',exist_ok=True)
 mode=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'preview'
 if mode=='preview':

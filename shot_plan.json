@@ -40,7 +40,7 @@
       1,
       1.6
     ],
-    "distance": 5.3,
+    "distance": 6.3,
     "focal": 35,
     "roll_deg": 0
   },
@@ -55,7 +55,7 @@
       -3,
       2.1
     ],
-    "distance": 1.55,
+    "distance": 1.9,
     "focal": 65,
     "roll_deg": 0
   },
@@ -126,11 +126,11 @@
     "preset": "REAR_FOLLOW_CAM",
     "azimuth_deg": 0,
     "target": [
-      178.9,
+      180.2,
       4,
       1.6
     ],
-    "distance": 5,
+    "distance": 6,
     "focal": 28,
     "roll_deg": 0
   },
@@ -145,7 +145,7 @@
       4.2,
       1.25
     ],
-    "distance": 3.0,
+    "distance": 3.6,
     "focal": 35,
     "roll_deg": 0
   },
@@ -175,7 +175,7 @@
       4.2,
       1.48
     ],
-    "distance": 1.25,
+    "distance": 2.0,
     "focal": 65,
     "roll_deg": 0
   },
@@ -187,8 +187,8 @@
     "azimuth_deg": 150,
     "target": [
       180,
-      3,
-      2.7
+      -2,
+      2
     ],
     "distance": 8,
     "focal": 24,
