@@ -2,7 +2,7 @@ import bpy, math, os, sys, json, time, random
 from mathutils import Vector
 bpy.ops.wm.read_factory_settings(use_empty=True)
 random.seed(9)
-DURATION=47.255510; FPS=24; END=int(round(float(DURATION)*24))
+DURATION=49.737143; FPS=24; END=int(round(float(DURATION)*24))
 s=bpy.context.scene;s.frame_start=1;s.frame_end=END;s.render.fps=FPS;s.render.resolution_x=720;s.render.resolution_y=1280;s.render.resolution_percentage=100
 s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=6;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.05;s.cycles.max_bounces=1;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=0;s.cycles.transmission_bounces=2;s.cycles.use_denoising=True;s.cycles.denoising_input_passes='RGB_ALBEDO';s.render.use_persistent_data=True
 s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast';s.view_settings.exposure=.05
@@ -40,7 +40,7 @@ def text(body,loc,size,material,align='CENTER'):
 def plane(name,loc,dim,material):
  bpy.ops.mesh.primitive_plane_add(size=1,location=loc,rotation=(math.pi/2,0,0));o=bpy.context.object;o.name=name;o.scale=(dim[0],dim[2],1);o.data.materials.append(material);return o
 def sun():
- bpy.ops.object.light_add(type='SUN',location=(0,0,12));o=bpy.context.object;o.data.energy=3.8;o.data.color=(1,.65,.37);o.rotation_euler=(.35,-.5,-.3);o.data.angle=math.radians(3)
+ bpy.ops.object.light_add(type='SUN',location=(0,0,12));o=bpy.context.object;o.data.energy=3.8;o.data.color=(1,.65,.37);o.rotation_euler=(math.radians(66),0,math.radians(-35));o.data.angle=math.radians(1.2)
 sun()
 def tree(x,y,z=0):
  cyl('tree trunk',(x,y,z+1),.18,2,M['wood'],12)
@@ -54,7 +54,7 @@ def make_character(name,x,y,z,body='hero_jacket',pants='hero_denim',expression='
  if 'Rich boss' in name:body='boss_suit';pants='dark';hair='blonde'
  if 'Mayor' in name:body='mayor_suit';pants='navy';hair='gray'
  if 'Guard' in name:body='guard_suit';pants='navy';hair='dark'
- if 'NPC' in name or 'Crowd' in name or 'Nurse' in name:body='worker_suit';pants='navy';hair='dark'
+ if 'NPC' in name:hair='dark' if hair=='jetblack' else hair
  def part(o):o.parent=root;return o
  base=M['dark'] if body in ('hero_jacket','boss_suit','mayor_suit') else M['wall']
  part(cube(name+' torso',(0,0,1.25),(.95,.46,1.06),base));part(plane(name+' printed jacket',(0,-.234,1.25),(.94,.01,1.05),M[body]))
@@ -88,181 +88,192 @@ def swap_faces(root, schedule):
  for e,o in planes.items():
   for t,active in [(0,orig)]+schedule:
    o.hide_render=e!=active;o.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
-def battery(root,label,fill,col='glowgreen'):
- def p(o):o.parent=root;return o
- p(cube('battery casing',(0,0,3.08),(1.48,.12,.42),M['dark'],.05));p(cube('battery charge',(-.66+fill*.66,-.07,3.08),(max(.06,1.28*fill),.06,.25),M[col],.02));p(cube('battery cap',(.8,0,3.08),(.12,.1,.17),M['dark']));p(text(label,(0,-.115,3.1),.2,M['dark'] if fill>.4 else M['white']))
-def sign(label,x,y,z,w=3):
- cube(label+' board',(x,y,z),(w,.18,.62),M['navy'],.06);text(label,(x,y-.105,z),.31,M['white'])
-def area(x):cube('ground',(x,3,-.12),(32,32,.2),M['grass'])
-def house(x,y,col):
- cube('house',(x,y,2.25),(3,2.7,4.5),M[col]);roof=cube('sloped roof',(x,y,4.75),(3.5,3.1,.4),M['roof']);
- for dx in [-.9,.9]:cube('window',(x+dx,y-1.36,1.75),(.55,.05,.7),M['tile']);cube('window crossbar',(x+dx,y-1.4,1.75),(.04,.04,.7),M['white'])
- cube('door',(x,y-1.38,.75),(.6,.05,1.5),M['wood'])
- for dx in [-.9,.9]:
-  cube('upper window',(x+dx,y-1.36,3.6),(.55,.05,.7),M['tile']);cube('upper window crossbar',(x+dx,y-1.4,3.6),(.04,.04,.7),M['white']);cube('window sill',(x+dx,y-1.45,3.19),(.7,.16,.1),M['wall'])
-# Plaza
-area(0);cube('paved plaza',(0,1,-.01),(19,14,.08),M['road'])
-for x in [-8,-4.5,4.5,8]:house(x,7,'brick' if x>0 else 'wall');tree(x+1.7,4.8)
-for x in range(-9,10,2):cube('fence post',(x,5.3,.48),(.12,.13,.95),M['white'])
-for z in [.25,.7]:cube('fence rail',(0,5.3,z),(19,.08,.1),M['white'])
-cube('SLEEP ATM',(3,2,1.25),(1.25,.75,2.5),M['navy']);cube('ATM glowing screen',(3,1.6,1.6),(.8,.05,.8),M['glowgreen']);text('CASH',(3,1.56,1.58),.17,M['dark']);sign('SLEEP ATM',3,1.54,2.75,2.1)
-leo=make_character('HERO_RIG',-.8,0,0);battery(leo,'85%',.85)
-boss=make_character('Rich boss',1.6,.2,0,'suit','suit','smug_grin');battery(boss,'12H',1)
-for j,x in enumerate([-6,-4,-2,4.9,6.5,8]):
- a=make_character('Plaza NPC '+str(j),x,3.1,0,'coveralls','jeans','zombie_tired',scale=.8);battery(a,'8%',.08,'gloworange')
-# Clinic
-area(90);cube('clinic tiled floor',(90,2,.01),(18,15,.1),M['tile']);cube('clinic back wall',(90,7,2.7),(18,.2,5.4),M['wall']);
-for x in [81,99]:cube('clinic side wall',(x,2.5,2.7),(.2,9,5.4),M['wall'])
-for x in [84,88,92,96]:cube('clinic window',(x,6.85,3),(2,.08,2),M['tile']);cube('window mullion',(x,6.75,3),(.08,.09,2),M['white'])
-for x in [86,90,94]:cube('ceiling strip',(x,3,5),(2,.5,.08),M['white'])
-sign('SLEEP CLINIC',90,6.6,4.7,5);cube('reception desk',(85,3,.7),(3,1,1.4),M['white']);cube('transfer chair seat',(92,2,.7),(2,1.4,.25),M['glowgreen']);cube('transfer chair back',(92,2.65,1.4),(2,.25,1.5),M['green'] if 'green' in M else M['glowgreen']);cube('cash stack',(87,2.3,1.55),(.6,.4,.12),M['grass'])
-mom=make_character('Mom clinic',92,1.7,.48,'cardigan','navy','worried_glossy');battery(mom,'1%',.01,'glowred');nurse=make_character('Nurse',87,1,0,'coveralls','jeans','happy_wide')
-# tracks
-area(180);cube('crossing road',(180,2,.01),(18,9,.09),M['road'])
-for y in [1.1,2.6]:cube('steel rail',(180,y,.12),(22,.13,.14),M['silver'])
-for x in range(169,192):cube('wooden rail tie',(x,1.85,.08),(.18,2.4,.13),M['wood'])
-for x in [172,188]:
- cyl('gate pole',(x,3.4,1.7),.1,3.4,M['red']);arm=cube('crossing gate',(x+(1.8 if x==172 else -1.8),3.4,1.65),(3.6,.1,.14),M['white'])
-for x in [173,177,183,187]:house(x,7,'brick');tree(x+1.5,5)
-train=cube('red silver train',(187,1.8,1.4),(5,1.5,2.5),M['silver']);stripe=cube('train red stripe',(187,.99,1.5),(5,.05,.5),M['red']);cube('grocery bag',(179,.2,.3),(.5,.4,.6),M['wood'])
-for x in [178.5,179.5]:
- bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=6,radius=.19,location=(x,0,.18));bpy.context.object.data.materials.append(M['red'])
-trackmom=make_character('Mom on tracks',180,1.2,.1,'cardigan','navy','sleeping_zzz');trackmom.rotation_euler[1]=math.radians(70);battery(trackmom,'1%',.01,'glowred');runner=make_character('HERO_RIG rescue',176,-.2,0,'hoodie','jeans','shock_open');battery(runner,'85%',.85)
-# town hall
-area(270);cube('town hall floor',(270,2,0),(20,14,.12),M['wall']);cube('town hall back',(270,7,3.2),(20,.3,6.4),M['wall']);cube('red carpet',(270,0,.09),(3,12,.08),M['red'])
-for x in [263,266,274,277]:cyl('marble column',(x,6,2.6),.35,5.2,M['white']);cube('column cap',(x,6,5.2),(1,1,.25),M['white'])
-cube('stage',(270,4,.45),(12,3,.9),M['wood']);cube('podium',(267.2,2.5,1.2),(1.2,.8,1.5),M['navy']);cyl('microphone',(267.2,2.4,2.1),.05,.7,M['dark']);sign('TOWN HALL',270,6.7,5.8,4.5)
-cyl('emerald glass tank',(272,4,2.15),.92,3.4,M['glass']);cyl('tank energy core',(272,4,2.15),.65,2.9,M['glowgreen']);curtainL=cube('curtain left',(271.35,3.4,2.7),(1.35,.1,4),M['red']);curtainR=cube('curtain right',(272.65,3.4,2.7),(1.35,.1,4),M['red']);cube('refund console',(274,2.4,1),(1.1,.8,1.6),M['dark']);lever=cyl('red refund lever',(274,2.4,2),.08,.9,M['red']);lever.rotation_euler[1]=.6;sign('REFUND',274,1.95,1.4,1.8)
-mayor=make_character('Mayor',267.3,2.2,.9,'suit','suit','smug_grin');before=set(mayor.children);battery(mayor,'100%',1);normalbar=set(mayor.children)-before;before=set(mayor.children);battery(mayor,'-99% DEBT',.01,'glowred');debtbar=set(mayor.children)-before
-for obs,initial in [(normalbar,False),(debtbar,True)]:
- for ob in obs:
-  for t,hidden in [(1,initial),(round(44.6*FPS),not initial)]:ob.hide_render=hidden;ob.keyframe_insert('hide_render',frame=t)
-hallleo=make_character('HERO_RIG stage',269,1,0,'hoodie','jeans','shock_open');hallmom=make_character('Mom restored',271,-1,0,'cardigan','navy','happy_wide');battery(hallmom,'100%',1)
-for j,x in enumerate([263.5,265,266.3,273,275,277]):make_character('Crowd '+str(j),x,-1.5,0,'coveralls','jeans','happy_wide',scale=.8)
-zzz=text('Zzz',(0,-.2,3.8),.45,M['white']);zzz.parent=mayor
-for t,hidden in [(1,True),(round(44.6*FPS),False)]:zzz.hide_render=hidden;zzz.keyframe_insert('hide_render',frame=t)
-guard1=make_character('Guard left',266.15,2.3,.9,'coveralls','jeans','worried_glossy',scale=.84);guard2=make_character('Guard right',268.5,2.3,.9,'coveralls','jeans','worried_glossy',scale=.84)
-for guard in (guard1,guard2):
- x0=guard.location.x
- for t,dx in [(44.6,0),(47.2,-2.8)]:guard.location.x=x0+dx;guard.keyframe_insert('location',frame=round(t*FPS))
-# ATM customer touches the kiosk while a sleep beam and banknotes appear.
-customer=make_character('ATM customer',3.6,.2,0,'coveralls','navy','happy_blush',scale=.85)
-for ob in customer.children:
- if ' arm' in ob.name and ob.location.x<0:ob.rotation_euler[0]=-1.05
-beam=cube('ATM transfer beam',(3.25,.85,2.15),(.11,1.3,.11),M['glowgreen'])
-for t,on in [(1,False),(3.5,True),(5.8,False)]:beam.hide_render=not on;beam.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
-for i in range(3):
- bill=cube('ATM crisp cash bill',(3.4+i*.15,.65,1.15+i*.05),(.42,.04,.24),M['grass'])
- for t,on in [(1,False),(4.3,True),(5.8,False)]:bill.hide_render=not on;bill.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
-# Pose clinic Mom in her chair and reinforce the gesture with alternating steps.
-for ob in mom.children:
- if ' leg' in ob.name:ob.rotation_euler[0]=-1.05
- if ' shoe' in ob.name:ob.location.y-=.32;ob.location.z+=.28
-for actor,phase in [(leo,0),(runner,1),(hallleo,2)]:
- for ob in actor.children:
-  if ' arm' in ob.name or ' leg' in ob.name:
-   side=(1 if ob.location.x>0 else -1)*(-1 if ' arm' in ob.name else 1)
-   for f in range(1,END+1,8):
-    ob.rotation_euler[0]=side*.35*math.sin(2*math.pi*1.5*f/FPS+phase);ob.keyframe_insert('rotation_euler',frame=f)
-# Guards reach across to the Mayor's arms; bodies and hands move together.
-for guard,side in [(guard1,1),(guard2,-1)]:
- for ob in guard.children:
-  if (' arm' in ob.name or ' hand' in ob.name) and ob.location.x*side>0:
-   for t,ang in [(44.5,0),(45.0,side*-.9),(47.2,side*-.9)]:ob.rotation_euler[1]=ang;ob.keyframe_insert('rotation_euler',frame=round(t*FPS))
-# Hero moves beside Mom for the embrace, with arms extended.
-for ob in hallleo.children:
- if ' arm' in ob.name:
-  for t,a in [(42.1,0),(43.0,-1.0),(44.5,-1.0)]:ob.rotation_euler[0]=a;ob.keyframe_insert('rotation_euler',frame=round(t*FPS))
-# Expression changes are keyed on the actors, using the cropped reference image tiles.
-swap_faces(leo,[(0,'neutral_smile')]);swap_faces(boss,[(0,'cool_shades'),(7.4,'cocky_grin')]);swap_faces(mom,[(0,'worried_frown'),(15.4,'nervous_sweat'),(17.0,'terrified_scream')]);swap_faces(runner,[(0,'frustrated_scrunch'),(25,'furious_vein')]);swap_faces(hallleo,[(0,'furious_vein'),(32.4,'gritting_angry'),(42.2,'happy_blush')]);swap_faces(hallmom,[(0,'happy_blush'),(43.2,'crying_waterfall')]);swap_faces(mayor,[(0,'cocky_grin'),(44.6,'peaceful_sleeping')])
-# Yellow street centreline, sidewalks, lamps and brick façades.
-for x in range(-10,11,3):cube('yellow dashed road line',(x,-2,.09),(1.6,.12,.04),M['yellow'])
-for y in [-4.5,4.6]:cube('concrete sidewalk',(0,y,.03),(23,1,.14),M['wall'])
-for x in [-9,0,9]:
- cyl('streetlight post',(x,4,2.2),.07,4.4,M['metal']);cube('street lamp',(x,4,4.4),(.6,.35,.12),M['white'])
-# Clinic drain tube, receipt bills and some architectural color.
-tube=cube('glowing sleep transfer tube',(89,2,1.8),(5,.08,.08),M['glowgreen']);
-for x in [85,85.2,85.4]:cube('rent cash bill',(x,2.4,1.46),(.4,.22,.02),M['grass'])
-# Crossing props: bread, warning marks and express train headlights (parented to locomotive).
-cube('baguette',(179.3,.2,.23),(.65,.15,.15),M['gold'],.06)
-for dx in [-1.5,-.5,.5,1.5]:
- pane=cube('train window',(187+dx,.98,1.9),(.65,.035,.65),M['navy']);pane.parent=train;pane.location-=train.location
-for dx in [-1.6,1.6]:
- light=cube('express glowing headlights',(187+dx,.94,.9),(.38,.07,.27),M['gold']);light.parent=train;light.location-=train.location
-for x in [264,276]:
- cyl('camera tripod leg',(x,-4,1),.04,2,M['dark']);cube('TV broadcast camera',(x,-4,2.1),(.9,.45,.42),M['dark'])
-for x in [263,265,275,277]:cube('crowd barrier',(x,-3.2,.6),(1.7,.1,.65),M['metal'])
-# Keep the recovered Mom off the tank reveal and introduce her only at the wake-up shot.
-for t,x in [(0,280),(42.1,280),(42.2,271)]:hallmom.location.x=x;hallmom.keyframe_insert('location',frame=max(1,round(t*FPS)))
-# Key pose the collapsing mother, sprint lean, curtain action, sleeping mayor, and timed hug.
-for t,angle in [(18.4,0),(20.0,math.radians(80)),(23.8,math.radians(80)),(25.3,math.radians(80))]:trackmom.rotation_euler[1]=angle;trackmom.keyframe_insert('rotation_euler',frame=round(t*FPS))
-for t,x,y in [(23.8,180,1.2),(24.8,180,1.2),(26.2,181.2,-.9)]:trackmom.location.x=x;trackmom.location.y=y;trackmom.keyframe_insert('location',frame=round(t*FPS))
-runner.rotation_euler[0]=math.radians(18)
-for t,angle in [(44.6,0),(45.2,math.radians(-30)),(47.2,math.radians(-30))]:mayor.rotation_euler[1]=angle;mayor.keyframe_insert('rotation_euler',frame=round(t*FPS))
-for t,x,y in [(41.9,273,1),(42.5,270.2,-1.2),(44.5,270.2,-1.2)]:hallleo.location.x=x;hallleo.location.y=y;hallleo.keyframe_insert('location',frame=round(t*FPS))
-# Back and front walls, ceiling, windows and structural detail for an enclosed clinic.
-cube('clinic front wall',(90,-10.5,2.7),(18,.2,5.4),M['wall']);cube('clinic ceiling',(90,2,5.5),(18,25,.15),M['white'])
-for x in [86,90,94]:
- bpy.ops.object.light_add(type='AREA', location=(x,1.5,5.15)); lamp=bpy.context.object;lamp.name='Clinic soft ceiling light';lamp.data.energy=250;lamp.data.shape='DISK';lamp.data.size=4
-# Fountain and glass balcony accents.
-cyl('civic fountain',(263.5,2,.25),1.15,.5,M['silver']);cyl('fountain water',(263.5,2,.53),.9,.06,M['tile']);cube('glass balcony',(270,6.3,3.3),(9,.07,.7),M['glass'])
-# Animated train approach, curtain rip, lever and green energy bolts.
-for ob in (train,stripe):
- base=ob.location.x
- for t,dx in [(21.5,6),(22.7,0),(25.7,-11)]:ob.location.x=base+dx;ob.keyframe_insert('location',frame=round(t*FPS))
-for ob,direction in [(curtainL,-1),(curtainR,1)]:
- x=ob.location.x
- for t,dx in [(32.4,0),(33.8,1.3*direction)]:ob.location.x=x+dx;ob.keyframe_insert('location',frame=round(t*FPS))
-for t,angle in [(36.6,.6),(37.3,-.8),(39,-.8)]:lever.rotation_euler[1]=angle;lever.keyframe_insert('rotation_euler',frame=round(t*FPS))
-for j in range(7):
- bolt=cube('returning green bolt',(266+j*1.3,1,3.1),(0.12,.12,2.3),M['glowgreen']);bolt.rotation_euler[1]=(-.7+j*.22)
- for t,scale in [(38.9,0.001),(39.2,1),(42,1),(42.3,.001)]:bolt.scale=(scale,)*3;bolt.keyframe_insert('scale',frame=round(t*FPS))
-# The sprint uses alternating limbs at 3.8 steps/second (one half-cycle per step).
-for ob in runner.children:
- if ' arm' in ob.name or ' leg' in ob.name:
-  side=1 if ob.location.x>0 else -1
-  if ' arm' in ob.name:side=-side
-  for f in range(round(23.8*FPS),round(26.6*FPS),3):
-   ob.rotation_euler[0]=side*.55*math.sin((f/FPS-23.8)*math.pi*3.8);ob.keyframe_insert('rotation_euler',frame=f)
-# Mayor is pulled out of frame as he falls asleep, and the restored Mom gently rises.
-for t,x in [(44.6,267.3),(47.2,264.5)]:mayor.location.x=x;mayor.keyframe_insert('location',frame=round(t*FPS))
-for t,z in [(42.2,-.25),(43.4,0)]:hallmom.location.z=z;hallmom.keyframe_insert('location',frame=round(t*FPS))
-# Animated acting and purposeful movement, discontinuities occur only between shots.
-for obj,keys in [(leo,[(0,-2.2,0),(3.5,-.8,0)]),(runner,[(23.8,176,-.2),(25.0,179,.0),(26.6,181,.0)]),(hallleo,[(26.6,264,0),(29,268,1),(32.4,269,1),(35,272.2,1.2),(37.3,273,1)])]:
- for t,x,y in keys:obj.location.x=x;obj.location.y=y;obj.keyframe_insert('location',frame=max(1,round(t*FPS)))
-for obj,offset in [(leo,0),(boss,4),(mom,8),(runner,1),(hallleo,3),(mayor,5)]:
- for f in range(1,END+1,6):obj.rotation_euler[2]=.025*math.sin(f*.1+offset);obj.keyframe_insert('rotation_euler',index=2,frame=f)
-# continuous blinking red glow
-red=M['glowred'].node_tree.nodes.get('Principled BSDF').inputs['Emission Strength']
-for f in range(1,END+1,12):red.default_value=2 if f//12%2 else .25;red.keyframe_insert('default_value',frame=f)
-# shots cut on narrated events (shorter recording than original timing); each shot is <1.6 sec.
-# camera points and compositions, cut to the story currently narrated.
-segments=[(0,3.5,'plaza'),(3.5,5.8,'atm'),(5.8,8.6,'boss'),(8.6,11.4,'workers'),(11.4,15.4,'clinic'),(15.4,18.4,'mom'),(18.4,21.8,'tracks'),(21.8,23.8,'train'),(23.8,26.6,'rescue'),(26.6,29.4,'stage'),(29.4,32.4,'mayor'),(32.4,36.6,'tank'),(36.6,39.0,'lever'),(39,42.2,'stagewide'),(42.2,44.6,'wake'),(44.6,47.255,'debt')]
-views={'plaza':((-1.3,-7,6.5),(-1.2,0,1.8),24),'atm':((4.6,-5,3.4),(3.1,1.2,1.8),42),'boss':((1.3,-5,1.2),(1.6,0,2.1),48),'workers':((-4,-5,3),(-4,3,2),38),'clinic':((90,-9,4),(90,1.8,2),36),'mom':((92,-4,3.2),(92,1.7,2.9),60),'tracks':((180,-8,5),(180,1,1.2),40),'train':((186,-6,3),(185,1,1.6),42),'rescue':((180,-10,4.2),(180,1,1.3),33),'stage':((267,-11,4.5),(268,3,2),35),'mayor':((267,-4,2.5),(267.3,2.2,3),48),'tank':((272,-6,4),(272,4,2.5),43),'lever':((274,-1.2,2.35),(274,2.4,1.8),65),'stagewide':((270,-13,6),(270,2,2),32),'wake':((270.5,-6,3),(270.5,-1,2.1),43),'debt':((267,-9,4.6),(267,2.2,2.8),35)}
-bpy.ops.object.camera_add();cam=bpy.context.object;s.camera=cam;cam.data.lens=40
-for start,end,name in segments:
- loc,target,lens=views[name];cut=start
- while cut<end-.01:
-  stop=min(end,cut+1.35); f=max(1,round(cut*FPS)+1); last=max(f,round(stop*FPS)); variant=int((cut-start)/1.35)%2;loc2=(loc[0]+(.35 if variant else -.35),loc[1]+(.4 if variant else 0),loc[2]);
-  for frame,shift in [(f,0),(last,.22)]:
-   follow= (-2.8*max(0,min(1,(frame/FPS-44.6)/2.6))) if name=='debt' else 0; cam.location=(loc2[0]+shift+follow,loc2[1],loc2[2]-(1.2*frame/(3.5*FPS) if name=='plaza' else 0));look=(target[0]+follow,target[1],target[2]);cam.rotation_euler=(Vector(look)-cam.location).to_track_quat('-Z','Y').to_euler();
-   if name=='mom':cam.rotation_euler.rotate_axis('Z',math.radians(8))
-   cam.data.lens=lens+(3 if variant and name!='plaza' else 0);cam.keyframe_insert('location',frame=frame);cam.keyframe_insert('rotation_euler',frame=frame);cam.data.keyframe_insert('lens',frame=frame)
-  cut=stop
-# Linear moves; set each end key to constant so the following key cuts.
-for action in [cam.animation_data.action,cam.data.animation_data.action]:
+# Scene-specific materials: diffuse albedo below .78 for set surfaces.
+M['street_gray']=mat('charcoal pavement',(.12,.12,.12));M['stone_gray']=mat('stone gray',(.4,.4,.4));M['rain']=mat('rain streaks',(.56,.65,.72),emit=.3);M['blue']=mat('blue wave',(.03,.43,.85),emit=2);M['sun']=mat('gold sun',(.95,.47,.015),emit=2);M['paper']=mat('sketchbook paper',(.72,.72,.68));M['darkred']=mat('stamp red',(.72,.02,.03));M['brickred']=mat('facade red brick',(.45,.13,.09));M['coats']=[mat('coat '+str(i),c,emit=.1) for i,c in enumerate([(.65,.025,.04),(.03,.55,.65),(.7,.48,.02),(.03,.55,.21)])]
+# Brick shader is real procedural mortar with surface bump.
+n=M['brickred'].node_tree.nodes;l=M['brickred'].node_tree.links;p=n.get('Principled BSDF');br=n.new('ShaderNodeTexBrick');br.inputs['Color1'].default_value=(.42,.09,.055,1);br.inputs['Color2'].default_value=(.25,.045,.025,1);br.inputs['Mortar'].default_value=(.48,.40,.34,1);br.inputs['Scale'].default_value=5;l.new(br.outputs['Color'],p.inputs['Base Color']);bu=n.new('ShaderNodeBump');bu.inputs['Strength'].default_value=.15;l.new(br.outputs['Fac'],bu.inputs['Height']);l.new(bu.outputs['Normal'],p.inputs['Normal'])
+def line3(name,a,b,radius,material):
+ mid=(Vector(a)+Vector(b))/2;d=Vector(b)-Vector(a);o=cyl(name,mid,radius,d.length,material,12);o.rotation_euler=d.to_track_quat('Z','Y').to_euler();return o
+def aim_character_at(char,target_xyz):
+ d=Vector(target_xyz)-char.location;char.rotation_euler[2]=math.atan2(d.x,-d.y);return char
+def walk_actor(char,start,end,phase=0):
+ for f in range(1,END+1,6):
+  for ob in char.children:
+   if ' arm' in ob.name or ' leg' in ob.name:
+    side=(1 if ob.location.x>0 else -1)*(-1 if ' arm' in ob.name else 1);ob.rotation_euler[0]=side*.28*math.sin(2*math.pi*1.3*f/FPS+phase);ob.keyframe_insert('rotation_euler',index=0,frame=f)
+ for t,pos in [(start[0],start[1]),(end[0],end[1])]:char.location=pos;char.keyframe_insert('location',frame=max(1,round(t*FPS)))
+def npc(name,pos,face='cocky_grin',col=0,scale=.82,target=None):
+ a=make_character(name,*pos,body='worker_suit',pants='navy',expression=face,hair=('brown' if col%2 else 'dark'),scale=scale)
+ for o in a.children:
+  if 'printed jacket' in o.name or ' torso' in o.name or ' arm' in o.name:o.data.materials.clear();o.data.materials.append(M['coats'][col%4])
+ aim_character_at(a,target or (pos[0],pos[1]+4,pos[2]));return a
+def actor(name,pos,expression='neutral_smile',target=None,scale=1):
+ a=make_character(name,*pos,expression=expression,scale=scale);aim_character_at(a,target or (pos[0],pos[1]+2,pos[2]));return a
+def street_floor(cx):
+ cube('asphalt road',(cx,0,-.09),(12,46,.16),M['street_gray']);
+ for x in [cx-7,cx+7]:cube('concrete curb',(x,0,-.02),(2,46,.22),M['stone_gray'])
+ for y in range(-20,21,4):cube('yellow lane marking',(cx,y,.01),(.12,1.6,.04),M['yellow'])
+def facade(x,y,material,side):
+ cube('two story building',(x,y,2.8),(4,4,5.6),material);cube('roof trim',(x,y,5.7),(4.25,4.3,.25),M['dark']);
+ # windows face inward toward street; the mullions are modeled, not painted-on sticks.
+ for z in [1.8,4.2]:
+  for yy in [-1.2,1.2]:
+   cube('recessed window',(x-side*2.04,y+yy,z),(.09,1.1,1.3),M['glass']);cube('window sill',(x-side*2.10,y+yy,z-.72),(.22,1.3,.1),M['stone_gray']);cube('window mullion',(x-side*2.12,y+yy,z),(.12,.07,1.25),M['white'])
+def city(cx,colors=False):
+ street_floor(cx)
+ for side in [-1,1]:
+  for i,y in enumerate(range(-18,19,5)):
+   material=M['brickred'] if colors else M['stone_gray'];facade(cx+side*10,y,material,side)
+   if i%2==0:
+    tree(cx+side*6,y+2)
+    cyl('utility pole',(cx+side*5.8,y,3),.10,6,M['wood']);cube('utility cross arm',(cx+side*5.8,y,5.8),(1.2,.1,.1),M['dark'])
+    if y<16:
+     for j in range(8):
+      a=y+j*1.25;b=y+(j+1)*1.25;za=5.8-.45*math.sin(math.pi*j/8);zb=5.8-.45*math.sin(math.pi*(j+1)/8);line3('sagging powerline',(cx+side*5.8,a,za),(cx+side*5.8,b,zb),.018,M['dark'])
+# Before purpose is discovered, street color and skin stay grayscale.
+for key,color in [('grass',(.25,.53,.21,1)),('wood',(.35,.17,.07,1)),('skin',(.96,.66,.43,1)),('yellow',(.70,.48,.06,1))]:
+ socket=M[key].node_tree.nodes.get('Principled BSDF').inputs['Base Color'];shade=.36 if key!='skin' else .62
+ for t,c in [(0,(shade,shade,shade,1)),(5.7,(shade,shade,shade,1)),(6.7,color)]:socket.default_value=c;socket.keyframe_insert('default_value',frame=max(1,round(t*FPS)))
+for index,m in enumerate(M['coats']):
+ socket=m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'];col=[(.65,.025,.04,1),(.03,.55,.65,1),(.7,.48,.02,1),(.03,.55,.21,1)][index]
+ for t,c in [(0,(.35,.35,.35,1)),(5.7,(.35,.35,.35,1)),(6.7,col)]:socket.default_value=c;socket.keyframe_insert('default_value',frame=max(1,round(t*FPS)))
+for idx,color in [(0,(1,.76,.48,1)),(1,(.16,.56,1,1))]:
+ elem=world.node_tree.nodes.get('Color Ramp').color_ramp.elements[idx]
+ for t,c in [(0,(.55,.55,.55,1)),(5.7,(.55,.55,.55,1)),(6.7,color)]:elem.color=c;elem.keyframe_insert('color',frame=max(1,round(t*FPS)))
+sunlight=next(o for o in bpy.data.objects if o.type=='LIGHT' and o.data.type=='SUN')
+for t,c in [(0,(1,1,1)),(5.7,(1,1,1)),(6.7,(1,.65,.37))]:sunlight.data.color=c;sunlight.data.keyframe_insert('color',frame=max(1,round(t*FPS)))
+for key,color in [('glass',(.06,.5,.39,1)),('navy',(.025,.09,.24,1)),('tile',(.56,.75,.75,1))]:
+ socket=M[key].node_tree.nodes.get('Principled BSDF').inputs['Base Color']
+ for t,c in [(0,(.3,.3,.3,1)),(5.7,(.3,.3,.3,1)),(6.7,color)]:socket.default_value=c;socket.keyframe_insert('default_value',frame=max(1,round(t*FPS)))
+# 0m street: keyed grayscale to color pulse on separate building materials.
+city(0,False)
+for i,o in enumerate([o for o in bpy.context.scene.objects if o.name.startswith('two story building')]):
+ color=[(.45,.13,.09),(.36,.49,.62),(.62,.36,.18),(.20,.50,.36)][i%4];m=mat('city color transition %02d'%i,(.40,.40,.40));o.data.materials.clear();o.data.materials.append(m);bs=m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'];
+ for t,c in [(0,(.40,.40,.40,1)),(5.7+i*.04,(.40,.40,.40,1)),(6.1+i*.04,(*color,1))]:bs.default_value=c;bs.keyframe_insert('default_value',frame=max(1,round(t*FPS)))
+hero_city=actor('HERO_RIG',(-1,-3,0),'annoyed_deadpan',target=(1,2,0));kids=[]
+for i in range(10):
+ x=(-2.7+(i%5)*1.35);y=1.5+(i//5)*2.3;a=npc('NPC city %02d'%i,(x,y,0),col=i,target=(x+1,y+1,0));kids.append(a);walk_actor(a,(0,(x,y,0)),(12,(x+.8,y+1,0)),phase=i*.7)
+# The corridor opens empty and gray; classmates enter on their narrated beat.
+for kid in kids:
+ for ob in kid.children:
+  for t,hidden in [(0,True),(7.58,False)]:ob.hide_render=hidden;ob.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
+# He watches his classmates, then walks away rather than posing for the camera.
+for t,target in [(0,(1,2,0)),(10.82,(1,-6,0))]:aim_character_at(hero_city,target);hero_city.keyframe_insert('rotation_euler',index=2,frame=max(1,round(t*FPS)))
+swap_faces(hero_city,[(0,'annoyed_deadpan')])
+# Academy at 90m and sunset variant at 270m.
+def academy(cx,color=False):
+ cube('academy courtyard',(cx,1,-.05),(27,22,.1),M['stone_gray']);cube('academy brick facade',(cx,9,4.6),(22,.7,9.2),M['brickred'] if color else M['stone_gray']);
+ for x in [cx-8,cx-4,cx+4,cx+8]:cyl('fluted stone pillar',(x,8.4,4),.34,8,M['white']);cube('pillar cornice',(x,8.4,8),(1,.8,.25),M['white'])
+ for i in range(6):cube('grand stone stair',(cx,4.4+i*.55,.15+i*.22),(15,1.05,.3+i*.44),M['stone_gray'])
+ cube('framed academy sign',(cx,8.52,7.7),(7,.22,.85),M['dark']);text('ART ACADEMY',(cx,8.38,7.7),.52,M['white'])
+ for x in [cx-12,cx+12]:facade(x,5,M['brickred'] if color else M['stone_gray'],1 if x>cx else -1)
+academy(90,False);academy(270,True);street_floor(270)
+judge=make_character('Art academy head judge',90,5.3,1.5,body='boss_suit',pants='dark',expression='cocky_grin',hair='gray');aim_character_at(judge,(89,-1,0));swap_faces(judge,[(0,'cocky_grin')])
+hero_rain=actor('HERO_RIG rain',(88.7,-1,0),'worried_frown',target=(90,5,1));
+for i in range(11):
+ x=83+i*1.35;y=-3+(i%3)*2;a=npc('NPC academy %02d'%i,(x,y,0),'cocky_grin',i,target=(x+2,y+2,0));walk_actor(a,(19,(x,y,0)),(25,(x+2,y+1.6,0)),i*.8)
+# Rain drops and puddles.
+for i in range(100):
+ x=82+random.random()*16;y=-5+random.random()*13;z=1+random.random()*7;line3('falling rain',(x,y,z),(x+.06,y,z+.48),.012,M['rain'])
+for x,y in [(88,-1),(93,1),(85,-4)]:cube('wet puddle',(x,y,.015),(2,.8,.02),M['glass'],.05)
+# Sketchbook on a small stand; the red stamp is timed to the narration.
+book=cube('open sketchbook',(90,-3,1.06),(1.8,1.2,.09),M['paper']);label=text('REJECTED',(90,-3,1.12),.24,M['darkred']);label.rotation_euler=(0,0,0)
+for ob in (book,label):
+ for t,hidden in [(0,True),(16.88,False),(19.8,True)]:ob.hide_render=hidden;ob.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
+for t,z in [(16.88,1.12),(17.25,1.12),(18.74,1.12),(19.40,.05)]:label.location.z=z;label.keyframe_insert('location',frame=round(t*FPS))
+for t,z in [(18.74,1.06),(19.40,.05)]:book.location.z=z;book.keyframe_insert('location',frame=round(t*FPS))
+# 180m: enclosed, ribbed tunnel, brush and sun mural.
+cube('underpass floor',(180,1,-.1),(17,18,.2),M['stone_gray']);cube('underpass mural wall',(180,6,3),(17,.3,6),M['stone_gray']);cube('underpass ceiling',(180,1,6.2),(17,18,.35),M['stone_gray'])
+for x in [171.7,188.3]:cube('underpass side wall',(x,1,3),(.3,18,6),M['stone_gray'])
+for y in range(-7,9,3):
+ for x in [172,188]:cube('concrete rib',(x,y,3),(.4,.42,6),M['wall'])
+ cube('overhead strip light',(180,y,5.97),(4,.3,.1),M['white'])
+for i in range(8):
+ x=175+i*1.2;line3('wall crack',(x,5.8,.9),(x+.3,5.79,3.6),.018,M['dark'])
+# Overhead practicals illuminate the enclosed tunnel without lifting albedo.
+for y in [-3,2,5]:
+ bpy.ops.object.light_add(type='AREA',location=(180,y,5.75));light=bpy.context.object;light.name='underpass soft practical';light.data.energy=450;light.data.shape='DISK';light.data.size=4
+# Real mural decal and individual rays.
+sunwall=cyl('painted radiant sun',(180,5.78,3),.9,.05,M['sun'],32);sunwall.rotation_euler[0]=math.pi/2
+rays=[]
+for j in range(12):
+ ang=j*math.tau/12;a=(180+1.1*math.cos(ang),5.74,3+1.1*math.sin(ang));b=(180+1.6*math.cos(ang),5.74,3+1.6*math.sin(ang));rays.append(line3('painted sun ray',a,b,.06,M['sun']))
+for ob in [sunwall]+rays:
+ for t,hidden in [(0,True),(33.94,False)]:ob.hide_render=hidden;ob.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
+cube('torn drawing',(181,4.2,.04),(.9,.7,.04),M['paper'])
+hero_tunnel=actor('HERO_RIG underpass',(178.9,4.6,0),'neutral_smile',target=(180,5.8,2));girl=make_character('Little girl',181,4.2,0,body='mom_cardigan',pants='navy',expression='crying_waterfall',hair='brown',scale=.7);aim_character_at(girl,(178.9,4.6,1))
+for side in [-1,1]:
+ o=cube('little girl brown pigtail',(side*.5,.1,2.23),(.25,.27,.55),M['brown'],.08);o.parent=girl
+# Move behind the child's shoulder, then kneel by the wall.
+for t,x,y in [(25.2,178.9,4.6),(27,182.5,3.2),(30.5,182.5,3.2),(31.1,178.9,4.6)]:
+ hero_tunnel.location.x=x;hero_tunnel.location.y=y;hero_tunnel.keyframe_insert('location',index=0,frame=round(t*FPS));hero_tunnel.keyframe_insert('location',index=1,frame=round(t*FPS))
+for t,target in [(25.2,(180,5.8,2)),(27,(181,4.2,1)),(31.1,(180,5.8,2))]:aim_character_at(hero_tunnel,target);hero_tunnel.keyframe_insert('rotation_euler',index=2,frame=round(t*FPS))
+# Her sweater changes from gray to bright pink-yellow at the color wave.
+girlcolor=mat('girl sweater color shift',(.40,.40,.40))
+for o in girl.children:
+ if ' torso' in o.name or 'printed jacket' in o.name or ' arm' in o.name:o.data.materials.clear();o.data.materials.append(girlcolor)
+g=girlcolor.node_tree.nodes.get('Principled BSDF').inputs['Base Color']
+for t,c in [(0,(.4,.4,.4,1)),(37.76,(.4,.4,.4,1)),(39,(.75,.44,.06,1))]:g.default_value=c;g.keyframe_insert('default_value',frame=max(1,round(t*FPS)))
+swap_faces(girl,[(0,'crying_waterfall'),(36.72,'happy_blush')]);swap_faces(hero_tunnel,[(0,'neutral_smile')])
+for t,z,rx in [(25.2,0,0),(31.26,-.40,math.radians(18)),(35.48,-.40,math.radians(18)),(36.04,0,0)]:hero_tunnel.location.z=z;hero_tunnel.rotation_euler[0]=rx;hero_tunnel.keyframe_insert('location',frame=round(t*FPS));hero_tunnel.keyframe_insert('rotation_euler',index=0,frame=round(t*FPS))
+brush=cyl('worn paintbrush',(-.65,-.3,1.1),.035,.7,M['wood']);brush.parent=hero_tunnel;brush.rotation_euler[1]=.7
+# Judge reveal and falling trophy, in saturated variant.
+judge_final=make_character('Art academy judge final',270,5.3,1.5,body='boss_suit',pants='dark',expression='terrified_scream',hair='gray');aim_character_at(judge_final,(268,0,1));swap_faces(judge_final,[(0,'terrified_scream'),(47.5,'neutral_smile')])
+trophy=cyl('gold trophy cup',(270.2,4.9,3.0),.22,.42,M['gold']);trophy.data.materials[0].metallic=.8
+for t,z in [(42.74,3),(44.32,3),(45.3,1.35)]:trophy.location.z=z;trophy.keyframe_insert('location',frame=round(t*FPS))
+# Blue and gold animated wave rings with muted scale before narration.
+for j in range(3):
+ bpy.ops.mesh.primitive_torus_add(major_radius=1.0+j*.25,minor_radius=.06,major_segments=32,minor_segments=8,location=(180,2,1.5));o=bpy.context.object;o.name='color wave';o.data.materials.append(M['blue'] if j%2 else M['sun'])
+ for t,sc in [(0,.001),(37.76+j*.13,.001),(40.6,6+j),(42.2,.001)]:o.scale=(sc,sc,sc);o.keyframe_insert('scale',frame=max(1,round(t*FPS)))
+# Every cut is derived from the recognized word onset, not from a guessed interval.
+words=json.load(open('words.json'))
+def word_start(word,after=0):
+ for w in words:
+  if w['start']>=after and w['text'].strip(',.!?').lower()==word.lower():return w['start']
+ raise RuntimeError('missing narrated cut word '+word)
+starts=[0,word_start('until'),word_start('By',7),word_start('while',10),word_start('At',13),word_start('stamped'),word_start('tossed'),word_start('Everyone'),word_start('Walking',25),word_start('I',27),word_start('I',31),word_start('The',36),word_start('gold',37),word_start('Outside'),word_start('because')]
+assert all(a<b for a,b in zip(starts,starts[1:])),starts
+# Azimuth measured clockwise from the camera's -Y side. Each preset is intentionally distinct.
+AZ={'WORM_EYE_CORRIDOR':0,'HIGH_DRONE_45':135,'OTS_LEFT':-20,'EXTREME_HERO':30,'LOW_POWER_UP':-90,'MACRO_FULLSCREEN_INSERT':45,'TRUE_SIDE_PROFILE_90':90,'HIGH_CROWD_DOWN':-50,'REAR_FOLLOW_CAM':0,'OTS_BANDAGE':65,'TRUE_SIDE_PAINT':-85,'EXTREME_GIRL':35,'DUTCH_VERTIGO':150,'LOW_ANGLE_3_4':-45,'SLOW_DOLLY_OUT_REVEAL':60}
+shots=[
+ ('WORM_EYE_CORRIDOR',(0,3,2.15),4.0,24,0),('HIGH_DRONE_45',(0,0,1.8),11.2,26,0),('OTS_LEFT',(0,1,1.6),5.3,35,0),('EXTREME_HERO',(-1,-3,2.1),1.55,65,0),
+ ('LOW_POWER_UP',(90,5.3,3.3),8.3,28,0),('MACRO_FULLSCREEN_INSERT',(90,-3,1.08),1.7,70,0),('TRUE_SIDE_PROFILE_90',(90,-3,.4),4,35,0),('HIGH_CROWD_DOWN',(90,0,1),2.95,28,0),
+ ('REAR_FOLLOW_CAM',(178.9,4,1.6),5,28,0),('OTS_BANDAGE',(181,4.2,1.25),3.0,35,0),('TRUE_SIDE_PAINT',(179.5,5.4,1.5),5.5,35,0),('EXTREME_GIRL',(181,4.2,1.48),1.25,65,0),
+ ('DUTCH_VERTIGO',(180,3,2.7),8,24,20),('LOW_ANGLE_3_4',(270,5.3,3.2),7,32,0),('SLOW_DOLLY_OUT_REVEAL',(270,5.3,3.2),8,35,0)]
+for i in range(len(shots)-1):
+ a=AZ[shots[i][0]];b=AZ[shots[i+1][0]];delta=abs((a-b+180)%360-180);assert delta>=45,(i,a,b,delta)
+# Dedicated coordinate matrix; target is a 3D world-space point, dist is horizontal separation.
+def set_shot(cam,target,preset,dist,focal,roll_deg):
+ az=math.radians(AZ[preset]);target=Vector(target);cam.location=target+Vector((math.sin(az)*dist,-math.cos(az)*dist,0))
+ z={'WORM_EYE_CORRIDOR':.7,'HIGH_DRONE_45':13,'LOW_POWER_UP':.6,'TRUE_SIDE_PROFILE_90':.4,'HIGH_CROWD_DOWN':4.5,'REAR_FOLLOW_CAM':1.5,'MACRO_FULLSCREEN_INSERT':4.0,'LOW_ANGLE_3_4':.9,'OTS_LEFT':1.8,'OTS_BANDAGE':2.4}.get(preset,target.z+(.3 if 'EXTREME' in preset else 2.2))
+ cam.location.z=z;cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler();cam.rotation_euler.rotate_axis('Z',math.radians(roll_deg));cam.data.lens=focal
+ return cam.location.copy()
+bpy.ops.object.camera_add();cam=bpy.context.object;s.camera=cam
+endkeys=set();plan=[]
+for i,(preset,target,dist,focal,roll) in enumerate(shots):
+ begin=max(1,round(starts[i]*FPS));end=round(starts[i+1]*FPS)-1 if i+1<len(starts) else END;end=max(begin+1,end)
+ set_shot(cam,target,preset,dist,focal,roll);loc=cam.location.copy();rot=cam.rotation_euler.copy()
+ for frame,offset in [(begin,0),(end,.24)]:
+  cam.location=loc+Vector((offset,.10*offset,.08*offset));cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.rotation_euler.rotate_axis('Z',math.radians(roll));cam.data.lens=focal;cam.keyframe_insert('location',frame=frame);cam.keyframe_insert('rotation_euler',frame=frame);cam.data.keyframe_insert('lens',frame=frame)
+ endkeys.add(end);plan.append({'start':starts[i],'start_frame':begin,'end_frame':end,'preset':preset,'azimuth_deg':AZ[preset],'target':target,'distance':dist,'focal':focal,'roll_deg':roll})
+for action in (cam.animation_data.action,cam.data.animation_data.action):
  for fc in action.fcurves:
-  for i,k in enumerate(fc.keyframe_points):k.interpolation='CONSTANT' if i%2 else 'LINEAR'
-# preview timestamps match story beats, at least one per major section
-preview=[1.5,4.7,7.3,9.8,13.0,16.7,19.8,22.8,24.8,26.2,28.0,30.7,33.7,36.0,37.4,40.5,43.2,46.0]
+  for key in fc.keyframe_points:key.interpolation='CONSTANT' if int(key.co.x) in endkeys else 'LINEAR'
+json.dump(plan,open('shot_plan.json','w'),indent=2)
+# 15 story beats + 3 inserts as storyboard panels.
+preview=[]
+for i,t in enumerate(starts):
+ end=starts[i+1] if i+1<len(starts) else DURATION;preview.append(min(end-.08,t+(end-t)*.55))
+for i in [0,10,12]:
+ end=starts[i+1] if i+1<len(starts) else DURATION;preview.append(starts[i]+(end-starts[i])*.82)
+preview.sort();preview=[round(t,3) for t in preview]
 os.makedirs('build',exist_ok=True)
 mode=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'preview'
 if mode=='preview':
  indices=[int(os.environ['PREVIEW_INDEX'])] if 'PREVIEW_INDEX' in os.environ else list(range(min(len(preview),int(os.environ.get('PREVIEW_LIMIT','18')))))
  for i in indices:
-  t=preview[i]
-  s.frame_set(min(END,max(1,round(t*FPS))));s.render.filepath=f'build/shot_{i:02d}.png';print('RENDER',i,t,flush=True);bpy.ops.render.render(write_still=True)
+  t=preview[i];s.frame_set(min(END,max(1,round(t*FPS))));s.render.filepath=f'build/shot_{i:02d}.png';print('RENDER',i,t,flush=True);bpy.ops.render.render(write_still=True)
  json.dump(preview,open('build/preview_times.json','w'))
 else:
- idx=int(sys.argv[sys.argv.index('--')+2]); start=(idx-1)*END//16+1;stop=idx*END//16
+ idx=int(sys.argv[sys.argv.index('--')+2]);start=(idx-1)*END//16+1;stop=idx*END//16
  for f in range(start,stop+1):s.frame_set(f);s.render.filepath=f'build/frame_{f:04d}.png';bpy.ops.render.render(write_still=True)

@@ -1,4 +1,4 @@
-name: Sleep Exchange Short
+name: Color Purpose Short
 on:
   workflow_dispatch:
     inputs:
@@ -23,14 +23,14 @@ jobs:
           tar -xf /tmp/blender.tar.xz -C /tmp
           mv /tmp/blender-4.2.3-linux-x64 /tmp/blender
           python3 -m pip install --user pillow
-          python3 -c "import hashlib; assert hashlib.md5(open('Roblox.mp3','rb').read()).hexdigest()=='cecb7416ba41c3485d74b78c3b10a057'"
+          python3 -c "import hashlib; assert hashlib.md5(open('Roblox.mp3','rb').read()).hexdigest()=='6cf033e19813e8bfc7e9be7bf6d63e3d'"
       - name: Render 18 stills (Cycles CPU)
         run: /tmp/blender/blender -b --python-exit-code 1 -P blender_studio.py -- preview
       - name: Assemble storyboard
         run: python3 make_storyboard.py
       - uses: actions/upload-artifact@v4
         with:
-          name: sleep-exchange-preview
+          name: color-purpose-preview
           path: |
             build/preview_sheet.jpg
             build/shot_*.png
@@ -57,7 +57,7 @@ jobs:
         run: /tmp/blender/blender -b --python-exit-code 1 -P blender_studio.py -- full "$CHUNK"
       - uses: actions/upload-artifact@v4
         with:
-          name: sleep-exchange-frames-${{ matrix.chunk }}
+          name: color-purpose-frames-${{ matrix.chunk }}
           path: build/frame_*.png
           if-no-files-found: error
   merge:
@@ -69,7 +69,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: sleep-exchange-frames-*
+          pattern: color-purpose-frames-*
           path: build
           merge-multiple: true
       - name: Validate and encode with untouched audio
@@ -77,9 +77,9 @@ jobs:
           mkdir -p /tmp/ffmpeg
           curl -fsSL --retry 3 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
           tar -xf /tmp/ffmpeg.tar.xz -C /tmp/ffmpeg --strip-components=1
-          test "$(find build -name 'frame_*.png' | wc -l)" -eq 1134
-          /tmp/ffmpeg/ffmpeg -v error -y -framerate 24 -start_number 1 -i build/frame_%04d.png -i Roblox.mp3 -vf 'ass=captions.ass' -map 0:v:0 -map 1:a:0 -frames:v 1134 -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -c:a copy -movflags +faststart build/final_short.mp4
+          test "$(find build -name 'frame_*.png' | wc -l)" -eq 1194
+          /tmp/ffmpeg/ffmpeg -v error -y -framerate 24 -start_number 1 -i build/frame_%04d.png -i Roblox.mp3 -vf 'ass=captions.ass' -map 0:v:0 -map 1:a:0 -frames:v 1194 -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -c:a copy -movflags +faststart build/final_short.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: sleep-exchange-full
+          name: color-purpose-full
           path: build/final_short.mp4

@@ -6,692 +6,677 @@
   },
   {
     "start": 0.2,
-    "end": 0.34,
+    "end": 0.36,
     "text": "this"
   },
   {
-    "start": 0.34,
-    "end": 0.7,
+    "start": 0.36,
+    "end": 0.72,
     "text": "world,"
   },
   {
     "start": 1.02,
-    "end": 1.06,
-    "text": "a"
+    "end": 1.3,
+    "text": "everything"
   },
   {
-    "start": 1.06,
-    "end": 1.38,
-    "text": "glowing"
+    "start": 1.3,
+    "end": 1.64,
+    "text": "stays"
   },
   {
-    "start": 1.38,
-    "end": 1.72,
-    "text": "green"
+    "start": 1.64,
+    "end": 2.04,
+    "text": "dull,"
   },
   {
-    "start": 1.72,
-    "end": 2.18,
-    "text": "battery"
+    "start": 2.32,
+    "end": 2.36,
+    "text": "black,"
   },
   {
-    "start": 2.18,
-    "end": 2.48,
-    "text": "floats"
-  },
-  {
-    "start": 2.48,
-    "end": 2.76,
-    "text": "above"
-  },
-  {
-    "start": 2.76,
-    "end": 2.94,
-    "text": "your"
-  },
-  {
-    "start": 2.94,
-    "end": 3.16,
-    "text": "head"
-  },
-  {
-    "start": 3.16,
-    "end": 3.48,
-    "text": "showing"
-  },
-  {
-    "start": 3.48,
-    "end": 3.68,
-    "text": "your"
-  },
-  {
-    "start": 3.68,
-    "end": 3.98,
-    "text": "sleep,"
-  },
-  {
-    "start": 4.3,
-    "end": 4.44,
+    "start": 2.52,
+    "end": 2.54,
     "text": "and"
   },
   {
-    "start": 4.44,
-    "end": 4.56,
+    "start": 2.54,
+    "end": 2.8,
+    "text": "white,"
+  },
+  {
+    "start": 3.0,
+    "end": 3.26,
+    "text": "until"
+  },
+  {
+    "start": 3.26,
+    "end": 3.44,
     "text": "you"
   },
   {
-    "start": 4.56,
-    "end": 4.7,
-    "text": "can"
+    "start": 3.44,
+    "end": 3.64,
+    "text": "find"
   },
   {
-    "start": 4.7,
-    "end": 4.94,
-    "text": "sell"
+    "start": 3.64,
+    "end": 3.84,
+    "text": "your"
   },
   {
-    "start": 4.94,
-    "end": 5.08,
-    "text": "it"
+    "start": 3.84,
+    "end": 4.2,
+    "text": "real"
   },
   {
-    "start": 5.08,
+    "start": 4.2,
+    "end": 4.6,
+    "text": "purpose."
+  },
+  {
+    "start": 5.1,
     "end": 5.24,
-    "text": "for"
+    "text": "Then"
   },
   {
     "start": 5.24,
-    "end": 5.62,
-    "text": "cash."
-  },
-  {
-    "start": 6.42,
-    "end": 6.56,
-    "text": "Rich"
-  },
-  {
-    "start": 6.56,
-    "end": 6.96,
-    "text": "bosses"
-  },
-  {
-    "start": 6.96,
-    "end": 7.26,
-    "text": "buy"
-  },
-  {
-    "start": 7.26,
-    "end": 7.64,
-    "text": "12"
-  },
-  {
-    "start": 7.64,
-    "end": 7.96,
-    "text": "hours"
-  },
-  {
-    "start": 7.96,
-    "end": 8.12,
-    "text": "a"
-  },
-  {
-    "start": 8.12,
-    "end": 8.34,
-    "text": "night"
-  },
-  {
-    "start": 8.34,
-    "end": 8.74,
-    "text": "while"
-  },
-  {
-    "start": 8.74,
-    "end": 9.14,
-    "text": "workers"
-  },
-  {
-    "start": 9.14,
-    "end": 9.54,
-    "text": "stumble"
-  },
-  {
-    "start": 9.54,
-    "end": 9.86,
-    "text": "like"
-  },
-  {
-    "start": 9.86,
-    "end": 10.26,
-    "text": "zombies."
-  },
-  {
-    "start": 10.94,
-    "end": 11.16,
-    "text": "My"
-  },
-  {
-    "start": 11.16,
-    "end": 11.36,
-    "text": "mom"
-  },
-  {
-    "start": 11.36,
-    "end": 11.64,
-    "text": "sold"
-  },
-  {
-    "start": 11.64,
-    "end": 11.86,
-    "text": "her"
-  },
-  {
-    "start": 11.86,
-    "end": 12.12,
-    "text": "sleep"
-  },
-  {
-    "start": 12.12,
-    "end": 12.28,
-    "text": "at"
-  },
-  {
-    "start": 12.28,
-    "end": 12.38,
+    "end": 5.44,
     "text": "the"
   },
   {
-    "start": 12.38,
-    "end": 12.62,
-    "text": "clinic"
+    "start": 5.44,
+    "end": 5.7,
+    "text": "whole"
   },
   {
-    "start": 12.62,
-    "end": 13.04,
+    "start": 5.7,
+    "end": 6.04,
+    "text": "city"
+  },
+  {
+    "start": 6.04,
+    "end": 6.42,
+    "text": "bursts"
+  },
+  {
+    "start": 6.42,
+    "end": 6.76,
+    "text": "into"
+  },
+  {
+    "start": 6.76,
+    "end": 7.02,
+    "text": "color."
+  },
+  {
+    "start": 7.58,
+    "end": 7.7,
+    "text": "By"
+  },
+  {
+    "start": 7.7,
+    "end": 8.18,
+    "text": "16,"
+  },
+  {
+    "start": 8.58,
+    "end": 8.86,
     "text": "every"
   },
   {
-    "start": 13.04,
-    "end": 13.32,
-    "text": "day"
+    "start": 8.86,
+    "end": 9.08,
+    "text": "kid"
   },
   {
-    "start": 13.32,
-    "end": 13.48,
-    "text": "to"
+    "start": 9.08,
+    "end": 9.5,
+    "text": "bragged"
   },
   {
-    "start": 13.48,
+    "start": 9.5,
+    "end": 9.7,
+    "text": "about"
+  },
+  {
+    "start": 9.7,
+    "end": 9.9,
+    "text": "their"
+  },
+  {
+    "start": 9.9,
+    "end": 10.2,
+    "text": "bright"
+  },
+  {
+    "start": 10.2,
+    "end": 10.62,
+    "text": "world,"
+  },
+  {
+    "start": 10.82,
+    "end": 11.0,
+    "text": "while"
+  },
+  {
+    "start": 11.0,
+    "end": 11.34,
+    "text": "mine"
+  },
+  {
+    "start": 11.34,
+    "end": 11.7,
+    "text": "stayed"
+  },
+  {
+    "start": 11.7,
+    "end": 12.08,
+    "text": "dead"
+  },
+  {
+    "start": 12.08,
+    "end": 12.52,
+    "text": "gray."
+  },
+  {
+    "start": 13.2,
+    "end": 13.4,
+    "text": "At"
+  },
+  {
+    "start": 13.4,
+    "end": 13.52,
+    "text": "the"
+  },
+  {
+    "start": 13.52,
     "end": 13.7,
-    "text": "pay"
+    "text": "art"
   },
   {
     "start": 13.7,
     "end": 14.02,
-    "text": "rent"
-  },
-  {
-    "start": 14.02,
-    "end": 14.44,
-    "text": "until"
+    "text": "academy,"
   },
   {
     "start": 14.44,
-    "end": 14.62,
-    "text": "her"
-  },
-  {
-    "start": 14.62,
-    "end": 14.9,
-    "text": "bar"
-  },
-  {
-    "start": 14.9,
-    "end": 15.32,
-    "text": "flashed"
-  },
-  {
-    "start": 15.32,
-    "end": 15.68,
-    "text": "red"
-  },
-  {
-    "start": 15.68,
-    "end": 15.94,
-    "text": "at"
-  },
-  {
-    "start": 15.94,
-    "end": 17.3,
-    "text": "1%."
-  },
-  {
-    "start": 17.82,
-    "end": 18.1,
-    "text": "That"
-  },
-  {
-    "start": 18.1,
-    "end": 18.54,
-    "text": "afternoon,"
-  },
-  {
-    "start": 18.8,
-    "end": 18.98,
-    "text": "she"
-  },
-  {
-    "start": 18.98,
-    "end": 19.28,
-    "text": "dropped"
-  },
-  {
-    "start": 19.28,
-    "end": 19.5,
-    "text": "her"
-  },
-  {
-    "start": 19.5,
-    "end": 19.9,
-    "text": "groceries"
-  },
-  {
-    "start": 19.9,
-    "end": 20.14,
-    "text": "and"
-  },
-  {
-    "start": 20.14,
-    "end": 20.56,
-    "text": "collapsed"
-  },
-  {
-    "start": 20.56,
-    "end": 20.84,
-    "text": "onto"
-  },
-  {
-    "start": 20.84,
-    "end": 21.02,
+    "end": 14.48,
     "text": "the"
   },
   {
-    "start": 21.02,
-    "end": 21.28,
-    "text": "train"
+    "start": 14.48,
+    "end": 14.7,
+    "text": "head"
   },
   {
-    "start": 21.28,
-    "end": 21.58,
-    "text": "tracks"
+    "start": 14.7,
+    "end": 15.16,
+    "text": "judge,"
   },
   {
-    "start": 21.58,
-    "end": 21.78,
-    "text": "as"
+    "start": 15.4,
+    "end": 15.5,
+    "text": "huh,"
   },
   {
-    "start": 21.78,
-    "end": 21.92,
-    "text": "a"
+    "start": 15.88,
+    "end": 16.18,
+    "text": "laughed,"
   },
   {
-    "start": 21.92,
-    "end": 22.22,
-    "text": "horn"
+    "start": 16.88,
+    "end": 16.92,
+    "text": "stamped"
   },
   {
-    "start": 22.22,
-    "end": 22.68,
-    "text": "blared."
+    "start": 16.92,
+    "end": 17.44,
+    "text": "rejected"
   },
   {
-    "start": 23.2,
-    "end": 23.48,
-    "text": "I"
+    "start": 17.44,
+    "end": 17.66,
+    "text": "on"
   },
   {
-    "start": 23.48,
-    "end": 23.92,
-    "text": "sprinted"
-  },
-  {
-    "start": 23.92,
-    "end": 24.1,
-    "text": "in,"
-  },
-  {
-    "start": 24.36,
-    "end": 24.56,
-    "text": "yanked"
-  },
-  {
-    "start": 24.56,
-    "end": 24.72,
-    "text": "her"
-  },
-  {
-    "start": 24.72,
-    "end": 24.96,
-    "text": "clear,"
-  },
-  {
-    "start": 25.16,
-    "end": 25.3,
-    "text": "and"
-  },
-  {
-    "start": 25.3,
-    "end": 25.64,
-    "text": "charged"
-  },
-  {
-    "start": 25.64,
-    "end": 25.9,
-    "text": "onto"
-  },
-  {
-    "start": 25.9,
-    "end": 26.06,
-    "text": "the"
-  },
-  {
-    "start": 26.06,
-    "end": 26.34,
-    "text": "mayor's"
-  },
-  {
-    "start": 26.34,
-    "end": 26.52,
-    "text": "live"
-  },
-  {
-    "start": 26.52,
-    "end": 26.94,
-    "text": "stage."
-  },
-  {
-    "start": 26.94,
-    "end": 27.44,
-    "text": "As"
-  },
-  {
-    "start": 27.44,
-    "end": 27.58,
-    "text": "he"
-  },
-  {
-    "start": 27.58,
-    "end": 27.92,
-    "text": "bragged"
-  },
-  {
-    "start": 27.92,
-    "end": 28.12,
-    "text": "about"
-  },
-  {
-    "start": 28.12,
-    "end": 28.42,
-    "text": "never"
-  },
-  {
-    "start": 28.42,
-    "end": 28.8,
-    "text": "sleeping,"
-  },
-  {
-    "start": 29.16,
-    "end": 29.22,
-    "text": "I"
-  },
-  {
-    "start": 29.22,
-    "end": 29.48,
-    "text": "ripped"
-  },
-  {
-    "start": 29.48,
-    "end": 29.74,
-    "text": "down"
-  },
-  {
-    "start": 29.74,
-    "end": 29.94,
-    "text": "his"
-  },
-  {
-    "start": 29.94,
-    "end": 30.22,
-    "text": "curtain"
-  },
-  {
-    "start": 30.22,
-    "end": 30.52,
-    "text": "and"
-  },
-  {
-    "start": 30.52,
-    "end": 30.92,
-    "text": "exposed"
-  },
-  {
-    "start": 30.92,
-    "end": 31.22,
-    "text": "a"
-  },
-  {
-    "start": 31.22,
-    "end": 31.48,
-    "text": "hidden"
-  },
-  {
-    "start": 31.48,
-    "end": 31.92,
-    "text": "glass"
-  },
-  {
-    "start": 31.92,
-    "end": 32.44,
-    "text": "tank,"
-  },
-  {
-    "start": 32.94,
-    "end": 33.18,
-    "text": "stealing"
-  },
-  {
-    "start": 33.18,
-    "end": 33.58,
-    "text": "sleep"
-  },
-  {
-    "start": 33.58,
-    "end": 33.78,
-    "text": "from"
-  },
-  {
-    "start": 33.78,
-    "end": 33.92,
-    "text": "the"
-  },
-  {
-    "start": 33.92,
-    "end": 34.16,
-    "text": "whole"
-  },
-  {
-    "start": 34.16,
-    "end": 34.6,
-    "text": "town."
-  },
-  {
-    "start": 35.16,
-    "end": 35.26,
-    "text": "I"
-  },
-  {
-    "start": 35.26,
-    "end": 35.7,
-    "text": "slammed"
-  },
-  {
-    "start": 35.7,
-    "end": 35.92,
-    "text": "the"
-  },
-  {
-    "start": 35.92,
-    "end": 36.1,
-    "text": "red"
-  },
-  {
-    "start": 36.1,
-    "end": 36.54,
-    "text": "refund"
-  },
-  {
-    "start": 36.54,
-    "end": 36.88,
-    "text": "lever."
-  },
-  {
-    "start": 37.46,
-    "end": 37.62,
-    "text": "Green"
-  },
-  {
-    "start": 37.62,
-    "end": 38.0,
-    "text": "bolts"
-  },
-  {
-    "start": 38.0,
-    "end": 38.42,
-    "text": "blasted"
-  },
-  {
-    "start": 38.42,
-    "end": 38.84,
-    "text": "back"
-  },
-  {
-    "start": 38.84,
-    "end": 39.0,
-    "text": "into"
-  },
-  {
-    "start": 39.0,
-    "end": 39.16,
-    "text": "the"
-  },
-  {
-    "start": 39.16,
-    "end": 39.5,
-    "text": "crowd,"
-  },
-  {
-    "start": 39.8,
-    "end": 40.08,
-    "text": "waking"
-  },
-  {
-    "start": 40.08,
-    "end": 40.32,
+    "start": 17.66,
+    "end": 17.82,
     "text": "my"
   },
   {
-    "start": 40.32,
-    "end": 40.6,
-    "text": "mom"
+    "start": 17.82,
+    "end": 18.32,
+    "text": "sketchbook,"
   },
   {
-    "start": 40.6,
-    "end": 40.76,
-    "text": "at"
-  },
-  {
-    "start": 40.76,
-    "end": 40.92,
-    "text": "a"
-  },
-  {
-    "start": 40.92,
-    "end": 41.24,
-    "text": "hundred"
-  },
-  {
-    "start": 41.24,
-    "end": 41.72,
-    "text": "percent,"
-  },
-  {
-    "start": 42.12,
-    "end": 42.3,
-    "text": "while"
-  },
-  {
-    "start": 42.3,
-    "end": 42.46,
-    "text": "the"
-  },
-  {
-    "start": 42.46,
-    "end": 42.72,
-    "text": "mayor"
-  },
-  {
-    "start": 42.72,
-    "end": 42.96,
-    "text": "hit"
-  },
-  {
-    "start": 42.96,
-    "end": 43.32,
-    "text": "red"
-  },
-  {
-    "start": 43.32,
-    "end": 43.7,
-    "text": "sleep"
-  },
-  {
-    "start": 43.7,
-    "end": 44.02,
-    "text": "debt,"
-  },
-  {
-    "start": 44.26,
-    "end": 44.36,
+    "start": 18.54,
+    "end": 18.74,
     "text": "and"
   },
   {
-    "start": 44.36,
-    "end": 44.5,
+    "start": 18.74,
+    "end": 19.02,
+    "text": "tossed"
+  },
+  {
+    "start": 19.02,
+    "end": 19.22,
+    "text": "it"
+  },
+  {
+    "start": 19.22,
+    "end": 19.34,
+    "text": "into"
+  },
+  {
+    "start": 19.34,
+    "end": 19.5,
+    "text": "the"
+  },
+  {
+    "start": 19.5,
+    "end": 19.78,
+    "text": "rain."
+  },
+  {
+    "start": 20.36,
+    "end": 20.66,
+    "text": "Everyone"
+  },
+  {
+    "start": 20.66,
+    "end": 21.02,
+    "text": "walked"
+  },
+  {
+    "start": 21.02,
+    "end": 21.36,
+    "text": "past"
+  },
+  {
+    "start": 21.36,
+    "end": 21.6,
+    "text": "in"
+  },
+  {
+    "start": 21.6,
+    "end": 21.94,
+    "text": "glowing"
+  },
+  {
+    "start": 21.94,
+    "end": 22.4,
+    "text": "coats,"
+  },
+  {
+    "start": 22.68,
+    "end": 22.84,
+    "text": "while"
+  },
+  {
+    "start": 22.84,
+    "end": 23.06,
+    "text": "I"
+  },
+  {
+    "start": 23.06,
+    "end": 23.32,
+    "text": "stood"
+  },
+  {
+    "start": 23.32,
+    "end": 23.74,
+    "text": "soaked"
+  },
+  {
+    "start": 23.74,
+    "end": 24.0,
+    "text": "in"
+  },
+  {
+    "start": 24.0,
+    "end": 24.36,
+    "text": "gray."
+  },
+  {
+    "start": 25.2,
+    "end": 25.44,
+    "text": "Walking"
+  },
+  {
+    "start": 25.44,
+    "end": 25.78,
+    "text": "home,"
+  },
+  {
+    "start": 25.98,
+    "end": 26.14,
+    "text": "through"
+  },
+  {
+    "start": 26.14,
+    "end": 26.28,
+    "text": "a"
+  },
+  {
+    "start": 26.28,
+    "end": 26.48,
+    "text": "dark"
+  },
+  {
+    "start": 26.48,
+    "end": 27.0,
+    "text": "underpass,"
+  },
+  {
+    "start": 27.0,
+    "end": 27.44,
+    "text": "I"
+  },
+  {
+    "start": 27.44,
+    "end": 27.6,
+    "text": "saw"
+  },
+  {
+    "start": 27.6,
+    "end": 27.76,
+    "text": "a"
+  },
+  {
+    "start": 27.76,
+    "end": 27.9,
+    "text": "little"
+  },
+  {
+    "start": 27.9,
+    "end": 28.12,
+    "text": "girl"
+  },
+  {
+    "start": 28.12,
+    "end": 28.54,
+    "text": "crying"
+  },
+  {
+    "start": 28.54,
+    "end": 28.76,
+    "text": "by"
+  },
+  {
+    "start": 28.76,
+    "end": 28.9,
+    "text": "a"
+  },
+  {
+    "start": 28.9,
+    "end": 29.14,
+    "text": "cracked"
+  },
+  {
+    "start": 29.14,
+    "end": 29.48,
+    "text": "wall"
+  },
+  {
+    "start": 29.48,
+    "end": 29.72,
+    "text": "over"
+  },
+  {
+    "start": 29.72,
+    "end": 29.88,
+    "text": "a"
+  },
+  {
+    "start": 29.88,
+    "end": 30.12,
+    "text": "torn"
+  },
+  {
+    "start": 30.12,
+    "end": 30.54,
+    "text": "drawing."
+  },
+  {
+    "start": 31.1,
+    "end": 31.26,
+    "text": "I"
+  },
+  {
+    "start": 31.26,
+    "end": 31.58,
+    "text": "knelt,"
+  },
+  {
+    "start": 31.86,
+    "end": 32.12,
+    "text": "grabbed"
+  },
+  {
+    "start": 32.12,
+    "end": 32.38,
+    "text": "my"
+  },
+  {
+    "start": 32.38,
+    "end": 32.6,
+    "text": "worn"
+  },
+  {
+    "start": 32.6,
+    "end": 32.92,
+    "text": "brush,"
+  },
+  {
+    "start": 33.22,
+    "end": 33.34,
+    "text": "and"
+  },
+  {
+    "start": 33.34,
+    "end": 33.62,
+    "text": "painted"
+  },
+  {
+    "start": 33.62,
+    "end": 33.94,
+    "text": "a"
+  },
+  {
+    "start": 33.94,
+    "end": 34.2,
+    "text": "giant"
+  },
+  {
+    "start": 34.2,
+    "end": 34.62,
+    "text": "sun"
+  },
+  {
+    "start": 34.62,
+    "end": 34.94,
+    "text": "across"
+  },
+  {
+    "start": 34.94,
+    "end": 35.16,
+    "text": "the"
+  },
+  {
+    "start": 35.16,
+    "end": 35.48,
+    "text": "stone."
+  },
+  {
+    "start": 36.04,
+    "end": 36.16,
+    "text": "The"
+  },
+  {
+    "start": 36.16,
+    "end": 36.44,
+    "text": "second"
+  },
+  {
+    "start": 36.44,
+    "end": 36.72,
+    "text": "she"
+  },
+  {
+    "start": 36.72,
+    "end": 37.12,
+    "text": "smiled,"
+  },
+  {
+    "start": 37.76,
+    "end": 37.86,
+    "text": "gold"
+  },
+  {
+    "start": 37.86,
+    "end": 38.1,
+    "text": "and"
+  },
+  {
+    "start": 38.1,
+    "end": 38.42,
+    "text": "blue"
+  },
+  {
+    "start": 38.42,
+    "end": 38.9,
+    "text": "waves"
+  },
+  {
+    "start": 38.9,
+    "end": 39.48,
+    "text": "erupted."
+  },
+  {
+    "start": 40.06,
+    "end": 40.28,
+    "text": "From"
+  },
+  {
+    "start": 40.28,
+    "end": 40.44,
+    "text": "my"
+  },
+  {
+    "start": 40.44,
+    "end": 40.8,
+    "text": "hand,"
+  },
+  {
+    "start": 41.02,
+    "end": 41.3,
+    "text": "flooding"
+  },
+  {
+    "start": 41.3,
+    "end": 41.54,
+    "text": "the"
+  },
+  {
+    "start": 41.54,
+    "end": 41.8,
+    "text": "whole"
+  },
+  {
+    "start": 41.8,
+    "end": 42.16,
+    "text": "city."
+  },
+  {
+    "start": 42.74,
+    "end": 43.12,
+    "text": "Outside,"
+  },
+  {
+    "start": 43.52,
+    "end": 43.62,
+    "text": "the"
+  },
+  {
+    "start": 43.62,
+    "end": 43.94,
+    "text": "shocked"
+  },
+  {
+    "start": 43.94,
+    "end": 44.32,
+    "text": "judge"
+  },
+  {
+    "start": 44.32,
+    "end": 44.76,
+    "text": "dropped"
+  },
+  {
+    "start": 44.76,
+    "end": 45.0,
     "text": "his"
   },
   {
-    "start": 44.5,
-    "end": 44.88,
-    "text": "guards"
+    "start": 45.0,
+    "end": 45.42,
+    "text": "trophy,"
   },
   {
-    "start": 44.88,
-    "end": 45.36,
-    "text": "dragged"
+    "start": 45.64,
+    "end": 45.92,
+    "text": "because"
   },
   {
-    "start": 45.36,
-    "end": 45.58,
-    "text": "him"
-  },
-  {
-    "start": 45.58,
+    "start": 45.92,
     "end": 46.26,
-    "text": "snoring"
+    "text": "my"
   },
   {
     "start": 46.26,
-    "end": 46.76,
-    "text": "away."
+    "end": 46.58,
+    "text": "splash"
+  },
+  {
+    "start": 46.58,
+    "end": 46.78,
+    "text": "of"
+  },
+  {
+    "start": 46.78,
+    "end": 47.04,
+    "text": "color"
+  },
+  {
+    "start": 47.04,
+    "end": 47.5,
+    "text": "finally"
+  },
+  {
+    "start": 47.5,
+    "end": 47.98,
+    "text": "cured"
+  },
+  {
+    "start": 47.98,
+    "end": 48.2,
+    "text": "his"
+  },
+  {
+    "start": 48.2,
+    "end": 48.52,
+    "text": "gray"
+  },
+  {
+    "start": 48.52,
+    "end": 48.88,
+    "text": "world"
+  },
+  {
+    "start": 48.88,
+    "end": 49.24,
+    "text": "too."
   }
 ]

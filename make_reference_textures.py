@@ -1,7 +1,7 @@
 from PIL import Image,ImageDraw
 import os, math
 os.makedirs('tex',exist_ok=True)
-im=Image.open('references/faces.jpg').convert('RGB')
+im=Image.open('ref/faces.jpg').convert('RGB')
 names=['neutral_smile','happy_blush','smug_relaxed','cool_shades','nervous_sweat','terrified_scream','furious_vein','crying_waterfall','annoyed_deadpan','surprised_gasp','evil_scheming','worried_frown','playful_tongue','tired_wavy','sleepy_deadpan','cocky_grin','gritting_angry','dizzy_spiral','skeptical_frown','glowing_green_evil','furious_snarl','anxious_sweat','shock_open','bawling_panicked','peaceful_sleeping','smug_sleepy','angry_grit','frustrated_scrunch']
 for i,name in enumerate(names):
  col=i%7;row=i//7;cx=133+col*132;cy=96+row*132

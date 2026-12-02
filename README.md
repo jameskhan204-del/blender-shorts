@@ -1,7 +1,7 @@
-# Sleep Exchange – reference-based Stage 1
+# Color Purpose – Stage 1 preview
 
-Preview uses the original `Roblox_173848523.mp3`, MD5 `cecb7416ba41c3485d74b78c3b10a057`, measured by ffprobe as 47.255510 seconds. Frame count is `round(47.255510 * 24) = 1134`. The full workflow, if explicitly approved and run later, stream-copies this MP3; no retiming or trimming is applied. Run `render.yml` with `preview`, and await approval before `full`.
+New art-academy story. `Roblox.mp3` is the latest eligible Drive narration `Roblox_200540401.mp3`, MD5 `6cf033e19813e8bfc7e9be7bf6d63e3d`. ffprobe reports 49.737143 seconds; `frame_end=round(49.737143*24)=1194`. The source is not retimed. Full mode is configured but must not be dispatched without explicit approval.
 
-`references/hero.webp` and `references/faces.jpg` are the supplied source images. `make_reference_textures.py` extracts the 28 face drawings into transparent 512×512 textures, with their grid positions in `tex/face_manifest.txt`. The HERO_RIG is an interpreted procedural 3D recreation of the hero image, not an imported original rig. Expression images are switched at scheduled beats. Captions are approximate word-aligned transcription and need proofreading.
+The provided `ref/hero.webp` is a visual reference for a procedural recreation; it is not a pre-existing 3D rig. `ref/faces.jpg` is the 4×7 source grid. `make_reference_textures.py` extracts 28 transparent facial textures (see `tex/face_manifest.txt`).
 
-The specified time windows are followed even where they conflict with spoken narration. In particular, the narration says refund around 35.16–36.88 seconds and Mom waking around 39.8–41.7 seconds, before the requested 36.6–39.0 and 42.2–44.6 second visual windows. The still sheet alone cannot verify animation, physical contact, or audio sync. Treat this as a preview requiring creative review, not a completed quality gate.
+`words.json` contains automatically recognized Faster-Whisper word timestamps. `shot_plan.json` contains 15 cut windows based on recognized word onsets and the corresponding camera preset/azimuth. The script verifies the consecutive azimuth rule. Automatic word times and phrasing require human proofreading; they do not prove perfect sync. The still preview is not evidence that motion, contact, poses, or 360-degree coverage meet a production quality gate.
