@@ -171,11 +171,11 @@
     "preset": "EXTREME_GIRL",
     "azimuth_deg": 35,
     "target": [
-      181,
+      181.2,
       4.2,
       1.48
     ],
-    "distance": 2.0,
+    "distance": 2.6,
     "focal": 65,
     "roll_deg": 0
   },
