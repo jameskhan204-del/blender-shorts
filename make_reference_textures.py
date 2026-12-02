@@ -1,4 +1,4 @@
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw,ImageFilter
 import os, math
 os.makedirs('tex',exist_ok=True)
 im=Image.open('ref/faces.jpg').convert('RGB')
@@ -9,7 +9,7 @@ for i,name in enumerate(names):
  for y in range(106):
   for x in range(106):
    r,g,b=pix[x,y];dark=max(0,min(1,(190-(r+g+b)/3)/65));blue=max(0,min(1,((b-r)-8)/25));green=max(0,min(1,((g-r)-15)/35));pink=max(0,min(1,((r-g)-38)/25));a[x,y]=int(255*max(dark,blue,green,pink))
- crop.putalpha(alpha);crop.resize((512,512),Image.Resampling.LANCZOS).save('tex/'+name+'.png')
+ crop.putalpha(alpha);crop.resize((1024,1024),Image.Resampling.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4,percent=125,threshold=3)).save('tex/'+name+'.png')
 # Front-facing costume artwork, not repeated across arbitrary cube faces.
 im=Image.new('RGB',(512,512),(12,13,17));d=ImageDraw.Draw(im)
 d.polygon([(170,0),(342,0),(315,512),(195,512)],fill=(235,234,226));d.polygon([(165,0),(255,72),(211,143),(148,27)],fill=(247,247,238));d.polygon([(347,0),(257,72),(300,143),(363,27)],fill=(247,247,238));d.polygon([(239,75),(276,75),(266,112),(281,360),(256,402),(231,360),(247,112)],fill=(15,16,20));d.line([(149,0),(181,145),(183,512)],fill=(246,246,240),width=7);d.line([(363,0),(331,145),(329,512)],fill=(246,246,240),width=7)

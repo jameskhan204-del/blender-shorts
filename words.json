@@ -1,682 +1,793 @@
 [
   {
+    "word": "In",
     "start": 0.0,
-    "end": 0.2,
+    "end": 0.22,
+    "probability": 0.7235572934150696,
     "text": "In"
   },
   {
-    "start": 0.2,
-    "end": 0.36,
+    "word": "this",
+    "start": 0.22,
+    "end": 0.4,
+    "probability": 0.9978519678115845,
     "text": "this"
   },
   {
-    "start": 0.36,
-    "end": 0.72,
+    "word": "world,",
+    "start": 0.4,
+    "end": 0.76,
+    "probability": 0.9978331923484802,
     "text": "world,"
   },
   {
-    "start": 1.02,
-    "end": 1.3,
-    "text": "everything"
-  },
-  {
-    "start": 1.3,
-    "end": 1.64,
-    "text": "stays"
-  },
-  {
-    "start": 1.64,
-    "end": 2.04,
-    "text": "dull,"
-  },
-  {
-    "start": 2.32,
-    "end": 2.36,
-    "text": "black,"
-  },
-  {
-    "start": 2.52,
-    "end": 2.54,
-    "text": "and"
-  },
-  {
-    "start": 2.54,
-    "end": 2.8,
-    "text": "white,"
-  },
-  {
-    "start": 3.0,
-    "end": 3.26,
-    "text": "until"
-  },
-  {
-    "start": 3.26,
-    "end": 3.44,
-    "text": "you"
-  },
-  {
-    "start": 3.44,
-    "end": 3.64,
-    "text": "find"
-  },
-  {
-    "start": 3.64,
-    "end": 3.84,
-    "text": "your"
-  },
-  {
-    "start": 3.84,
-    "end": 4.2,
-    "text": "real"
-  },
-  {
-    "start": 4.2,
-    "end": 4.6,
-    "text": "purpose."
-  },
-  {
-    "start": 5.1,
-    "end": 5.24,
-    "text": "Then"
-  },
-  {
-    "start": 5.24,
-    "end": 5.44,
-    "text": "the"
-  },
-  {
-    "start": 5.44,
-    "end": 5.7,
-    "text": "whole"
-  },
-  {
-    "start": 5.7,
-    "end": 6.04,
-    "text": "city"
-  },
-  {
-    "start": 6.04,
-    "end": 6.42,
-    "text": "bursts"
-  },
-  {
-    "start": 6.42,
-    "end": 6.76,
-    "text": "into"
-  },
-  {
-    "start": 6.76,
-    "end": 7.02,
-    "text": "color."
-  },
-  {
-    "start": 7.58,
-    "end": 7.7,
-    "text": "By"
-  },
-  {
-    "start": 7.7,
-    "end": 8.18,
-    "text": "16,"
-  },
-  {
-    "start": 8.58,
-    "end": 8.86,
+    "word": "every",
+    "start": 1.12,
+    "end": 1.4,
+    "probability": 0.986592710018158,
     "text": "every"
   },
   {
-    "start": 8.86,
-    "end": 9.08,
+    "word": "lie",
+    "start": 1.4,
+    "end": 1.64,
+    "probability": 0.9981759786605835,
+    "text": "lie"
+  },
+  {
+    "word": "you",
+    "start": 1.64,
+    "end": 1.88,
+    "probability": 0.9934700727462769,
+    "text": "you"
+  },
+  {
+    "word": "tell",
+    "start": 1.88,
+    "end": 2.14,
+    "probability": 0.9989219903945923,
+    "text": "tell"
+  },
+  {
+    "word": "permanently",
+    "start": 2.14,
+    "end": 2.8,
+    "probability": 0.9365658760070801,
+    "text": "permanently"
+  },
+  {
+    "word": "shrinks",
+    "start": 2.8,
+    "end": 3.24,
+    "probability": 0.9944320917129517,
+    "text": "shrinks"
+  },
+  {
+    "word": "you",
+    "start": 3.24,
+    "end": 3.42,
+    "probability": 0.998201847076416,
+    "text": "you"
+  },
+  {
+    "word": "one",
+    "start": 3.42,
+    "end": 3.74,
+    "probability": 0.8865486979484558,
+    "text": "one"
+  },
+  {
+    "word": "inch",
+    "start": 3.74,
+    "end": 4.08,
+    "probability": 0.9951903820037842,
+    "text": "inch"
+  },
+  {
+    "word": "and",
+    "start": 4.08,
+    "end": 4.56,
+    "probability": 0.5236371159553528,
+    "text": "and"
+  },
+  {
+    "word": "nobody",
+    "start": 4.56,
+    "end": 4.94,
+    "probability": 0.9961095452308655,
+    "text": "nobody"
+  },
+  {
+    "word": "ever",
+    "start": 4.94,
+    "end": 5.38,
+    "probability": 0.9873664379119873,
+    "text": "ever"
+  },
+  {
+    "word": "grows",
+    "start": 5.38,
+    "end": 5.66,
+    "probability": 0.9983865022659302,
+    "text": "grows"
+  },
+  {
+    "word": "back.",
+    "start": 5.66,
+    "end": 6.1,
+    "probability": 0.9996005892753601,
+    "text": "back."
+  },
+  {
+    "word": "Because",
+    "start": 6.92,
+    "end": 7.2,
+    "probability": 0.9840685725212097,
+    "text": "Because"
+  },
+  {
+    "word": "I've",
+    "start": 7.2,
+    "end": 7.64,
+    "probability": 0.9893896877765656,
+    "text": "I've"
+  },
+  {
+    "word": "never",
+    "start": 7.64,
+    "end": 8.0,
+    "probability": 0.9784415364265442,
+    "text": "never"
+  },
+  {
+    "word": "lied",
+    "start": 8.0,
+    "end": 8.4,
+    "probability": 0.9986605644226074,
+    "text": "lied"
+  },
+  {
+    "word": "once.",
+    "start": 8.4,
+    "end": 8.82,
+    "probability": 0.9655213952064514,
+    "text": "once."
+  },
+  {
+    "word": "I'm",
+    "start": 9.48,
+    "end": 9.64,
+    "probability": 0.9852397739887238,
+    "text": "I'm"
+  },
+  {
+    "word": "the",
+    "start": 9.64,
+    "end": 9.78,
+    "probability": 0.999016284942627,
+    "text": "the"
+  },
+  {
+    "word": "tallest",
+    "start": 9.78,
+    "end": 10.1,
+    "probability": 0.9995012283325195,
+    "text": "tallest"
+  },
+  {
+    "word": "kid",
+    "start": 10.1,
+    "end": 10.4,
+    "probability": 0.9989815354347229,
     "text": "kid"
   },
   {
-    "start": 9.08,
-    "end": 9.5,
-    "text": "bragged"
+    "word": "in",
+    "start": 10.4,
+    "end": 10.58,
+    "probability": 0.998589813709259,
+    "text": "in"
   },
   {
-    "start": 9.5,
-    "end": 9.7,
-    "text": "about"
+    "word": "school.",
+    "start": 10.58,
+    "end": 10.88,
+    "probability": 0.9935374855995178,
+    "text": "school."
   },
   {
-    "start": 9.7,
-    "end": 9.9,
-    "text": "their"
+    "word": "During",
+    "start": 11.5,
+    "end": 11.64,
+    "probability": 0.9947876930236816,
+    "text": "During"
   },
   {
-    "start": 9.9,
-    "end": 10.2,
-    "text": "bright"
+    "word": "finals,",
+    "start": 11.64,
+    "end": 12.02,
+    "probability": 0.9905913472175598,
+    "text": "finals,"
   },
   {
-    "start": 10.2,
-    "end": 10.62,
-    "text": "world,"
+    "word": "a",
+    "start": 12.4,
+    "end": 12.44,
+    "probability": 0.9945530295372009,
+    "text": "a"
   },
   {
-    "start": 10.82,
-    "end": 11.0,
-    "text": "while"
+    "word": "sneaky",
+    "start": 12.44,
+    "end": 12.76,
+    "probability": 0.9971581697463989,
+    "text": "sneaky"
   },
   {
-    "start": 11.0,
-    "end": 11.34,
-    "text": "mine"
+    "word": "classmate",
+    "start": 12.76,
+    "end": 13.32,
+    "probability": 0.9913751482963562,
+    "text": "classmate"
   },
   {
-    "start": 11.34,
-    "end": 11.7,
-    "text": "stayed"
+    "word": "stole",
+    "start": 13.32,
+    "end": 13.66,
+    "probability": 0.9992094039916992,
+    "text": "stole"
   },
   {
-    "start": 11.7,
-    "end": 12.08,
-    "text": "dead"
-  },
-  {
-    "start": 12.08,
-    "end": 12.52,
-    "text": "gray."
-  },
-  {
-    "start": 13.2,
-    "end": 13.4,
-    "text": "At"
-  },
-  {
-    "start": 13.4,
-    "end": 13.52,
-    "text": "the"
-  },
-  {
-    "start": 13.52,
-    "end": 13.7,
-    "text": "art"
-  },
-  {
-    "start": 13.7,
-    "end": 14.02,
-    "text": "academy,"
-  },
-  {
-    "start": 14.44,
-    "end": 14.48,
-    "text": "the"
-  },
-  {
-    "start": 14.48,
-    "end": 14.7,
-    "text": "head"
-  },
-  {
-    "start": 14.7,
-    "end": 15.16,
-    "text": "judge,"
-  },
-  {
-    "start": 15.4,
-    "end": 15.5,
-    "text": "huh,"
-  },
-  {
-    "start": 15.88,
-    "end": 16.18,
-    "text": "laughed,"
-  },
-  {
-    "start": 16.88,
-    "end": 16.92,
-    "text": "stamped"
-  },
-  {
-    "start": 16.92,
-    "end": 17.44,
-    "text": "rejected"
-  },
-  {
-    "start": 17.44,
-    "end": 17.66,
-    "text": "on"
-  },
-  {
-    "start": 17.66,
-    "end": 17.82,
+    "word": "my",
+    "start": 13.66,
+    "end": 13.9,
+    "probability": 0.9990461468696594,
     "text": "my"
   },
   {
-    "start": 17.82,
-    "end": 18.32,
-    "text": "sketchbook,"
+    "word": "answer",
+    "start": 13.9,
+    "end": 14.18,
+    "probability": 0.9853463172912598,
+    "text": "answer"
   },
   {
-    "start": 18.54,
-    "end": 18.74,
-    "text": "and"
+    "word": "sheet,",
+    "start": 14.18,
+    "end": 14.56,
+    "probability": 0.997421145439148,
+    "text": "sheet,"
   },
   {
-    "start": 18.74,
-    "end": 19.02,
-    "text": "tossed"
+    "word": "blamed",
+    "start": 14.86,
+    "end": 15.06,
+    "probability": 0.9973489046096802,
+    "text": "blamed"
   },
   {
-    "start": 19.02,
-    "end": 19.22,
-    "text": "it"
+    "word": "me",
+    "start": 15.06,
+    "end": 15.34,
+    "probability": 0.9990754127502441,
+    "text": "me"
   },
   {
-    "start": 19.22,
-    "end": 19.34,
-    "text": "into"
+    "word": "to",
+    "start": 15.34,
+    "end": 15.48,
+    "probability": 0.998847246170044,
+    "text": "to"
   },
   {
-    "start": 19.34,
-    "end": 19.5,
+    "word": "the",
+    "start": 15.48,
+    "end": 15.62,
+    "probability": 0.9983413219451904,
     "text": "the"
   },
   {
-    "start": 19.5,
-    "end": 19.78,
-    "text": "rain."
+    "word": "principal,",
+    "start": 15.62,
+    "end": 15.9,
+    "probability": 0.9220149517059326,
+    "text": "principal,"
   },
   {
-    "start": 20.36,
-    "end": 20.66,
-    "text": "Everyone"
+    "word": "and",
+    "start": 16.26,
+    "end": 16.44,
+    "probability": 0.9969273209571838,
+    "text": "and"
   },
   {
-    "start": 20.66,
-    "end": 21.02,
-    "text": "walked"
+    "word": "quietly",
+    "start": 16.44,
+    "end": 16.88,
+    "probability": 0.9969480633735657,
+    "text": "quietly"
   },
   {
-    "start": 21.02,
-    "end": 21.36,
+    "word": "shrank",
+    "start": 16.88,
+    "end": 17.4,
+    "probability": 0.9851605594158173,
+    "text": "shrank"
+  },
+  {
+    "word": "beside",
+    "start": 17.4,
+    "end": 17.74,
+    "probability": 0.9968975782394409,
+    "text": "beside"
+  },
+  {
+    "word": "the",
+    "start": 17.74,
+    "end": 17.94,
+    "probability": 0.9988592863082886,
+    "text": "the"
+  },
+  {
+    "word": "desk,",
+    "start": 17.94,
+    "end": 18.32,
+    "probability": 0.9992879033088684,
+    "text": "desk,"
+  },
+  {
+    "word": "leaving",
+    "start": 18.66,
+    "end": 18.86,
+    "probability": 0.9962206482887268,
+    "text": "leaving"
+  },
+  {
+    "word": "his",
+    "start": 18.86,
+    "end": 19.1,
+    "probability": 0.9990130662918091,
+    "text": "his"
+  },
+  {
+    "word": "blazer",
+    "start": 19.1,
+    "end": 19.52,
+    "probability": 0.9174754321575165,
+    "text": "blazer"
+  },
+  {
+    "word": "sleeves",
+    "start": 19.52,
+    "end": 19.9,
+    "probability": 0.983134388923645,
+    "text": "sleeves"
+  },
+  {
+    "word": "hanging",
+    "start": 19.9,
+    "end": 20.26,
+    "probability": 0.9982031583786011,
+    "text": "hanging"
+  },
+  {
+    "word": "past",
+    "start": 20.26,
+    "end": 20.58,
+    "probability": 0.9916306138038635,
     "text": "past"
   },
   {
-    "start": 21.36,
-    "end": 21.6,
-    "text": "in"
+    "word": "his",
+    "start": 20.58,
+    "end": 20.82,
+    "probability": 0.9989572763442993,
+    "text": "his"
   },
   {
-    "start": 21.6,
+    "word": "hands.",
+    "start": 20.82,
+    "end": 21.26,
+    "probability": 0.997524082660675,
+    "text": "hands."
+  },
+  {
+    "word": "At",
+    "start": 21.82,
     "end": 21.94,
-    "text": "glowing"
+    "probability": 0.994168758392334,
+    "text": "At"
   },
   {
+    "word": "the",
     "start": 21.94,
-    "end": 22.4,
-    "text": "coats,"
+    "end": 22.08,
+    "probability": 0.9988163709640503,
+    "text": "the"
   },
   {
-    "start": 22.68,
-    "end": 22.84,
-    "text": "while"
+    "word": "school",
+    "start": 22.08,
+    "end": 22.26,
+    "probability": 0.9585216045379639,
+    "text": "school"
   },
   {
-    "start": 22.84,
-    "end": 23.06,
+    "word": "assembly,",
+    "start": 22.26,
+    "end": 22.68,
+    "probability": 0.9987037181854248,
+    "text": "assembly,"
+  },
+  {
+    "word": "I",
+    "start": 22.92,
+    "end": 23.08,
+    "probability": 0.998528242111206,
     "text": "I"
   },
   {
-    "start": 23.06,
+    "word": "grabbed",
+    "start": 23.08,
     "end": 23.32,
-    "text": "stood"
-  },
-  {
-    "start": 23.32,
-    "end": 23.74,
-    "text": "soaked"
-  },
-  {
-    "start": 23.74,
-    "end": 24.0,
-    "text": "in"
-  },
-  {
-    "start": 24.0,
-    "end": 24.36,
-    "text": "gray."
-  },
-  {
-    "start": 25.2,
-    "end": 25.44,
-    "text": "Walking"
-  },
-  {
-    "start": 25.44,
-    "end": 25.78,
-    "text": "home,"
-  },
-  {
-    "start": 25.98,
-    "end": 26.14,
-    "text": "through"
-  },
-  {
-    "start": 26.14,
-    "end": 26.28,
-    "text": "a"
-  },
-  {
-    "start": 26.28,
-    "end": 26.48,
-    "text": "dark"
-  },
-  {
-    "start": 26.48,
-    "end": 27.0,
-    "text": "underpass,"
-  },
-  {
-    "start": 27.0,
-    "end": 27.44,
-    "text": "I"
-  },
-  {
-    "start": 27.44,
-    "end": 27.6,
-    "text": "saw"
-  },
-  {
-    "start": 27.6,
-    "end": 27.76,
-    "text": "a"
-  },
-  {
-    "start": 27.76,
-    "end": 27.9,
-    "text": "little"
-  },
-  {
-    "start": 27.9,
-    "end": 28.12,
-    "text": "girl"
-  },
-  {
-    "start": 28.12,
-    "end": 28.54,
-    "text": "crying"
-  },
-  {
-    "start": 28.54,
-    "end": 28.76,
-    "text": "by"
-  },
-  {
-    "start": 28.76,
-    "end": 28.9,
-    "text": "a"
-  },
-  {
-    "start": 28.9,
-    "end": 29.14,
-    "text": "cracked"
-  },
-  {
-    "start": 29.14,
-    "end": 29.48,
-    "text": "wall"
-  },
-  {
-    "start": 29.48,
-    "end": 29.72,
-    "text": "over"
-  },
-  {
-    "start": 29.72,
-    "end": 29.88,
-    "text": "a"
-  },
-  {
-    "start": 29.88,
-    "end": 30.12,
-    "text": "torn"
-  },
-  {
-    "start": 30.12,
-    "end": 30.54,
-    "text": "drawing."
-  },
-  {
-    "start": 31.1,
-    "end": 31.26,
-    "text": "I"
-  },
-  {
-    "start": 31.26,
-    "end": 31.58,
-    "text": "knelt,"
-  },
-  {
-    "start": 31.86,
-    "end": 32.12,
+    "probability": 0.956064760684967,
     "text": "grabbed"
   },
   {
-    "start": 32.12,
-    "end": 32.38,
-    "text": "my"
+    "word": "the",
+    "start": 23.32,
+    "end": 23.52,
+    "probability": 0.994419276714325,
+    "text": "the"
   },
   {
-    "start": 32.38,
-    "end": 32.6,
-    "text": "worn"
+    "word": "stage",
+    "start": 23.52,
+    "end": 23.76,
+    "probability": 0.9814256429672241,
+    "text": "stage"
   },
   {
-    "start": 32.6,
-    "end": 32.92,
-    "text": "brush,"
+    "word": "mic",
+    "start": 23.76,
+    "end": 23.98,
+    "probability": 0.939253032207489,
+    "text": "mic"
   },
   {
-    "start": 33.22,
-    "end": 33.34,
+    "word": "and",
+    "start": 23.98,
+    "end": 24.29,
+    "probability": 0.9571556448936462,
     "text": "and"
   },
   {
-    "start": 33.34,
-    "end": 33.62,
-    "text": "painted"
+    "word": "asked",
+    "start": 24.29,
+    "end": 24.39,
+    "probability": 0.08183196187019348,
+    "text": "asked"
   },
   {
-    "start": 33.62,
-    "end": 33.94,
-    "text": "a"
+    "word": "him",
+    "start": 24.39,
+    "end": 24.61,
+    "probability": 0.9861214756965637,
+    "text": "him"
   },
   {
-    "start": 33.94,
-    "end": 34.2,
-    "text": "giant"
+    "word": "three",
+    "start": 24.61,
+    "end": 24.87,
+    "probability": 0.9088582396507263,
+    "text": "three"
   },
   {
-    "start": 34.2,
-    "end": 34.62,
-    "text": "sun"
+    "word": "simple",
+    "start": 24.87,
+    "end": 25.27,
+    "probability": 0.9962946772575378,
+    "text": "simple"
   },
   {
-    "start": 34.62,
-    "end": 34.94,
-    "text": "across"
+    "word": "questions",
+    "start": 25.27,
+    "end": 25.61,
+    "probability": 0.9923027753829956,
+    "text": "questions"
   },
   {
-    "start": 34.94,
-    "end": 35.16,
-    "text": "the"
+    "word": "in",
+    "start": 25.61,
+    "end": 25.85,
+    "probability": 0.9708920121192932,
+    "text": "in"
   },
   {
-    "start": 35.16,
-    "end": 35.48,
-    "text": "stone."
+    "word": "front",
+    "start": 25.85,
+    "end": 25.95,
+    "probability": 0.9986949563026428,
+    "text": "front"
   },
   {
-    "start": 36.04,
-    "end": 36.16,
-    "text": "The"
-  },
-  {
-    "start": 36.16,
-    "end": 36.44,
-    "text": "second"
-  },
-  {
-    "start": 36.44,
-    "end": 36.72,
-    "text": "she"
-  },
-  {
-    "start": 36.72,
-    "end": 37.12,
-    "text": "smiled,"
-  },
-  {
-    "start": 37.76,
-    "end": 37.86,
-    "text": "gold"
-  },
-  {
-    "start": 37.86,
-    "end": 38.1,
-    "text": "and"
-  },
-  {
-    "start": 38.1,
-    "end": 38.42,
-    "text": "blue"
-  },
-  {
-    "start": 38.42,
-    "end": 38.9,
-    "text": "waves"
-  },
-  {
-    "start": 38.9,
-    "end": 39.48,
-    "text": "erupted."
-  },
-  {
-    "start": 40.06,
-    "end": 40.28,
-    "text": "From"
-  },
-  {
-    "start": 40.28,
-    "end": 40.44,
-    "text": "my"
-  },
-  {
-    "start": 40.44,
-    "end": 40.8,
-    "text": "hand,"
-  },
-  {
-    "start": 41.02,
-    "end": 41.3,
-    "text": "flooding"
-  },
-  {
-    "start": 41.3,
-    "end": 41.54,
-    "text": "the"
-  },
-  {
-    "start": 41.54,
-    "end": 41.8,
-    "text": "whole"
-  },
-  {
-    "start": 41.8,
-    "end": 42.16,
-    "text": "city."
-  },
-  {
-    "start": 42.74,
-    "end": 43.12,
-    "text": "Outside,"
-  },
-  {
-    "start": 43.52,
-    "end": 43.62,
-    "text": "the"
-  },
-  {
-    "start": 43.62,
-    "end": 43.94,
-    "text": "shocked"
-  },
-  {
-    "start": 43.94,
-    "end": 44.32,
-    "text": "judge"
-  },
-  {
-    "start": 44.32,
-    "end": 44.76,
-    "text": "dropped"
-  },
-  {
-    "start": 44.76,
-    "end": 45.0,
-    "text": "his"
-  },
-  {
-    "start": 45.0,
-    "end": 45.42,
-    "text": "trophy,"
-  },
-  {
-    "start": 45.64,
-    "end": 45.92,
-    "text": "because"
-  },
-  {
-    "start": 45.92,
-    "end": 46.26,
-    "text": "my"
-  },
-  {
-    "start": 46.26,
-    "end": 46.58,
-    "text": "splash"
-  },
-  {
-    "start": 46.58,
-    "end": 46.78,
+    "word": "of",
+    "start": 25.95,
+    "end": 26.09,
+    "probability": 0.9975599050521851,
     "text": "of"
   },
   {
-    "start": 46.78,
-    "end": 47.04,
-    "text": "color"
+    "word": "everyone.",
+    "start": 26.09,
+    "end": 26.53,
+    "probability": 0.9856637716293335,
+    "text": "everyone."
   },
   {
-    "start": 47.04,
-    "end": 47.5,
+    "word": "Did",
+    "start": 27.11,
+    "end": 27.19,
+    "probability": 0.481425940990448,
+    "text": "Did"
+  },
+  {
+    "word": "you",
+    "start": 27.19,
+    "end": 27.39,
+    "probability": 0.9979189038276672,
+    "text": "you"
+  },
+  {
+    "word": "study?",
+    "start": 27.39,
+    "end": 27.79,
+    "probability": 0.99398273229599,
+    "text": "study?"
+  },
+  {
+    "word": "Shrink!",
+    "start": 28.57,
+    "end": 28.71,
+    "probability": 0.9502224326133728,
+    "text": "Shrink!"
+  },
+  {
+    "word": "Did",
+    "start": 29.33,
+    "end": 29.49,
+    "probability": 0.9922573566436768,
+    "text": "Did"
+  },
+  {
+    "word": "you",
+    "start": 29.49,
+    "end": 29.69,
+    "probability": 0.9987764954566956,
+    "text": "you"
+  },
+  {
+    "word": "steal",
+    "start": 29.69,
+    "end": 29.99,
+    "probability": 0.9924490451812744,
+    "text": "steal"
+  },
+  {
+    "word": "my",
+    "start": 29.99,
+    "end": 30.23,
+    "probability": 0.9986120462417603,
+    "text": "my"
+  },
+  {
+    "word": "paper?",
+    "start": 30.23,
+    "end": 30.59,
+    "probability": 0.9981064796447754,
+    "text": "paper?"
+  },
+  {
+    "word": "Shrink!",
+    "start": 31.21,
+    "end": 31.61,
+    "probability": 0.9825831651687622,
+    "text": "Shrink!"
+  },
+  {
+    "word": "Are",
+    "start": 31.97,
+    "end": 32.09,
+    "probability": 0.9843668341636658,
+    "text": "Are"
+  },
+  {
+    "word": "you",
+    "start": 32.09,
+    "end": 32.31,
+    "probability": 0.9982155561447144,
+    "text": "you"
+  },
+  {
+    "word": "telling",
+    "start": 32.31,
+    "end": 32.55,
+    "probability": 0.9986608028411865,
+    "text": "telling"
+  },
+  {
+    "word": "the",
+    "start": 32.55,
+    "end": 32.79,
+    "probability": 0.9985107779502869,
+    "text": "the"
+  },
+  {
+    "word": "truth?",
+    "start": 32.79,
+    "end": 33.09,
+    "probability": 0.9993823766708374,
+    "text": "truth?"
+  },
+  {
+    "word": "With",
+    "start": 33.59,
+    "end": 33.79,
+    "probability": 0.9965302348136902,
+    "text": "With"
+  },
+  {
+    "word": "every",
+    "start": 33.79,
+    "end": 34.21,
+    "probability": 0.9983795881271362,
+    "text": "every"
+  },
+  {
+    "word": "lie,",
+    "start": 34.21,
+    "end": 34.51,
+    "probability": 0.9992672801017761,
+    "text": "lie,"
+  },
+  {
+    "word": "he",
+    "start": 34.67,
+    "end": 34.77,
+    "probability": 0.9973739385604858,
+    "text": "he"
+  },
+  {
+    "word": "dropped",
+    "start": 34.77,
+    "end": 35.05,
+    "probability": 0.9971599578857422,
+    "text": "dropped"
+  },
+  {
+    "word": "lower",
+    "start": 35.05,
+    "end": 35.51,
+    "probability": 0.9962814450263977,
+    "text": "lower"
+  },
+  {
+    "word": "until",
+    "start": 35.51,
+    "end": 35.97,
+    "probability": 0.7833828926086426,
+    "text": "until"
+  },
+  {
+    "word": "he",
+    "start": 35.97,
+    "end": 36.15,
+    "probability": 0.995093822479248,
+    "text": "he"
+  },
+  {
+    "word": "stood",
+    "start": 36.15,
+    "end": 36.37,
+    "probability": 0.9992006421089172,
+    "text": "stood"
+  },
+  {
+    "word": "knee",
+    "start": 36.37,
+    "end": 36.73,
+    "probability": 0.9934836030006409,
+    "text": "knee"
+  },
+  {
+    "word": "-high",
+    "start": 36.73,
+    "end": 37.03,
+    "probability": 0.7776084840297699,
+    "text": "-high"
+  },
+  {
+    "word": "inside",
+    "start": 37.03,
+    "end": 37.37,
+    "probability": 0.9730128049850464,
+    "text": "inside"
+  },
+  {
+    "word": "a",
+    "start": 37.37,
+    "end": 37.59,
+    "probability": 0.995368480682373,
+    "text": "a"
+  },
+  {
+    "word": "mountain",
+    "start": 37.59,
+    "end": 37.85,
+    "probability": 0.9980168342590332,
+    "text": "mountain"
+  },
+  {
+    "word": "of",
+    "start": 37.85,
+    "end": 38.09,
+    "probability": 0.9991912245750427,
+    "text": "of"
+  },
+  {
+    "word": "cloth,",
+    "start": 38.09,
+    "end": 38.45,
+    "probability": 0.9979822635650635,
+    "text": "cloth,"
+  },
+  {
+    "word": "and",
+    "start": 38.73,
+    "end": 38.99,
+    "probability": 0.9969549179077148,
+    "text": "and"
+  },
+  {
+    "word": "the",
+    "start": 38.99,
+    "end": 39.17,
+    "probability": 0.9978411197662354,
+    "text": "the"
+  },
+  {
+    "word": "principal",
+    "start": 39.17,
+    "end": 39.49,
+    "probability": 0.8836440443992615,
+    "text": "principal"
+  },
+  {
+    "word": "finally",
+    "start": 39.49,
+    "end": 40.07,
+    "probability": 0.9979733824729919,
     "text": "finally"
   },
   {
-    "start": 47.5,
-    "end": 47.98,
-    "text": "cured"
+    "word": "cleared",
+    "start": 40.07,
+    "end": 40.45,
+    "probability": 0.9986050724983215,
+    "text": "cleared"
   },
   {
-    "start": 47.98,
-    "end": 48.2,
-    "text": "his"
+    "word": "my",
+    "start": 40.45,
+    "end": 40.69,
+    "probability": 0.9987820982933044,
+    "text": "my"
   },
   {
-    "start": 48.2,
-    "end": 48.52,
-    "text": "gray"
-  },
-  {
-    "start": 48.52,
-    "end": 48.88,
-    "text": "world"
-  },
-  {
-    "start": 48.88,
-    "end": 49.24,
-    "text": "too."
+    "word": "name.",
+    "start": 40.69,
+    "end": 41.01,
+    "probability": 0.9996582269668579,
+    "text": "name."
   }
 ]

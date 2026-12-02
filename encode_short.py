@@ -4,7 +4,7 @@ import argparse, json, math, os, random, shutil, struct, subprocess, tempfile, w
 from pathlib import Path
 
 FPS=24
-EXPECTED=1194
+EXPECTED=992
 
 def run(command):
     print('+', ' '.join(str(x) for x in command), flush=True)
@@ -13,7 +13,7 @@ def run(command):
 def create_foley(path):
     # Restrained synthetic impacts, brush and a soft wave on narration-aligned beats.
     rate=24000; samples=[0.0]*math.ceil(EXPECTED/FPS*rate); rng=random.Random(90210)
-    events=[(3.1,.13,65), (7.7,.10,85), (18.74,.24,65), (32.2,.28,1200), (33.1,.26,1350), (38.42,.75,180)]
+    events=[(16.88,.18,85), (28.57,.18,85), (31.21,.18,85), (34.67,.25,65)]
     for start,length,tone in events:
         count=round(length*rate); base=round(start*rate)
         for i in range(count):

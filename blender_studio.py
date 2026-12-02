@@ -15,7 +15,7 @@ parser.add_argument('--output-dir',default='build')
 parser.add_argument('--require-gpu',action='store_true',help='Fail so the orchestration can fall back instead of rendering on Kaggle CPU')
 parser.add_argument('--validate-only',action='store_true',help='Build the scene and report configuration without rendering')
 args=parser.parse_args(argv);mode=args.mode;output_dir=os.path.abspath(args.output_dir)
-DURATION=49.737143; FPS=24; END=int(round(float(DURATION)*24))
+DURATION=41.325714; FPS=24; END=int(round(float(DURATION)*24))
 s=bpy.context.scene;s.frame_start=1;s.frame_end=END;s.render.fps=FPS;s.render.resolution_x=720;s.render.resolution_y=1280;s.render.resolution_percentage=50 if mode=='preview' else 100
 s.render.engine='CYCLES'
 def choose_device(request,backends=('OPTIX','CUDA')):
@@ -96,14 +96,14 @@ def make_character(name,x,y,z,body='hero_jacket',pants='hero_denim',expression='
  for sx in [-1,1]:
   sleeve=M['dark'] if body=='hero_jacket' else M['navy'] if body in ('mayor_suit','guard_suit') else M['grass'] if body=='mom_cardigan' else M['dark'] if body=='boss_suit' else M['tile']
   arm=part(cube(name+' arm',(sx*.65,0,1.27),(.31,.4,.92),sleeve));arm.rotation_euler[1]=sx*.10
-  part(cube(name+' hand',(sx*.69,0,.77),(.3,.4,.23),M['skin']));leg=part(cube(name+' leg',(sx*.25,0,.38),(.45,.43,.75),M['dark'] if pants=='hero_denim' else M[pants]));part(cube(name+' shoe',(sx*.25,-.07,.05),(.46,.6,.17),M['dark']))
+  part(cube(name+' hand',(sx*.69,0,.77),(.3,.4,.23),M['skin']));leg=part(cube(name+' leg',(sx*.25,0,.38),(.45,.43,.75),M['dark'] if pants=='hero_denim' else M[pants]));part(cube(name+' shoe',(sx*.25,-.07,.085),(.46,.6,.17),M['dark']))
   if pants=='hero_denim':part(plane(name+' distressed denim print',(sx*.25,-.219,.4),(.44,.01,.71),M['hero_denim']))
  if body=='hero_jacket':
   for zz in [.95,1.04,1.13,1.22]:part(cube(name+' right forearm bandage',(-.65,-.003,zz),(.325,.415,.075),M['white'],.009))
  part(cyl(name+' 24-sided smooth head',(0,0,2.11),.40,.62,M['skin'],24))
  expressions={'happy_wide':'happy_blush','worried_glossy':'worried_frown','zombie_tired':'dizzy_spiral','smug_grin':'cocky_grin','shock_open':'surprised_gasp','sleeping_zzz':'peaceful_sleeping'}
  expression=expressions.get(expression,expression)
- face=part(plane('face.'+expression,(0,-.404,2.11),(.68,.001,.68),M[expression]));face['expression']=expression
+ face=part(plane('face.'+expression,(0,-.402,2.11),(.68,.001,.68),M[expression]));face['expression']=expression
  if hair=='jetblack':
   # Swept tapered locks and asymmetrical bangs derived from hero reference.
   for j in range(13):
@@ -119,227 +119,115 @@ def make_character(name,x,y,z,body='hero_jacket',pants='hero_denim',expression='
 def swap_faces(root, schedule):
  first=next(o for o in root.children if o.name.startswith('face.')); orig=first['expression']; names={e for _,e in schedule};names.add(orig); planes={orig:first}
  for e in names-{orig}:
-  o=plane('face.'+e,(0,-.404,2.11),(.68,.001,.68),M[e]);o.parent=root;planes[e]=o
+  o=plane('face.'+e,(0,-.402,2.11),(.68,.001,.68),M[e]);o.parent=root;planes[e]=o
  for e,o in planes.items():
   for t,active in [(0,orig)]+schedule:
    o.hide_render=e!=active;o.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
-# Scene-specific materials: diffuse albedo below .78 for set surfaces.
-M['street_gray']=mat('charcoal pavement',(.12,.12,.12));M['stone_gray']=mat('stone gray',(.4,.4,.4));M['rain']=mat('rain streaks',(.56,.65,.72),emit=.3);M['blue']=mat('blue wave',(.03,.43,.85),emit=2);M['sun']=mat('gold sun',(.95,.47,.015),emit=2);M['paper']=mat('sketchbook paper',(.72,.72,.68));M['darkred']=mat('stamp red',(.72,.02,.03));M['brickred']=mat('facade red brick',(.45,.13,.09));M['sandstone']=mat('golden sunlit sandstone',(.64,.43,.26));M['red_facade']=mat('saturated red brick facade',(.48,.045,.025));M['coats']=[mat('coat '+str(i),c,emit=.1) for i,c in enumerate([(.65,.025,.04),(.03,.55,.65),(.7,.48,.02),(.03,.55,.21)])]
-# Brick shader is real procedural mortar with surface bump.
-n=M['brickred'].node_tree.nodes;l=M['brickred'].node_tree.links;p=n.get('Principled BSDF');br=n.new('ShaderNodeTexBrick');br.inputs['Color1'].default_value=(.42,.09,.055,1);br.inputs['Color2'].default_value=(.25,.045,.025,1);br.inputs['Mortar'].default_value=(.48,.40,.34,1);br.inputs['Scale'].default_value=5;l.new(br.outputs['Color'],p.inputs['Base Color']);bu=n.new('ShaderNodeBump');bu.inputs['Strength'].default_value=.15;l.new(br.outputs['Fac'],bu.inputs['Height']);l.new(bu.outputs['Normal'],p.inputs['Normal'])
-def line3(name,a,b,radius,material):
- mid=(Vector(a)+Vector(b))/2;d=Vector(b)-Vector(a);o=cyl(name,mid,radius,d.length,material,12);o.rotation_euler=d.to_track_quat('Z','Y').to_euler();return o
+# Every Lie Shrinks You: three separate school sets. Each floor is modeled in 3D.
 def aim_character_at(char,target_xyz):
  d=Vector(target_xyz)-char.location;char.rotation_euler[2]=math.atan2(d.x,-d.y);return char
-def walk_actor(char,start,end,phase=0):
- for f in range(1,END+1,6):
-  for ob in char.children:
-   if ' arm' in ob.name or ' leg' in ob.name:
-    side=(1 if ob.location.x>0 else -1)*(-1 if ' arm' in ob.name else 1);ob.rotation_euler[0]=side*.28*math.sin(2*math.pi*1.3*f/FPS+phase);ob.keyframe_insert('rotation_euler',index=0,frame=f)
- for t,pos in [(start[0],start[1]),(end[0],end[1])]:char.location=pos;char.keyframe_insert('location',frame=max(1,round(t*FPS)))
-def npc(name,pos,face='cocky_grin',col=0,scale=.82,target=None):
- a=make_character(name,*pos,body='worker_suit',pants='navy',expression=face,hair=('brown' if col%2 else 'dark'),scale=scale)
- for o in a.children:
-  if 'printed jacket' in o.name or ' torso' in o.name or ' arm' in o.name:o.data.materials.clear();o.data.materials.append(M['coats'][col%4])
- aim_character_at(a,target or (pos[0],pos[1]+4,pos[2]));return a
-def actor(name,pos,expression='neutral_smile',target=None,scale=1):
- a=make_character(name,*pos,expression=expression,scale=scale);aim_character_at(a,target or (pos[0],pos[1]+2,pos[2]));return a
-def street_floor(cx):
- cube('asphalt road',(cx,0,-.09),(12,46,.16),M['street_gray']);
- for x in [cx-7,cx+7]:cube('concrete curb',(x,0,-.02),(2,46,.22),M['stone_gray'])
- for y in range(-20,21,4):cube('yellow lane marking',(cx,y,.01),(.12,1.6,.04),M['yellow'])
-def facade(x,y,material,side):
- cube('two story building',(x,y,2.8),(4,4,5.6),material);cube('roof trim',(x,y,5.7),(4.25,4.3,.25),M['dark']);
- # windows face inward toward street; the mullions are modeled, not painted-on sticks.
- for z in [1.8,4.2]:
-  for yy in [-1.2,1.2]:
-   cube('recessed window',(x-side*2.04,y+yy,z),(.09,1.1,1.3),M['glass']);cube('window sill',(x-side*2.10,y+yy,z-.72),(.22,1.3,.1),M['stone_gray']);cube('window mullion',(x-side*2.12,y+yy,z),(.12,.07,1.25),M['white'])
-def city(cx,colors=False):
- street_floor(cx)
- for side in [-1,1]:
-  for i,y in enumerate(range(-18,19,5)):
-   material=M['brickred'] if colors else M['stone_gray'];facade(cx+side*7.2,y,material,side)
-   if i%2==0:
-    tree(cx+side*6,y+2)
-    cyl('utility pole',(cx+side*5.8,y,3),.10,6,M['wood']);cube('utility cross arm',(cx+side*5.8,y,5.8),(1.2,.1,.1),M['dark'])
-    if y<16:
-     for j in range(8):
-      a=y+j*1.25;b=y+(j+1)*1.25;za=5.8-.45*math.sin(math.pi*j/8);zb=5.8-.45*math.sin(math.pi*(j+1)/8);line3('sagging powerline',(cx+side*5.8,a,za),(cx+side*5.8,b,zb),.018,M['dark'])
-# Before purpose is discovered, street color and skin stay grayscale.
-for key,color in [('grass',(.25,.53,.21,1)),('wood',(.35,.17,.07,1)),('skin',(.96,.66,.43,1)),('yellow',(.70,.48,.06,1))]:
- socket=M[key].node_tree.nodes.get('Principled BSDF').inputs['Base Color'];shade=.36 if key!='skin' else .62
- for t,c in [(0,(shade,shade,shade,1)),(5.7,(shade,shade,shade,1)),(6.7,color)]:socket.default_value=c;socket.keyframe_insert('default_value',frame=max(1,round(t*FPS)))
-for index,m in enumerate(M['coats']):
- socket=m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'];col=[(.65,.025,.04,1),(.03,.55,.65,1),(.7,.48,.02,1),(.03,.55,.21,1)][index]
- for t,c in [(0,(.35,.35,.35,1)),(5.7,(.35,.35,.35,1)),(6.7,col)]:socket.default_value=c;socket.keyframe_insert('default_value',frame=max(1,round(t*FPS)))
-for idx,color in [(0,(1,.76,.48,1)),(1,(.16,.56,1,1))]:
- elem=world.node_tree.nodes.get('Color Ramp').color_ramp.elements[idx]
- for t,c in [(0,(.55,.55,.55,1)),(5.7,(.55,.55,.55,1)),(6.7,color)]:elem.color=c;elem.keyframe_insert('color',frame=max(1,round(t*FPS)))
-sunlight=next(o for o in bpy.data.objects if o.type=='LIGHT' and o.data.type=='SUN')
-for t,c in [(0,(1,1,1)),(5.7,(1,1,1)),(6.7,(1,.65,.37))]:sunlight.data.color=c;sunlight.data.keyframe_insert('color',frame=max(1,round(t*FPS)))
-for key,color in [('glass',(.06,.5,.39,1)),('navy',(.025,.09,.24,1)),('tile',(.56,.75,.75,1))]:
- socket=M[key].node_tree.nodes.get('Principled BSDF').inputs['Base Color']
- for t,c in [(0,(.3,.3,.3,1)),(5.7,(.3,.3,.3,1)),(6.7,color)]:socket.default_value=c;socket.keyframe_insert('default_value',frame=max(1,round(t*FPS)))
-# 0m street: keyed grayscale to color pulse on separate building materials.
-city(0,False)
-for i,o in enumerate([o for o in bpy.context.scene.objects if o.name.startswith('two story building')]):
- color=[(.45,.13,.09),(.36,.49,.62),(.62,.36,.18),(.20,.50,.36)][i%4];m=mat('city color transition %02d'%i,(.40,.40,.40));o.data.materials.clear();o.data.materials.append(m);bs=m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'];
- for t,c in [(0,(.40,.40,.40,1)),(5.7+i*.04,(.40,.40,.40,1)),(6.1+i*.04,(*color,1))]:bs.default_value=c;bs.keyframe_insert('default_value',frame=max(1,round(t*FPS)))
-hero_city=actor('HERO_RIG',(-1,-3,0),'annoyed_deadpan',target=(1,2,0));kids=[]
-for i in range(10):
- x=(-2.7+(i%5)*1.35);y=1.5+(i//5)*2.3;a=npc('NPC city %02d'%i,(x,y,0),col=i,target=(x+1,y+1,0));kids.append(a);walk_actor(a,(0,(x,y,0)),(12,(x+.8,y+1,0)),phase=i*.7)
-# The corridor opens empty and gray; classmates enter on their narrated beat.
-for kid in kids:
- for ob in kid.children:
-  for t,hidden in [(0,True),(7.58,False)]:ob.hide_render=hidden;ob.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
-# He watches his classmates, then walks away rather than posing for the camera.
-for t,target in [(0,(1,2,0)),(10.82,(1,-6,0))]:aim_character_at(hero_city,target);hero_city.keyframe_insert('rotation_euler',index=2,frame=max(1,round(t*FPS)))
-swap_faces(hero_city,[(0,'annoyed_deadpan')])
-# Academy at 90m and sunset variant at 270m.
-def academy(cx,color=False):
- cube('academy courtyard',(cx,1,-.05),(27,22,.1),M['sandstone'] if color else M['stone_gray']);cube('academy brick facade',(cx,9,4.6),(22,.7,9.2),M['red_facade'] if color else M['stone_gray']);
- for x in [cx-8,cx-4,cx+4,cx+8]:cyl('fluted stone pillar',(x,8.4,4),.34,8,M['white']);cube('pillar cornice',(x,8.4,8),(1,.8,.25),M['white'])
- for i in range(6):cube('grand stone stair',(cx,4.4+i*.55,.15+i*.22),(9,1.05,.3+i*.44),M['sandstone'] if color else M['stone_gray'])
- cube('framed academy sign',(cx,8.52,7.7),(7,.22,.85),M['dark']);text('ART ACADEMY',(cx,8.38,7.7),.52,M['white'])
- for x in [cx-12,cx+12]:facade(x,5,M['brickred'] if color else M['stone_gray'],1 if x>cx else -1)
-academy(90,False);academy(270,True);street_floor(270)
-judge=make_character('Art academy head judge',90,5.3,1.5,body='boss_suit',pants='dark',expression='cocky_grin',hair='gray');aim_character_at(judge,(89,-1,0));swap_faces(judge,[(0,'cocky_grin')])
-hero_rain=actor('HERO_RIG rain',(88.7,-1,0),'worried_frown',target=(90,5,1));
-for i in range(11):
- x=83+i*1.35;y=-3+(i%3)*2;a=npc('NPC academy %02d'%i,(x,y,0),'cocky_grin',i,target=(x+2,y+2,0));walk_actor(a,(19,(x,y,0)),(25,(x+2,y+1.6,0)),i*.8)
- for ob in a.children:
-  for t,hidden in [(0,False),(18.74,True),(20.36,False)]:ob.hide_render=hidden;ob.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
-# Rain drops and puddles.
-for i in range(100):
- x=82+random.random()*16;y=-5+random.random()*13;z=1+random.random()*7;line3('falling rain',(x,y,z),(x+.06,y,z+.48),.012,M['rain'])
-for x,y in [(88,-1),(93,1),(85,-4)]:cube('wet puddle',(x,y,.015),(2,.8,.02),M['glass'],.05)
-# Sketchbook on a small stand; the red stamp is timed to the narration.
-book=cube('open sketchbook',(90,-3,1.06),(.82,.68,.09),M['paper']);label=text('REJECTED',(90,-3,1.12),.10,M['darkred']);label.rotation_euler=(0,0,math.pi/2)
-puddle=mat('dark reflective rain puddle',(.025,.045,.06),metal=.15,rough=.10);cube('sketchbook rain puddle',(90,-3,.014),(2.3,1.8,.025),puddle,.08)
-for i in range(15):
- x=89.15-(i%3)*.15;y=-3.8+(i//3)*.38;line3('rain falling near book',(x,y,.05),(x+.025,y,.7),.008,M['rain'])
-for ob in (book,label):
- for t,hidden in [(0,True),(16.88,False),(19.8,True)]:ob.hide_render=hidden;ob.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
-for t,z in [(16.88,1.12),(17.25,1.12),(18.74,1.12),(19.40,.106)]:label.location.z=z;label.keyframe_insert('location',frame=round(t*FPS))
-for t,z in [(18.74,1.06),(19.40,.05)]:book.location.z=z;book.keyframe_insert('location',frame=round(t*FPS))
-# 180m: enclosed, ribbed tunnel, brush and sun mural.
-cube('underpass floor',(180,1,-.1),(17,18,.2),M['stone_gray']);cube('underpass mural wall',(180,6,3),(17,.3,6),M['stone_gray']);cube('underpass ceiling',(180,1,6.2),(17,18,.35),M['stone_gray'])
-for x in [171.7,188.3]:cube('underpass side wall',(x,1,3),(.3,18,6),M['stone_gray'])
-for y in range(-7,9,3):
- for x in [172,188]:cube('concrete rib',(x,y,3),(.4,.42,6),M['wall'])
- cube('overhead strip light',(180,y,5.97),(4,.3,.1),M['white'])
-for i in range(8):
- x=175+i*1.2;line3('wall crack',(x,5.8,.9),(x+.3,5.79,3.6),.018,M['dark'])
-# Overhead practicals illuminate the enclosed tunnel without lifting albedo.
-for y in [-3,2,5]:
- bpy.ops.object.light_add(type='AREA',location=(180,y,5.75));light=bpy.context.object;light.name='underpass soft practical';light.data.energy=450;light.data.shape='DISK';light.data.size=4
-# Real mural decal and individual rays.
-sunwall=cyl('painted radiant sun',(180,5.78,3),.9,.05,M['sun'],32);sunwall.rotation_euler[0]=math.pi/2
-rays=[]
-for j in range(12):
- ang=j*math.tau/12;a=(180+1.1*math.cos(ang),5.74,3+1.1*math.sin(ang));b=(180+1.6*math.cos(ang),5.74,3+1.6*math.sin(ang));rays.append(line3('painted sun ray',a,b,.06,M['sun']))
-for ob in [sunwall]+rays:
- for t,hidden in [(0,True),(31.50,False)]:ob.hide_render=hidden;ob.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
-cube('torn drawing',(181,4.2,.04),(.9,.7,.04),M['paper'])
-hero_tunnel=actor('HERO_RIG underpass',(178.9,4.6,0),'neutral_smile',target=(180,5.8,2));girl=make_character('Little girl',181,4.2,0,body='mom_cardigan',pants='navy',expression='crying_waterfall',hair='brown',scale=.7);aim_character_at(girl,(178.9,4.6,1))
+def line3(name,a,b,radius,material):
+ mid=(Vector(a)+Vector(b))/2;d=Vector(b)-Vector(a);o=cyl(name,mid,radius,d.length,material,12);o.rotation_euler=d.to_track_quat('Z','Y').to_euler();return o
+M['paper']=mat('ivory paper',(.73,.73,.69));M['chalk']=mat('chalkboard green',(.045,.17,.12));M['burgundy']=mat('burgundy tie',(.34,.02,.045));M['curtain']=mat('red theater velvet',(.49,.025,.035));M['blazer']=mat('navy blazer cloth',(.025,.06,.15));M['plaster']=mat('warm school plaster',(.56,.59,.57));M['floor']=mat('matte floor tile',(.32,.35,.36));M['mahogany']=mat('mahogany',(.27,.10,.055));M['chrome']=mat('microphone chrome',(.55,.59,.62),metal=.8,rough=.23)
+def room(cx,cy,w=17,d=16,ht=6):
+ cube('floor',(cx,cy,-.10),(w,d,.2),M['floor']);cube('rear wall',(cx,cy+d/2,ht/2),(w,.24,ht),M['plaster']);cube('left wall',(cx-w/2,cy,ht/2),(.24,d,ht),M['plaster']);cube('right wall',(cx+w/2,cy,ht/2),(.24,d,ht),M['plaster']);cube('ceiling',(cx,cy,ht),(w,d,.2),M['white'])
+ for i in [-3,1,5]:
+  bpy.ops.object.light_add(type='AREA',location=(cx,cy+i,ht-.3));l=bpy.context.object;l.name='ceiling softbox';l.data.energy=550;l.data.shape='DISK';l.data.size=5
+ for x in [cx-w/2+.16,cx+w/2-.16]:cube('wall baseboard',(x,cy,.15),(.12,d,.3),M['white'])
+def actor(name,pos,body='hero_jacket',pants='hero_denim',expression='neutral_smile',hair='jetblack',scale=1,target=None):
+ a=make_character(name,*pos,body=body,pants=pants,expression=expression,hair=hair,scale=scale);aim_character_at(a,target or (pos[0],pos[1]-4,0));return a
+def desk(x,y,z=0):
+ cube('desk top',(x,y,z+1.05),(1.3,.8,.12),M['wood']);
+ for dx in [-.5,.5]:
+  for dy in [-.3,.3]:cube('desk leg',(x+dx,y+dy,z+.52),(.07,.07,1.04),M['metal'])
+ cube('answer sheet',(x,y,z+1.12),(.52,.38,.012),M['paper'],.002);line3('pencil',(x-.25,y-.15,z+1.14),(x+.26,y+.03,z+1.14),.018,M['gold'])
+def glasses(a):
+ for x in [-.18,.18]:
+  o=cube('principal spectacle rim',(x,-.425,2.14),(.29,.035,.20),M['dark'],.02);o.parent=a
+  o=cube('principal spectacle lens',(x,-.447,2.14),(.24,.015,.15),M['glass'],.01);o.parent=a
+ o=cube('spectacle bridge',(0,-.45,2.14),(.10,.02,.025),M['metal'],.005);o.parent=a
+ o=cube('burgundy tie',(0,-.247,1.31),(.12,.025,.48),M['burgundy'],.008);o.parent=a
+# corridor
+room(0,0)
 for side in [-1,1]:
- o=cube('little girl brown pigtail',(side*.5,.1,2.23),(.25,.27,.55),M['brown'],.08);o.parent=girl
-# Move behind the child's shoulder, then kneel by the wall.
-for t,x,y in [(25.2,178.9,4.6),(27,182.5,3.2),(30.5,182.5,3.2),(31.1,179.5,5.0)]:
- hero_tunnel.location.x=x;hero_tunnel.location.y=y;hero_tunnel.keyframe_insert('location',index=0,frame=round(t*FPS));hero_tunnel.keyframe_insert('location',index=1,frame=round(t*FPS))
-for t,target in [(25.2,(180,5.8,2)),(27,(181,4.2,1)),(31.1,(180,5.8,2))]:aim_character_at(hero_tunnel,target);hero_tunnel.keyframe_insert('rotation_euler',index=2,frame=round(t*FPS))
-for t,x,y in [(35.48,179.5,5.0),(36.04,182.6,4.2)]:
- hero_tunnel.location.x=x;hero_tunnel.location.y=y;hero_tunnel.keyframe_insert('location',index=0,frame=round(t*FPS));hero_tunnel.keyframe_insert('location',index=1,frame=round(t*FPS))
-for t,target in [(0,(178.9,4.6,1)),(36.04,(182.6,4.2,1))]:aim_character_at(girl,target);girl.keyframe_insert('rotation_euler',index=2,frame=max(1,round(t*FPS)))
-# Her sweater changes from gray to bright pink-yellow at the color wave.
-girlcolor=mat('girl sweater color shift',(.40,.40,.40))
-for o in girl.children:
- if ' torso' in o.name or 'printed jacket' in o.name or ' arm' in o.name:o.data.materials.clear();o.data.materials.append(girlcolor)
-g=girlcolor.node_tree.nodes.get('Principled BSDF').inputs['Base Color']
-for t,c in [(0,(.4,.4,.4,1)),(37.76,(.4,.4,.4,1)),(39,(.75,.44,.06,1))]:g.default_value=c;g.keyframe_insert('default_value',frame=max(1,round(t*FPS)))
-swap_faces(girl,[(0,'crying_waterfall'),(36.72,'happy_blush')]);swap_faces(hero_tunnel,[(0,'neutral_smile')])
-for t,z,rx in [(25.2,0,0),(31.26,-.40,math.radians(18)),(35.48,-.40,math.radians(18)),(36.04,0,0)]:hero_tunnel.location.z=z;hero_tunnel.rotation_euler[0]=rx;hero_tunnel.keyframe_insert('location',index=2,frame=round(t*FPS));hero_tunnel.keyframe_insert('rotation_euler',index=0,frame=round(t*FPS))
-for ob in hero_tunnel.children:
- if ' leg' in ob.name:
-  for t,ang in [(31.0,0),(31.5,math.radians(-65)),(35.45,math.radians(-65)),(36.04,0)]:ob.rotation_euler[0]=ang;ob.keyframe_insert('rotation_euler',index=0,frame=round(t*FPS))
- if ' arm' in ob.name and ob.location.x<0:
-  for t,ang in [(31.0,0),(31.6,math.radians(-75)),(35.45,math.radians(-75)),(36.04,0)]:ob.rotation_euler[0]=ang;ob.keyframe_insert('rotation_euler',index=0,frame=round(t*FPS))
-brush=cyl('worn paintbrush',(-.65,-.3,1.1),.035,.7,M['wood']);brush.parent=hero_tunnel;brush.rotation_euler[1]=.7
-for t,target in [(36.04,(181,4.2,1)),(37.76,(181,2,1))]:aim_character_at(hero_tunnel,target);hero_tunnel.keyframe_insert('rotation_euler',index=2,frame=round(t*FPS))
-for j,material in enumerate([M['sun'],M['blue'],M['sun']]):
- ray=cube('burst from bandaged hand',(-.69,-.55,1.08+j*.13),(.10,.85,.10),material,.015);ray.parent=hero_tunnel;ray.rotation_euler[2]=(j-1)*.25
- for t,on in [(0,False),(37.76,True),(41.02,False)]:ray.hide_render=not on;ray.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
-# Judge reveal and falling trophy, in saturated variant.
-judge_final=make_character('Art academy judge final',270,5.3,1.5,body='boss_suit',pants='dark',expression='terrified_scream',hair='gray');aim_character_at(judge_final,(268,0,1));judge_final.keyframe_insert('rotation_euler',index=2,frame=round(42.74*FPS));aim_character_at(judge_final,(273,1,1));judge_final.keyframe_insert('rotation_euler',index=2,frame=round(45.64*FPS));swap_faces(judge_final,[(0,'terrified_scream'),(45.64,'surprised_gasp'),(47.5,'neutral_smile')])
-trophy=cyl('gold trophy cup',(270.2,4.9,3.0),.22,.42,M['gold']);trophy.data.materials[0].metallic=.8
-for t,z in [(42.74,3),(44.32,3),(45.3,1.35)]:trophy.location.z=z;trophy.keyframe_insert('location',frame=round(t*FPS))
-# Blue and gold animated wave rings with muted scale before narration.
-for j in range(0):
- bpy.ops.mesh.primitive_torus_add(major_radius=1.0+j*.25,minor_radius=.06,major_segments=32,minor_segments=8,location=(180,-2,1.5));o=bpy.context.object;o.name='color wave';o.data.materials.append(M['blue'] if j%2 else M['sun'])
- for t,sc in [(0,.001),(37.76+j*.13,.001),(40.6,6+j),(42.2,.001)]:o.scale=(sc,sc,sc);o.keyframe_insert('scale',frame=max(1,round(t*FPS)))
-for i in range(16):
- m=bpy.data.materials.get('city color transition %02d'%i)
- if not m:continue
- socket=m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'];col=[(.45,.13,.09,1),(.36,.49,.62,1),(.62,.36,.18,1),(.20,.50,.36,1)][i%4]
- for t,c in [(40.8,col),(40.95,(.40,.40,.40,1)),(41.02+i*.045,(.40,.40,.40,1)),(41.25+i*.045,col)]:socket.default_value=c;socket.keyframe_insert('default_value',frame=round(t*FPS))
-for j in range(2):
- bpy.ops.mesh.primitive_torus_add(major_radius=1,minor_radius=.12,major_segments=32,minor_segments=8,location=(0,0,.4+j*.06));ring=bpy.context.object;ring.name='citywide color shockwave';ring.data.materials.append(M['sun'] if j==0 else M['blue'])
- for t,sc in [(0,.001),(41.02,.001),(41.84,9+j),(42.73,14+j)]:ring.scale=(sc,sc,sc);ring.keyframe_insert('scale',frame=max(1,round(t*FPS)))
-# Every cut is derived from the recognized word onset, not from a guessed interval.
-words=json.load(open('words.json'))
-def word_start(word,after=0):
- for w in words:
-  if w['start']>=after and w['text'].strip(',.!?').lower()==word.lower():return w['start']
- raise RuntimeError('missing narrated cut word '+word)
-starts=[0,word_start('until'),word_start('By',7),word_start('while',10),word_start('At',13),word_start('stamped'),word_start('tossed'),word_start('Everyone'),word_start('Walking',25),word_start('I',27),word_start('I',31),word_start('The',36),word_start('gold',37),word_start('flooding',41),word_start('Outside'),word_start('because')]
-assert all(a<b for a,b in zip(starts,starts[1:])),starts
-# Azimuth measured clockwise from the camera's -Y side. Each preset is intentionally distinct.
-AZ={'WORM_EYE_CORRIDOR':0,'HIGH_DRONE_45':135,'OTS_LEFT':-20,'EXTREME_HERO':30,'LOW_POWER_UP':-20,'MACRO_FULLSCREEN_INSERT':45,'TRUE_SIDE_PROFILE_90':90,'HIGH_CROWD_DOWN':-50,'REAR_FOLLOW_CAM':0,'OTS_BANDAGE':65,'TRUE_SIDE_PAINT':-45,'EXTREME_GIRL':35,'DUTCH_VERTIGO':-40,'HIGH_DRONE_CITY':135,'LOW_ANGLE_3_4':-45,'SLOW_DOLLY_OUT_REVEAL':60}
-shots=[
- ('WORM_EYE_CORRIDOR',(0,3,2.15),4.0,24,0),('HIGH_DRONE_45',(0,0,1.8),11.2,26,0),('OTS_LEFT',(0,1,1.6),6.3,35,0),('EXTREME_HERO',(-1,-3,2.1),1.9,65,0),
- ('LOW_POWER_UP',(90,5.3,1.832),3.6,12,0),('MACRO_FULLSCREEN_INSERT',(90,-3,1.08),1.7,70,0),('TRUE_SIDE_PROFILE_90',(90,-3,.1),1.1,50,0),('HIGH_CROWD_DOWN',(90,0,1),2.95,28,0),
- ('REAR_FOLLOW_CAM',(180.2,4,1.6),6,28,0),('OTS_BANDAGE',(181,4.2,1.25),3.6,35,0),('TRUE_SIDE_PAINT',(180.1,5.05,1.9),2.4,9,0),('EXTREME_GIRL',(181.2,4.2,1.48),2.6,65,0),
- ('DUTCH_VERTIGO',(182.6,4.2,1.6),2.8,24,20),('HIGH_DRONE_CITY',(0,0,1.8),11.2,26,0),('LOW_ANGLE_3_4',(270,5.3,3.65),7,14,0),('SLOW_DOLLY_OUT_REVEAL',(270,5.3,3.2),8,35,0)]
-for i in range(len(shots)-1):
- a=AZ[shots[i][0]];b=AZ[shots[i+1][0]];delta=abs((a-b+180)%360-180);assert delta>=45,(i,a,b,delta)
-# Dedicated coordinate matrix; target is a 3D world-space point, dist is horizontal separation.
-def set_shot(cam,target,preset,dist,focal,roll_deg):
- az=math.radians(AZ[preset]);target=Vector(target);cam.location=target+Vector((math.sin(az)*dist,-math.cos(az)*dist,0))
- z={'WORM_EYE_CORRIDOR':.7,'HIGH_DRONE_45':13,'HIGH_DRONE_CITY':13,'LOW_POWER_UP':.8,'TRUE_SIDE_PROFILE_90':.35,'HIGH_CROWD_DOWN':4.5,'REAR_FOLLOW_CAM':1.5,'MACRO_FULLSCREEN_INSERT':4.0,'LOW_ANGLE_3_4':.9,'OTS_LEFT':2.7,'OTS_BANDAGE':4.1,'TRUE_SIDE_PAINT':2.5,'DUTCH_VERTIGO':2.5}.get(preset,target.z+(.3 if 'EXTREME' in preset else 2.2))
- cam.location.z=z;cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler();cam.rotation_euler.rotate_axis('Z',math.radians(roll_deg));cam.data.lens=focal
- return cam.location.copy()
-bpy.ops.object.camera_add();cam=bpy.context.object;s.camera=cam
-endkeys=set();plan=[]
-for i,(preset,target,dist,focal,roll) in enumerate(shots):
- begin=max(1,round(starts[i]*FPS));end=round(starts[i+1]*FPS)-1 if i+1<len(starts) else END;end=max(begin+1,end)
- set_shot(cam,target,preset,dist,focal,roll);loc=cam.location.copy();rot=cam.rotation_euler.copy()
- for frame,offset in [(begin,0),(end,.24)]:
-  cam.location=loc+Vector((offset,.10*offset,.08*offset));cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.rotation_euler.rotate_axis('Z',math.radians(roll));cam.data.lens=focal;cam.keyframe_insert('location',frame=frame);cam.keyframe_insert('rotation_euler',frame=frame);cam.data.keyframe_insert('lens',frame=frame)
- endkeys.add(end);plan.append({'start':starts[i],'start_frame':begin,'end_frame':end,'preset':preset,'azimuth_deg':AZ[preset],'target':target,'distance':dist,'focal':focal,'roll_deg':roll})
-for action in (cam.animation_data.action,cam.data.animation_data.action):
- for fc in action.fcurves:
-  for key in fc.keyframe_points:key.interpolation='CONSTANT' if int(key.co.x) in endkeys else 'LINEAR'
-# The tracked shot plan is not rewritten by remote render jobs.
-# Eighteen review moments retained from the prior sheet, including HAND and CITY.
-preview=[1.65,2.46,6.50,9.362,12.129,15.224,17.903,19.631,23.022,26.19,29.255,33.817,35.151,36.986,40.499,41.844,44.335,47.893]
+ for y in [-5,-3.65,-2.3,-.95,.4,1.75,3.1,4.45,5.8]:
+  x=side*7.95;cube('school locker',(x,y,1.75),(.55,1.18,3.25),M['navy'],.03)
+  for z in [2.8,2.9,3.0]:cube('locker vent',(x-side*.29,y,z),(.025,.58,.025),M['silver'],.003)
+  cube('locker handle',(x-side*.30,y-.35,1.55),(.05,.07,.3),M['silver'],.01)
+cube('corridor end door',(0,7.85,1.6),(2,.12,3.2),M['wood']);cube('door glass',(0,7.75,2.1),(.7,.04,1.05),M['glass'])
+hc=actor('HERO hallway',(1.1,1,0),scale=1.22,target=(-1,2,0));sc=actor('Sneaky hallway',(-1,2,0),body='guard_suit',pants='navy',hair='blonde',expression='evil_scheming',target=(1,1,0))
+# exam classroom, and principal office offset in y but both at x=90
+room(90,0)
+cube('chalkboard',(90,7.72,3.1),(7,.10,2.4),M['chalk']);text('FINAL EXAM',(90,7.63,3.4),.35,M['white'])
+for x in [86,90,94]:
+ for y in [-3,1,4]:desk(x,y)
+for x in [85,95]:cube('classroom tall window',(x,7.72,3), (2,.08,2.3),M['glass'])
+hclass=actor('HERO classroom',(88,-1,0),scale=1.22,target=(90,1,0));sclass=actor('Sneaky classroom',(91,1,0),body='guard_suit',pants='navy',hair='blonde',expression='evil_scheming',target=(90,4,0))
+room(90,25)
+cube('principal mahogany desk',(90,28,1),(3,1.25,.18),M['mahogany']);cube('desk pedestal',(90,28,.5),(2,.8,1),M['mahogany']);cube('office papers',(90,27.95,1.1),(.8,.6,.05),M['paper'])
+for x in [87,90,93]:
+ cube('framed diploma',(x,32.84,3.45),(1.65,.09,1.2),M['mahogany']);cube('diploma certificate',(x,32.78,3.45),(1.45,.03,1),M['paper']);text('DIPLOMA',(x,32.74,3.48),.16,M['dark'])
+hof=actor('HERO office',(88,24,0),scale=1.22,target=(90,28,0));sof=actor('Sneaky office',(91,24,0),body='guard_suit',pants='navy',hair='blonde',expression='nervous_sweat',target=(90,28,0));principal=actor('Principal office',(90,29.7,0),body='boss_suit',pants='dark',hair='gray',expression='skeptical_frown',target=(91,24,0));glasses(principal)
+# Scale body while keeping a separate outer blazer with oversized sleeves.
+for t,scale in [(0,1),(16.88,1),(17.35,.88)]:
+ sof.scale=(scale,)*3;sof.keyframe_insert('scale',frame=max(1,round(t*FPS)))
+for side in [-1,1]:
+ sleeve=cube('oversized blazer sleeve',(91+side*.63,24,1.04),(.37,.43,1.25),M['blazer']);
+ for t,scal in [(0,1),(16.88,1),(17.35,.90)]:sleeve.scale=(scal,scal,scal);sleeve.keyframe_insert('scale',frame=max(1,round(t*FPS)))
+# auditorium: raised platform, red curtain and mic
+room(180,0,w=22,d=20,ht=8)
+cube('wood stage',(180,5,.4),(18,6,.8),M['wood']);cube('stage back wall',(180,9.85,4),(21,.15,8),M['dark'])
+for x in [171,172,173,187,188,189]:cube('red curtain folds',(x,9.55,4),(1.25,.45,8),M['curtain'],.12)
+for i in range(4):cube('stage stair',(180,1.3+i*.32,(i+1)*.1),(3,1,.2*(i+1)),M['wood'])
+line3('chrome microphone stand',(180,4,.8),(180,4,2.8),.035,M['chrome']);cyl('microphone base',(180,4,.84),.35,.08,M['dark']);mic=cyl('microphone head',(180,4,2.91),.11,.27,M['chrome'])
+bpy.ops.object.light_add(type='SPOT',location=(180,3,7.5));spot=bpy.context.object;spot.data.energy=1100;spot.data.spot_size=math.radians(55);spot.rotation_euler=(0,0,0)
+ha=actor('HERO auditorium',(178.4,4,.8),scale=1.22,target=(181,5,.8));sa=actor('Sneaky auditorium',(181,5,.8),body='guard_suit',pants='navy',hair='blonde',expression='nervous_sweat',target=(178.4,4,.8));pa=actor('Principal auditorium',(184,5,.8),body='boss_suit',pants='dark',hair='gray',expression='neutral_smile',target=(178.4,4,.8));glasses(pa)
+for t,scale in [(0,.88),(28.57,.88),(28.78,.65),(31.21,.65),(31.42,.42),(33.59,.42),(34.67,.28)]:
+ sa.scale=(scale,)*3;sa.keyframe_insert('scale',frame=max(1,round(t*FPS)))
+# Oversized garment stays independently sized as body shrinks; cloth-like folds are staged around him.
+for side in [-1,1]:
+ cuff=cube('hanging blazer cuff',(181+side*.53,5,1.57),(.32,.45,1.05),M['blazer'])
+ for t,z,sz in [(0,1.57,1),(28.57,1.57,1),(28.78,1.4,1),(31.21,1.4,1),(31.42,1.16,.8),(34.67,1.02,.4)]:cuff.location.z=z;cuff.scale=(sz,sz,sz);cuff.keyframe_insert('location',frame=max(1,round(t*FPS)));cuff.keyframe_insert('scale',frame=max(1,round(t*FPS)))
+for j in range(5):
+ o=cube('collapsed cloth fold',(181+(j-2)*.32,5,.86),(.42,1.05,.12+j*.025),M['blazer'],.08)
+ for t,hide in [(0,True),(34.67,False)]:o.hide_render=hide;o.keyframe_insert('hide_render',frame=max(1,round(t*FPS)))
+# Twelve distinct seated crowd members spaced apart.
+for i in range(12):
+ x=174+(i%6)*2.4;y=-7+(i//6)*2.1
+ cube('auditorium seat',(x,y,.48),(1,.8,.95),M['curtain']);person=actor('student %02d'%i,(x,y,.48),body='worker_suit',pants='navy',hair='brown' if i%2 else 'dark',expression='surprised_gasp',scale=.65,target=(180,5,.8))
+# The principal approaches to clear the hero's name during the closing shot.
+for t,pos in [(38.73,(184,5,.8)),(40.1,(180.25,5,.8))]:
+ pa.location=pos;pa.keyframe_insert('location',frame=round(t*FPS))
+# Linear transforms keep motion consistent inside a shot.
+for ob in [sof,sa,pa]:
+ if ob.animation_data and ob.animation_data.action:
+  for fc in ob.animation_data.action.fcurves:
+   for k in fc.keyframe_points:k.interpolation='LINEAR'
+# Words define cuts. At adjacent boundaries a constant segment creates a hard cut.
+starts=[0,6.92,11.5,14.86,16.88,18.66,21.82,24.29,27.11,29.33,31.97,36.37,38.73]
+# (camera location, target, lens, roll, azimuth descriptive)
+shots=[((-3,-4,.35),(-1,2,1.5),24,0,0),((4,-4,.7),(1.1,1,1.8),35,0,90),((87,-3,2.4),(90,1,1.4),35,0,180),((94,21,1),(90,28,1.9),35,0,270),((95,24,1.7),(91,24,1.2),50,0,0),((89.7,22,1.5),(91,24,1.25),65,0,90),((183,0,2),(180,4,2),28,0,180),((175,-5,7.2),(180,-5,1),24,0,270),((181,2.9,2.75),(181,5,2.5),65,0,0),((185,3,2),(181,5,1.9),28,18,90),((177.8,3,2.9),(181,5,1.7),50,0,180),((184,4,1.1),(181,5,1.1),35,0,270),((176,1,1.2),(181,5,2),35,0,0)]
+camdata=bpy.data.cameras.new('story camera');cam=bpy.data.objects.new('story camera',camdata);bpy.context.collection.objects.link(cam);s.camera=cam
+plan=[]
+for i,(pos,target,lens,roll,az) in enumerate(shots):
+ start=max(1,round(starts[i]*FPS));end=round(starts[i+1]*FPS)-1 if i<12 else END
+ for f,move in [(start,0),(end,.23)]:
+  cam.location=(pos[0]+move,pos[1],pos[2]);cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.rotation_euler.rotate_axis('Z',math.radians(roll));cam.data.lens=lens
+  cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_euler',frame=f);cam.data.keyframe_insert('lens',frame=f)
+ plan.append({'start':starts[i],'start_frame':start,'end_frame':end,'azimuth_deg':math.degrees(math.atan2(pos[0]-target[0],pos[1]-target[1])),'camera':list(pos),'target':list(target),'focal':lens,'roll_deg':roll})
+for ac in (cam.animation_data.action,cam.data.animation_data.action):
+ for fc in ac.fcurves:
+  for k in fc.keyframe_points:k.interpolation='CONSTANT' if round(k.co.x) in {x['end_frame'] for x in plan} else 'LINEAR'
+preview=[1.5,4.9,8.8,12.9,15.5,17.15,19.8,22.9,25.3,27.7,28.8,30,31.5,32.6,34.9,36.9,38.2,40.2]
 os.makedirs(output_dir,exist_ok=True)
 if args.validate_only:
  print('SCENE_VALIDATED_WITHOUT_RENDER',flush=True);sys.exit(0)
-def render_still():
- global backend
- try:bpy.ops.render.render(write_still=True)
- except RuntimeError:
-  if backend!='OPTIX':raise
-  print('OPTIX render failed; trying CUDA',flush=True)
-  backend=choose_device('gpu',('CUDA',))
-  if not backend:raise RuntimeError('Neither OPTIX nor CUDA could render; orchestration should use CPU fallback')
-  s.cycles.device='GPU';bpy.ops.render.render(write_still=True)
 if mode=='preview':
  indices=[int(os.environ['PREVIEW_INDEX'])] if 'PREVIEW_INDEX' in os.environ else list(range(min(len(preview),int(os.environ.get('PREVIEW_LIMIT','18')))))
  if args.chunk is not None:indices=[i for i in indices if i%16==args.chunk-1]
  for i in indices:
-  t=preview[i];s.frame_set(min(END,max(1,round(t*FPS))));s.render.filepath=os.path.join(output_dir,f'shot_{i:02d}.png');print('RENDER',i,t,flush=True);render_still()
+  t=preview[i];s.frame_set(min(END,max(1,round(t*FPS))));s.render.filepath=os.path.join(output_dir,f'shot_{i:02d}.png');print('RENDER',i,t,flush=True);bpy.ops.render.render(write_still=True)
  json.dump(preview,open(os.path.join(output_dir,'preview_times.json'),'w'))
 else:
  start=(args.chunk-1)*END//16+1 if args.chunk else 1;stop=args.chunk*END//16 if args.chunk else END
- for f in range(start,stop+1):s.frame_set(f);s.render.filepath=os.path.join(output_dir,f'frame_{f:04d}.png');render_still()
+ for f in range(start,stop+1):s.frame_set(f);s.render.filepath=os.path.join(output_dir,f'frame_{f:04d}.png');bpy.ops.render.render(write_still=True)
