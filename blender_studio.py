@@ -208,7 +208,10 @@ def sphere(n,loc,r,m,parent=None):
 def txt(n,text,loc,size,material,parent=None):
  curve=bpy.data.curves.new(n,'FONT');curve.body=text;curve.align_x='CENTER';curve.align_y='CENTER';curve.size=size;curve.extrude=.003;o=bpy.data.objects.new(n,curve);current.objects.link(o);o.parent=parent;o.location=loc;o.rotation_euler=(math.pi/2,0,0);curve.materials.append(M[material]);return o
 
+M['casesilver']=mat('Bright silver for cash cases','#DBF4FF','plain',.3,.15)
+
 def briefcase(n,loc,material='silver',parent=None):
+ material='casesilver' if material=='silver' else material
  root=empty(n,loc,parent);box('Case body',(0,0,0),(.45,.16,.32),material,root,.035);box('Case band',(0,-.085,0),(.035,.015,.30),'gold' if material=='gold' else 'iron',root,.004)
  for sign in (-1,1):line('Handle upright',(sign*.11,0,.16),(sign*.11,0,.24),.015,material,root)
  line('Handle top',(-.11,0,.24),(.11,0,.24),.015,material,root);return root
@@ -338,7 +341,7 @@ for x in (X-3.5,X+3.5):
  box('Sunrise streetlight pole',(x,2.0,1.8),(.09,.09,3.6),'iron');box('Sunrise streetlight head',(x,2,3.65),(.48,.24,.12),'glowgold')
 sunpeople=[];suncases=[]
 for i in range(3):
- a=actor('Sunrise seller %d'%i,(X+(i-1)*1.8,0,0),['blue','teal','white'][i],['hair','blond','hair'][i],face='happy');sunpeople.append(a);suncases.append(briefcase('Sunrise silver briefcase',(0,-.06,-1.22),'silver',a['limbs']['armR']))
+ a=actor('Sunrise seller %d'%i,(X+(i-1)*1.8,0,0),['blue','teal','white'][i],['hair','blond','hair'][i],face='happy');sunpeople.append(a);suncases.append(briefcase('Sunrise silver briefcase',(.22,-.34,-1.22),'silver',a['limbs']['armR']))
 lighting(X,'Sunrise',True)
 collection('camera');bpy.ops.object.camera_add();cam=place(bpy.context.object);s.camera=cam;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=36
 
@@ -363,10 +366,10 @@ shot_specs=[
  (22.75,(94.5,-6,2.8),(95.05,-2.8,2.4),50,14,0),
  (24.5,(93.4,-5.0,2.6),(90,0,1.85),38,36,0),
  (25.75,(87.6,-5.3,3.0),(90,0,1.85),36,36,0),
- (27,(4.2,-4.9,2.8),(.15,.0,1.7),28,36,0),
- (28.5,(-3.9,-4.6,2.9),(.15,0,1.75),28,36,0),
- (30,(3.6,-5.5,2.5),(.1,0,1.7),30,36,0),
- (31.5,(-3.6,-5.2,2.7),(.1,0,1.7),30,36,0),
+ (27,(2.8,-7.4,3.0),(.15,0,1.8),27,36,0),
+ (28.5,(-2.8,-7.5,3.0),(.15,0,1.8),27,36,0),
+ (30,(3.1,-7.2,2.65),(.15,0,1.8),27,36,0),
+ (31.5,(-3.2,-7.2,2.9),(.15,0,1.8),27,36,0),
  (33,(3.0,-3.0,2.9),(.98,-.03,1.38),45,36,0),
  (34.33,(3.2,-2.9,2.8),(.98,-.03,1.38),48,36,0),
  (35.67,(2.7,-3.4,3.0),(.98,-.03,1.38),45,36,0),
@@ -415,9 +418,15 @@ def animate(frame):
   a['root'].location=a['pos'].copy();a['root'].rotation_euler=(0,0,0);a['head'].rotation_euler=(.035*math.sin(t*2),0,0)
   for o in a['limbs'].values():o.rotation_euler=(0,0,0)
   expression(a,a['default'])
- show(seller['root'],7<=t<14.2);expression(seller,'happy');show(billion_shop['root'],27<=t<42.5 or 46.8<=t<51.2)
- expression(billion_shop,'shock' if t>=40 else 'smirk')
- show(clerk['root'],not (33<=t<37));expression(clerk,'smirk')
+ show(seller['root'],7<=t<14.2)
+ if 7<=t<14.2:expression(seller,'happy')
+ shop_billion_visible=27<=t<42.5 or 46.8<=t<51.2
+ show(billion_shop['root'],shop_billion_visible)
+ if shop_billion_visible:expression(billion_shop,'shock' if t>=40 else 'smirk')
+ if 27<=t<33:
+  clerk['root'].location.x=-1.45;billion_shop['root'].location=(1.70,-1.1,0);yaw(clerk,-.22);yaw(billion_shop,.25)
+ show(clerk['root'],not (33<=t<37))
+ if not (33<=t<37):expression(clerk,'smirk')
  if 7<=t<10.5:show(clerk['head'],False)
  show(bellhand,33<=t<37);bellhand.location.z=1.75-.18*ease(33.4,34.2,t)
  if 33<=t<37:show(billion_shop['root'],False)
