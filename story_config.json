@@ -1,717 +1,719 @@
 {
-  "title": "The 99-Lock Door",
+  "title": "The Pawnshop of Borrowed Time",
   "fps": 24,
-  "frame_count": 1121,
-  "duration_seconds": 46.708333333333336,
+  "frame_count": 1346,
+  "duration_seconds": 56.083333333333336,
   "audio": {
     "file": "Roblox.mp3",
-    "source_duration_seconds": 46.706939
+    "source_duration_seconds": 56.058776,
+    "drive_original_name": "Roblox_132627498.mp3",
+    "md5": "2bb752426f726dc8040c6d8e54b9b889"
   },
   "preview_frames": [
     1,
-    61,
-    109,
-    157,
-    212,
-    253,
-    313,
-    385,
-    457,
-    529,
-    613,
-    673,
-    757,
-    829,
-    860,
-    899,
-    932,
-    1009
+    55,
+    115,
+    175,
+    235,
+    295,
+    355,
+    427,
+    505,
+    565,
+    661,
+    733,
+    817,
+    937,
+    1057,
+    1135,
+    1177,
+    1285
   ],
   "words": [
     {
-      "start": 0,
-      "end": 0.193,
-      "text": "In"
+      "start": 0.0,
+      "end": 0.18,
+      "text": "At"
     },
     {
-      "start": 0.193,
-      "end": 0.496,
-      "text": "this"
+      "start": 0.18,
+      "end": 0.3,
+      "text": "the"
     },
     {
-      "start": 0.496,
-      "end": 0.846,
-      "text": "world"
+      "start": 0.3,
+      "end": 0.56,
+      "text": "edge"
     },
     {
-      "start": 0.846,
-      "end": 1.196,
-      "text": "every"
+      "start": 0.56,
+      "end": 0.68,
+      "text": "of"
     },
     {
-      "start": 1.196,
-      "end": 1.591,
-      "text": "secret"
+      "start": 0.68,
+      "end": 0.8,
+      "text": "the"
     },
     {
-      "start": 1.591,
-      "end": 1.842,
-      "text": "you"
+      "start": 0.8,
+      "end": 1.08,
+      "text": "city,"
     },
     {
-      "start": 1.842,
-      "end": 2.145,
-      "text": "keep"
+      "start": 1.28,
+      "end": 1.44,
+      "text": "sits"
     },
     {
-      "start": 2.145,
-      "end": 2.448,
-      "text": "adds"
+      "start": 1.44,
+      "end": 1.66,
+      "text": "a"
     },
     {
-      "start": 2.448,
-      "end": 2.699,
-      "text": "one"
+      "start": 1.66,
+      "end": 1.9,
+      "text": "hidden"
     },
     {
-      "start": 2.699,
-      "end": 3.049,
-      "text": "heavy"
+      "start": 1.9,
+      "end": 2.38,
+      "text": "midnight"
     },
     {
-      "start": 3.049,
-      "end": 3.352,
-      "text": "iron"
+      "start": 2.38,
+      "end": 2.7,
+      "text": "pawn"
     },
     {
-      "start": 3.352,
-      "end": 3.655,
-      "text": "lock"
+      "start": 2.7,
+      "end": 3.02,
+      "text": "shop"
     },
     {
-      "start": 3.655,
-      "end": 3.958,
-      "text": "onto"
+      "start": 3.02,
+      "end": 3.4,
+      "text": "that"
     },
     {
-      "start": 3.958,
-      "end": 4.261,
+      "start": 3.4,
+      "end": 3.66,
+      "text": "buys"
+    },
+    {
+      "start": 3.66,
+      "end": 4.08,
+      "text": "something"
+    },
+    {
+      "start": 4.08,
+      "end": 4.66,
+      "text": "illegal."
+    },
+    {
+      "start": 5.76,
+      "end": 5.76,
+      "text": "Actual"
+    },
+    {
+      "start": 5.76,
+      "end": 6.22,
+      "text": "hours"
+    },
+    {
+      "start": 6.22,
+      "end": 6.54,
+      "text": "of"
+    },
+    {
+      "start": 6.54,
+      "end": 6.68,
       "text": "your"
     },
     {
-      "start": 4.261,
-      "end": 4.697,
-      "text": "bedroom"
+      "start": 6.68,
+      "end": 7.18,
+      "text": "lifespan."
     },
     {
-      "start": 4.697,
-      "end": 5.0,
-      "text": "door"
+      "start": 7.86,
+      "end": 8.26,
+      "text": "Broke"
     },
     {
-      "start": 5.66,
-      "end": 5.884,
-      "text": "Most"
+      "start": 8.26,
+      "end": 8.46,
+      "text": "people"
     },
     {
-      "start": 5.884,
-      "end": 6.107,
-      "text": "kids"
+      "start": 8.46,
+      "end": 8.78,
+      "text": "walk"
     },
     {
-      "start": 6.107,
-      "end": 6.331,
-      "text": "only"
+      "start": 8.78,
+      "end": 9.08,
+      "text": "in,"
     },
     {
-      "start": 6.331,
-      "end": 6.555,
-      "text": "have"
+      "start": 9.46,
+      "end": 9.56,
+      "text": "drop"
     },
     {
-      "start": 6.555,
-      "end": 6.74,
-      "text": "two"
+      "start": 9.56,
+      "end": 9.98,
+      "text": "five"
     },
     {
-      "start": 6.74,
-      "end": 6.883,
-      "text": "or"
+      "start": 9.98,
+      "end": 10.32,
+      "text": "years"
     },
     {
-      "start": 6.883,
-      "end": 7.141,
-      "text": "three"
+      "start": 10.32,
+      "end": 10.52,
+      "text": "onto"
     },
     {
-      "start": 7.141,
-      "end": 7.4,
-      "text": "locks"
-    },
-    {
-      "start": 7.98,
-      "end": 8.175,
-      "text": "My"
-    },
-    {
-      "start": 8.175,
-      "end": 8.482,
-      "text": "rich"
-    },
-    {
-      "start": 8.482,
-      "end": 8.789,
-      "text": "twin"
-    },
-    {
-      "start": 8.789,
-      "end": 9.23,
-      "text": "brother"
-    },
-    {
-      "start": 9.23,
-      "end": 9.484,
-      "text": "has"
-    },
-    {
-      "start": 9.484,
-      "end": 9.791,
-      "text": "zero"
-    },
-    {
-      "start": 9.791,
-      "end": 9.986,
-      "text": "so"
-    },
-    {
-      "start": 9.986,
-      "end": 10.24,
+      "start": 10.52,
+      "end": 10.7,
       "text": "the"
     },
     {
-      "start": 10.24,
-      "end": 10.595,
-      "text": "whole"
+      "start": 10.7,
+      "end": 10.94,
+      "text": "glass"
     },
     {
-      "start": 10.595,
-      "end": 10.901,
-      "text": "town"
+      "start": 10.94,
+      "end": 11.34,
+      "text": "counter,"
     },
     {
-      "start": 10.901,
-      "end": 11.256,
-      "text": "calls"
-    },
-    {
-      "start": 11.256,
-      "end": 11.51,
-      "text": "him"
-    },
-    {
-      "start": 11.51,
-      "end": 11.706,
-      "text": "an"
-    },
-    {
-      "start": 11.706,
-      "end": 12.06,
-      "text": "angel"
-    },
-    {
-      "start": 12.82,
-      "end": 13.506,
-      "text": "Meanwhile"
-    },
-    {
-      "start": 13.506,
-      "end": 13.764,
-      "text": "my"
-    },
-    {
-      "start": 13.764,
-      "end": 14.17,
-      "text": "door"
-    },
-    {
-      "start": 14.17,
-      "end": 14.506,
-      "text": "has"
-    },
-    {
-      "start": 14.506,
-      "end": 15.033,
-      "text": "ninety"
-    },
-    {
-      "start": 15.033,
-      "end": 15.438,
-      "text": "nine"
-    },
-    {
-      "start": 15.438,
-      "end": 15.843,
-      "text": "iron"
-    },
-    {
-      "start": 15.843,
-      "end": 16.312,
-      "text": "locks"
-    },
-    {
-      "start": 16.312,
-      "end": 16.895,
-      "text": "chained"
-    },
-    {
-      "start": 16.895,
-      "end": 17.422,
-      "text": "across"
-    },
-    {
-      "start": 17.422,
-      "end": 17.68,
-      "text": "it"
-    },
-    {
-      "start": 18.12,
-      "end": 18.332,
-      "text": "Even"
-    },
-    {
-      "start": 18.332,
-      "end": 18.467,
-      "text": "my"
-    },
-    {
-      "start": 18.467,
-      "end": 18.643,
-      "text": "own"
-    },
-    {
-      "start": 18.643,
-      "end": 18.948,
-      "text": "parents"
-    },
-    {
-      "start": 18.948,
-      "end": 19.159,
-      "text": "look"
-    },
-    {
-      "start": 19.159,
-      "end": 19.294,
-      "text": "at"
-    },
-    {
-      "start": 19.294,
-      "end": 19.43,
-      "text": "me"
-    },
-    {
-      "start": 19.43,
-      "end": 19.641,
-      "text": "like"
-    },
-    {
-      "start": 19.641,
-      "end": 19.727,
-      "text": "a"
-    },
-    {
-      "start": 19.727,
-      "end": 20.06,
-      "text": "criminal"
-    },
-    {
-      "start": 20.48,
-      "end": 20.721,
+      "start": 11.6,
+      "end": 11.76,
       "text": "and"
     },
     {
-      "start": 20.721,
-      "end": 20.907,
-      "text": "my"
+      "start": 11.76,
+      "end": 12.04,
+      "text": "walk"
     },
     {
-      "start": 20.907,
-      "end": 21.326,
-      "text": "brother"
-    },
-    {
-      "start": 21.326,
-      "end": 21.704,
-      "text": "smirks"
-    },
-    {
-      "start": 21.704,
-      "end": 22.041,
-      "text": "every"
-    },
-    {
-      "start": 22.041,
-      "end": 22.332,
-      "text": "time"
-    },
-    {
-      "start": 22.332,
-      "end": 22.517,
-      "text": "he"
-    },
-    {
-      "start": 22.517,
-      "end": 22.854,
-      "text": "walks"
-    },
-    {
-      "start": 22.854,
-      "end": 23.145,
-      "text": "past"
-    },
-    {
-      "start": 23.145,
-      "end": 23.33,
-      "text": "my"
-    },
-    {
-      "start": 23.33,
-      "end": 23.749,
-      "text": "chained"
-    },
-    {
-      "start": 23.749,
-      "end": 24.04,
-      "text": "door"
-    },
-    {
-      "start": 24.62,
-      "end": 24.87,
-      "text": "Last"
-    },
-    {
-      "start": 24.87,
-      "end": 25.16,
-      "text": "night"
-    },
-    {
-      "start": 25.16,
-      "end": 25.261,
-      "text": "a"
-    },
-    {
-      "start": 25.261,
-      "end": 25.587,
-      "text": "masked"
-    },
-    {
-      "start": 25.587,
-      "end": 25.876,
-      "text": "thief"
-    },
-    {
-      "start": 25.876,
-      "end": 26.166,
-      "text": "broke"
-    },
-    {
-      "start": 26.166,
-      "end": 26.416,
-      "text": "into"
-    },
-    {
-      "start": 26.416,
-      "end": 26.624,
-      "text": "our"
-    },
-    {
-      "start": 26.624,
-      "end": 26.913,
-      "text": "house"
-    },
-    {
-      "start": 26.913,
-      "end": 27.121,
-      "text": "and"
-    },
-    {
-      "start": 27.121,
-      "end": 27.513,
-      "text": "cornered"
-    },
-    {
-      "start": 27.513,
-      "end": 27.673,
-      "text": "my"
-    },
-    {
-      "start": 27.673,
-      "end": 28.033,
-      "text": "brother"
-    },
-    {
-      "start": 28.033,
-      "end": 28.192,
-      "text": "in"
-    },
-    {
-      "start": 28.192,
-      "end": 28.4,
-      "text": "the"
-    },
-    {
-      "start": 28.4,
-      "end": 28.76,
-      "text": "hallway"
-    },
-    {
-      "start": 28.76,
-      "end": 29.14,
-      "text": "While"
-    },
-    {
-      "start": 29.14,
-      "end": 29.349,
-      "text": "my"
-    },
-    {
-      "start": 29.349,
-      "end": 29.821,
-      "text": "brother"
-    },
-    {
-      "start": 29.821,
-      "end": 30.201,
-      "text": "froze"
-    },
-    {
-      "start": 30.201,
-      "end": 30.41,
-      "text": "in"
-    },
-    {
-      "start": 30.41,
-      "end": 30.837,
-      "text": "terror"
-    },
-    {
-      "start": 30.837,
-      "end": 30.971,
-      "text": "I"
-    },
-    {
-      "start": 30.971,
-      "end": 31.398,
-      "text": "kicked"
-    },
-    {
-      "start": 31.398,
-      "end": 31.607,
-      "text": "my"
-    },
-    {
-      "start": 31.607,
-      "end": 32.08,
-      "text": "chained"
-    },
-    {
-      "start": 32.08,
-      "end": 32.408,
-      "text": "door"
-    },
-    {
-      "start": 32.408,
-      "end": 32.68,
-      "text": "off"
-    },
-    {
-      "start": 32.68,
-      "end": 32.953,
-      "text": "its"
-    },
-    {
-      "start": 32.953,
-      "end": 33.38,
-      "text": "hinges"
-    },
-    {
-      "start": 34.26,
-      "end": 34.485,
-      "text": "All"
-    },
-    {
-      "start": 34.485,
-      "end": 34.839,
-      "text": "ninety"
-    },
-    {
-      "start": 34.839,
-      "end": 35.111,
-      "text": "nine"
-    },
-    {
-      "start": 35.111,
-      "end": 35.425,
-      "text": "locks"
-    },
-    {
-      "start": 35.425,
-      "end": 35.886,
-      "text": "shattered"
-    },
-    {
-      "start": 35.886,
-      "end": 36.157,
-      "text": "into"
-    },
-    {
-      "start": 36.157,
-      "end": 36.548,
-      "text": "glowing"
-    },
-    {
-      "start": 36.548,
-      "end": 36.939,
-      "text": "shields"
-    },
-    {
-      "start": 36.939,
-      "end": 37.165,
-      "text": "and"
-    },
-    {
-      "start": 37.165,
-      "end": 37.556,
-      "text": "blasted"
-    },
-    {
-      "start": 37.556,
-      "end": 37.781,
-      "text": "the"
-    },
-    {
-      "start": 37.781,
-      "end": 38.095,
-      "text": "thief"
-    },
-    {
-      "start": 38.095,
-      "end": 38.321,
+      "start": 12.04,
+      "end": 12.3,
       "text": "out"
     },
     {
-      "start": 38.321,
-      "end": 38.546,
-      "text": "the"
+      "start": 12.3,
+      "end": 12.62,
+      "text": "holding"
     },
     {
-      "start": 38.546,
-      "end": 38.9,
-      "text": "window"
+      "start": 12.62,
+      "end": 13.24,
+      "text": "briefcases"
     },
     {
-      "start": 39.64,
-      "end": 39.801,
-      "text": "My"
+      "start": 13.24,
+      "end": 13.46,
+      "text": "of"
     },
     {
-      "start": 39.801,
-      "end": 40.165,
-      "text": "brother"
+      "start": 13.46,
+      "end": 13.86,
+      "text": "cash."
     },
     {
-      "start": 40.165,
-      "end": 40.528,
-      "text": "dropped"
+      "start": 14.56,
+      "end": 14.92,
+      "text": "Meanwhile,"
     },
     {
-      "start": 40.528,
-      "end": 40.689,
-      "text": "to"
-    },
-    {
-      "start": 40.689,
-      "end": 40.899,
-      "text": "his"
-    },
-    {
-      "start": 40.899,
-      "end": 41.191,
-      "text": "knees"
-    },
-    {
-      "start": 41.191,
-      "end": 41.52,
-      "text": "crying"
-    },
-    {
-      "start": 42.3,
-      "end": 42.635,
-      "text": "Every"
-    },
-    {
-      "start": 42.635,
-      "end": 43.012,
-      "text": "single"
-    },
-    {
-      "start": 43.012,
-      "end": 43.302,
-      "text": "lock"
-    },
-    {
-      "start": 43.302,
-      "end": 43.542,
-      "text": "was"
-    },
-    {
-      "start": 43.542,
-      "end": 43.66,
+      "start": 15.28,
+      "end": 15.42,
       "text": "a"
     },
     {
-      "start": 43.66,
-      "end": 43.995,
-      "text": "crime"
+      "start": 15.42,
+      "end": 15.74,
+      "text": "greedy"
     },
     {
-      "start": 43.995,
-      "end": 44.113,
-      "text": "I"
+      "start": 15.74,
+      "end": 16.34,
+      "text": "billionaire"
     },
     {
-      "start": 44.113,
-      "end": 44.402,
-      "text": "took"
+      "start": 16.34,
+      "end": 16.84,
+      "text": "buys"
     },
     {
-      "start": 44.402,
-      "end": 44.643,
+      "start": 16.84,
+      "end": 17.7,
+      "text": "every"
+    },
+    {
+      "start": 17.7,
+      "end": 18.2,
+      "text": "single"
+    },
+    {
+      "start": 18.2,
+      "end": 18.66,
+      "text": "hour"
+    },
+    {
+      "start": 18.66,
+      "end": 18.98,
+      "text": "in"
+    },
+    {
+      "start": 18.98,
+      "end": 19.12,
       "text": "the"
     },
     {
-      "start": 44.643,
-      "end": 44.978,
-      "text": "blame"
+      "start": 19.12,
+      "end": 19.4,
+      "text": "vault,"
     },
     {
-      "start": 44.978,
-      "end": 45.218,
-      "text": "for"
+      "start": 19.54,
+      "end": 19.8,
+      "text": "so"
     },
     {
-      "start": 45.218,
-      "end": 45.403,
-      "text": "to"
+      "start": 19.8,
+      "end": 19.96,
+      "text": "he"
     },
     {
-      "start": 45.403,
-      "end": 45.82,
-      "text": "protect"
+      "start": 19.96,
+      "end": 20.08,
+      "text": "can"
     },
     {
-      "start": 45.82,
-      "end": 46.06,
+      "start": 20.08,
+      "end": 20.4,
+      "text": "live"
+    },
+    {
+      "start": 20.4,
+      "end": 21.0,
+      "text": "forever."
+    },
+    {
+      "start": 21.8,
+      "end": 22.0,
+      "text": "By"
+    },
+    {
+      "start": 22.0,
+      "end": 22.4,
+      "text": "Friday"
+    },
+    {
+      "start": 22.4,
+      "end": 22.68,
+      "text": "night,"
+    },
+    {
+      "start": 22.92,
+      "end": 23.06,
+      "text": "he"
+    },
+    {
+      "start": 23.06,
+      "end": 23.2,
+      "text": "has"
+    },
+    {
+      "start": 23.2,
+      "end": 23.56,
+      "text": "stacked"
+    },
+    {
+      "start": 23.56,
+      "end": 24.24,
+      "text": "200"
+    },
+    {
+      "start": 24.24,
+      "end": 24.92,
+      "text": "extra"
+    },
+    {
+      "start": 24.92,
+      "end": 25.34,
+      "text": "years"
+    },
+    {
+      "start": 25.34,
+      "end": 25.66,
+      "text": "onto"
+    },
+    {
+      "start": 25.66,
+      "end": 25.88,
+      "text": "his"
+    },
+    {
+      "start": 25.88,
+      "end": 26.32,
+      "text": "golden"
+    },
+    {
+      "start": 26.32,
+      "end": 26.78,
+      "text": "watch."
+    },
+    {
+      "start": 26.78,
+      "end": 27.44,
+      "text": "The"
+    },
+    {
+      "start": 27.44,
+      "end": 27.8,
+      "text": "billionaire"
+    },
+    {
+      "start": 27.8,
+      "end": 28.28,
+      "text": "laughs"
+    },
+    {
+      "start": 28.28,
+      "end": 28.5,
+      "text": "at"
+    },
+    {
+      "start": 28.5,
+      "end": 28.72,
+      "text": "the"
+    },
+    {
+      "start": 28.72,
+      "end": 28.94,
+      "text": "quiet"
+    },
+    {
+      "start": 28.94,
+      "end": 29.24,
+      "text": "pawn"
+    },
+    {
+      "start": 29.24,
+      "end": 29.52,
+      "text": "shop"
+    },
+    {
+      "start": 29.52,
+      "end": 29.84,
+      "text": "clerk"
+    },
+    {
+      "start": 29.84,
+      "end": 30.24,
+      "text": "and"
+    },
+    {
+      "start": 30.24,
+      "end": 30.56,
+      "text": "asks"
+    },
+    {
+      "start": 30.56,
+      "end": 30.92,
+      "text": "why"
+    },
+    {
+      "start": 30.92,
+      "end": 31.12,
+      "text": "he"
+    },
+    {
+      "start": 31.12,
+      "end": 31.4,
+      "text": "never"
+    },
+    {
+      "start": 31.4,
+      "end": 31.68,
+      "text": "sells"
+    },
+    {
+      "start": 31.68,
+      "end": 31.88,
+      "text": "his"
+    },
+    {
+      "start": 31.88,
+      "end": 32.14,
+      "text": "own"
+    },
+    {
+      "start": 32.14,
+      "end": 32.58,
+      "text": "time."
+    },
+    {
+      "start": 33.16,
+      "end": 33.38,
+      "text": "The"
+    },
+    {
+      "start": 33.38,
+      "end": 33.6,
+      "text": "clerk"
+    },
+    {
+      "start": 33.6,
+      "end": 34.06,
+      "text": "smiles"
+    },
+    {
+      "start": 34.06,
+      "end": 34.4,
+      "text": "and"
+    },
+    {
+      "start": 34.4,
+      "end": 34.68,
+      "text": "presses"
+    },
+    {
+      "start": 34.68,
+      "end": 34.88,
+      "text": "a"
+    },
+    {
+      "start": 34.88,
+      "end": 35.18,
+      "text": "silver"
+    },
+    {
+      "start": 35.18,
+      "end": 35.5,
+      "text": "bell"
+    },
+    {
+      "start": 35.5,
+      "end": 35.68,
+      "text": "on"
+    },
+    {
+      "start": 35.68,
+      "end": 35.8,
+      "text": "the"
+    },
+    {
+      "start": 35.8,
+      "end": 36.16,
+      "text": "desk."
+    },
+    {
+      "start": 36.86,
+      "end": 37.24,
+      "text": "Every"
+    },
+    {
+      "start": 37.24,
+      "end": 37.7,
+      "text": "single"
+    },
+    {
+      "start": 37.7,
+      "end": 38.14,
+      "text": "hour"
+    },
+    {
+      "start": 38.14,
+      "end": 38.42,
+      "text": "the"
+    },
+    {
+      "start": 38.42,
+      "end": 38.84,
+      "text": "billionaire"
+    },
+    {
+      "start": 38.84,
+      "end": 39.26,
+      "text": "bought"
+    },
+    {
+      "start": 39.26,
+      "end": 39.82,
+      "text": "wasn't"
+    },
+    {
+      "start": 39.82,
+      "end": 40.14,
+      "text": "healthy"
+    },
+    {
+      "start": 40.14,
+      "end": 40.5,
+      "text": "youth."
+    },
+    {
+      "start": 40.9,
+      "end": 41.14,
+      "text": "It"
+    },
+    {
+      "start": 41.14,
+      "end": 41.28,
+      "text": "was"
+    },
+    {
+      "start": 41.28,
+      "end": 41.5,
+      "text": "the"
+    },
+    {
+      "start": 41.5,
+      "end": 42.06,
+      "text": "exact"
+    },
+    {
+      "start": 42.06,
+      "end": 42.8,
+      "text": "final"
+    },
+    {
+      "start": 42.8,
+      "end": 43.52,
+      "text": "minute."
+    },
+    {
+      "start": 44.28,
+      "end": 44.6,
+      "text": "Before"
+    },
+    {
+      "start": 44.6,
+      "end": 44.96,
+      "text": "each"
+    },
+    {
+      "start": 44.96,
+      "end": 45.4,
+      "text": "seller's"
+    },
+    {
+      "start": 45.4,
+      "end": 45.76,
+      "text": "worst"
+    },
+    {
+      "start": 45.76,
+      "end": 46.14,
+      "text": "car"
+    },
+    {
+      "start": 46.14,
+      "end": 46.58,
+      "text": "crash,"
+    },
+    {
+      "start": 47.04,
+      "end": 47.32,
+      "text": "his"
+    },
+    {
+      "start": 47.32,
+      "end": 47.68,
+      "text": "golden"
+    },
+    {
+      "start": 47.68,
+      "end": 48.1,
+      "text": "watch"
+    },
+    {
+      "start": 48.1,
+      "end": 48.38,
+      "text": "hits"
+    },
+    {
+      "start": 48.38,
+      "end": 48.92,
+      "text": "zero,"
+    },
+    {
+      "start": 49.4,
+      "end": 49.86,
+      "text": "freezing"
+    },
+    {
+      "start": 49.86,
+      "end": 50.16,
       "text": "him"
+    },
+    {
+      "start": 50.16,
+      "end": 50.32,
+      "text": "in"
+    },
+    {
+      "start": 50.32,
+      "end": 50.68,
+      "text": "time"
+    },
+    {
+      "start": 50.68,
+      "end": 51.28,
+      "text": "forever,"
+    },
+    {
+      "start": 51.66,
+      "end": 52.02,
+      "text": "while"
+    },
+    {
+      "start": 52.02,
+      "end": 52.46,
+      "text": "every"
+    },
+    {
+      "start": 52.46,
+      "end": 52.8,
+      "text": "seller"
+    },
+    {
+      "start": 52.8,
+      "end": 53.12,
+      "text": "wakes"
+    },
+    {
+      "start": 53.12,
+      "end": 53.38,
+      "text": "up"
+    },
+    {
+      "start": 53.38,
+      "end": 53.74,
+      "text": "rich"
+    },
+    {
+      "start": 53.74,
+      "end": 54.18,
+      "text": "and"
+    },
+    {
+      "start": 54.18,
+      "end": 54.76,
+      "text": "completely"
+    },
+    {
+      "start": 54.76,
+      "end": 55.3,
+      "text": "safe."
     }
   ]
 }

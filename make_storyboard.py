@@ -31,16 +31,8 @@ def word_at(frame):
     for w in WORDS:
         if w['start'] <= t < w['end']:
             return t, w['text']
-    # Pause between words: use the nearest word so every panel is labelled.
-    prev = None
-    nxt = None
-    for w in WORDS:
-        if w['end'] <= t:
-            prev = w
-        if w['start'] > t and nxt is None:
-            nxt = w
-    chosen = prev or nxt or WORDS[0]
-    return t, chosen['text']
+    # Gaps remain uncaptioned, just as they will be in the final video.
+    return t, ''
 
 
 def frame_no(path):

@@ -1,7 +1,9 @@
-# The 99-Lock Door — preview-first Blender short
+# The Pawnshop of Borrowed Time
 
-Procedural bedrooms, town square, upstairs hallway and front lawn. Full original narration, 1,121 frames at 24 fps. Caption timings are approximate, not forced-aligned.
+Procedural Blender short. Four fresh sets are built from an empty scene at X = 0, 90, 180 and 270 metres. Original source: `Roblox_132627498.mp3` on Drive, stored byte-for-byte as `Roblox.mp3` (MD5 `2bb752426f726dc8040c6d8e54b9b889`). The source is 56.058776 seconds; as requested by the owner the timeline is extended to 1,346 frames at 24 fps (56.0833 s) so the entire audio fits.
 
-Preview first; full rendering requires explicit approval. The full workflow has 16 contiguous chunks of 70 or 71 frames. Native 720×1280 Cycles CPU, 12 samples, OpenImageDenoise, persistent data, AgX High Contrast. The merge burns one-word captions and copies the original MP3 stream without retiming or re-encoding. Official Blender 4.2.3, never Snap.
+`story_config.json` contains 18 preview sample frames and automatically transcribed, approximate word timings. The user should review speech and caption sync. Captions are outlined single white/cyan words centered at 82% height, burned during composition.
 
-Render time depends on runner speed and concurrency; preview sample extrapolations exclude queue, setup, uploads, merge and encoding. A contact sheet cannot prove continuous walk cycles, collision-free action or exact caption sync.
+GitHub Actions workflow `Blender Studio Render` has separate `preview` and `full` modes. Preview renders 18 stills at native 720x1280 with Cycles CPU, 12 samples, OpenImageDenoise, persistent data, AgX High Contrast. Full uses 16 independent chunks covering 1–1346 exactly once; the longest has 85 frames. Dispatch **full only after explicit user approval**. Timing estimates are based on preview measurements and exclude startup and encoding.
+
+Local scene check: `blender -b --python-exit-code 1 -P blender_studio.py -- preview`. The `RENDER_TEST_FRAMES`, `RENDER_SCALE`, and `RENDER_OUTPUT` environment variables are for local validation only; omit them for the native preview.

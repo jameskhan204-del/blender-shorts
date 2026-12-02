@@ -41,8 +41,8 @@ jobs:
           rm /tmp/blender.tar.xz
       - name: Install CPU render and storyboard dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb ffmpeg imagemagick fonts-dejavu-core python3-pil libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1-mesa-dri libxkbcommon0 libsm6 libice6
+          python3 -m pip install --user pillow
+          ffmpeg -version | head -n 1
           /tmp/blender/blender --version
           python3 compose_video.py --validate-only
       - name: Render 18-frame preview
@@ -51,7 +51,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build
-          xvfb-run -a -s "-screen 0 1280x1920x24" /tmp/blender/blender -b --python-exit-code 1 -P blender_studio.py -- preview 2>&1 | tee build/render.log
+          /tmp/blender/blender -b --python-exit-code 1 -P blender_studio.py -- preview 2>&1 | tee build/render.log
       - name: Build 3x6 storyboard contact sheet
         run: |
           python3 make_storyboard.py
@@ -59,7 +59,7 @@ jobs:
           import json, os
           t=json.load(open('build/timing.json'))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-              f.write(f"## Preview ready\nMean frame: {t['mean_frame_seconds']:.1f}s. Estimated sixteen-worker rendering: {t['estimated_sixteen_worker_render_seconds']/60:.1f} min (at most 71 frames per chunk), plus queue, setup, upload, merge and encoding. This is an estimate, not a guarantee.\n\nFull rendering requires separate approval and a new workflow dispatch.\n")
+              f.write(f"## Preview ready\nMean frame: {t['mean_frame_seconds']:.1f}s. Estimated sixteen-worker rendering: {t['estimated_sixteen_worker_render_seconds']/60:.1f} min (at most 85 frames per chunk), plus queue, setup, upload, merge and encoding. This is an estimate, not a guarantee.\n\nFull rendering requires separate approval and a new workflow dispatch.\n")
           PY
       - name: Upload Preview
         uses: actions/upload-artifact@v4
@@ -118,8 +118,8 @@ jobs:
           CHUNK: ${{ matrix.chunk }}
         run: |
           set -o pipefail
-          start=$(( (CHUNK-1)*1121/16+1 ))
-          end=$(( CHUNK*1121/16 ))
+          start=$(( (CHUNK-1)*1346/16+1 ))
+          end=$(( CHUNK*1346/16 ))
           echo "Chunk $CHUNK covers frames $start through $end"
           mkdir -p build/animation
           xvfb-run -a -s "-screen 0 1280x1920x24" /tmp/blender/blender -b --python-exit-code 1 -P blender_studio.py -- full "$start" "$end" 2>&1 | tee build/render.log
@@ -162,13 +162,13 @@ jobs:
           pattern: Blender-frames-chunk-*
           path: build/chunks
           merge-multiple: false
-      - name: Merge 1121 frames
+      - name: Merge 1346 frames
         run: |
           mkdir -p build/animation
           find build/chunks -name 'frame_*.png' -exec cp -n {} build/animation/ \;
           count=$(find build/animation -name 'frame_*.png' | wc -l)
           echo "Merged frames: $count"
-          test "$count" -eq 1121
+          test "$count" -eq 1346
           python3 - <<'PY'
           import json, glob
           vals=[]
@@ -179,7 +179,7 @@ jobs:
                   pass
           if vals:
               mean=sum(v['mean_frame_seconds'] for v in vals)/len(vals)
-              out={'mode':'full','chunks':len(vals),'mean_frame_seconds':round(mean,3),'estimated_serial_render_seconds':round(mean*1121),'estimated_sixteen_worker_render_seconds':round(mean*71),'chunk_timings':vals}
+              out={'mode':'full','chunks':len(vals),'mean_frame_seconds':round(mean,3),'estimated_serial_render_seconds':round(mean*1346),'estimated_sixteen_worker_render_seconds':round(mean*85),'chunk_timings':vals}
               json.dump(out, open('build/timing.json','w'), indent=2)
               print(out)
           PY
