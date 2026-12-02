@@ -229,7 +229,7 @@ for sign in (-1,1):
  box('Plaza bench seat',(sign*3.3,-.4,.5),(1.8,.55,.16),'oak')
  box('Plaza bench back',(sign*3.3,-.12,.85),(1.8,.12,.65),'oak')
  for dx in (-.65,.65):box('Bench leg',(sign*3.3+dx,-.4,.25),(.12,.12,.5),'darkwood')
-cyl('Stone fountain base',(2.3,3.5,.25),.80,.45,'cream',bev=.08);cyl('Fountain water',(2.3,3.5,.49),.70,.05,'blue');cyl('Fountain center',(2.3,3.5,1.05),.16,1.1,'cream')
+cyl('Stone fountain base',(2.3,3.5,.25),.80,.45,'cream',bev=.08);cyl('Fountain water',(2.3,3.5,.49),.70,.05,'blue');cyl('Fountain center',(2.3,3.5,1.6),.16,2.2,'cream');cyl('Raised fountain bowl',(2.3,3.5,2.70),.48,.15,'cream',bev=.04);cyl('Raised fountain water',(2.3,3.5,2.79),.39,.03,'blue')
 town_twin=actor('Rich twin',(0,-1.05,0),'white','blond',face='happy')
 crowd=[actor('Townsperson %d'%i,(x,y,0),shirt,h,'skin2' if i%2 else 'skin') for i,(x,y,shirt,h) in enumerate([(-1.8,.7,'teal','hair'),(-.8,1.0,'red','hair'),(.8,1.0,'blue','blond'),(1.8,.7,'yellow','hair')])]
 light('Bright town daylight',(-3,-4,7),950,'#FFF2DE',6,(0,1,1))
@@ -333,7 +333,8 @@ def animate(frame):
  beat=int(t/1.5)%2
  if active=='bedroom_one':pos=((2.8,-6.0,3.3) if beat else (2.1,-6.3,2.9));aim=(-.2,2,1.7)
  elif active=='bedroom_three':pos=((2.4,-7.0,3.1) if beat else (-2.4,-7,3.3));aim=(0,1.0,1.6)
- elif active=='town':pos=((1.0,-7.5,3.2) if beat else (-1.0,-10,3.8));aim=(0,.8,1.8)
+ elif active=='town':
+  wide=int(t/1.5)%4 in (0,3);pos=((2.0,-12.5,4.2) if wide else (1.0,-7.5,3.2));aim=(0,1.0,1.8)
  elif active=='exterior':pos=((3.5,-10,4.0) if beat else (-3.5,-10,4.4));aim=(0,1.0,2.7)
  elif t<18:
   k=ease(12.5,18,t);pos=(1.8-1.0*k+(.5 if beat else -.5),-5.5+1.5*k,2.9+(.25 if beat else -.15));aim=(-2, .5,1.7)
