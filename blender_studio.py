@@ -1,11 +1,44 @@
-import bpy, math, os, sys, json, time, random
+import bpy, math, os, sys, json, time, random, argparse
 from mathutils import Vector
 bpy.ops.wm.read_factory_settings(use_empty=True)
 random.seed(9)
-mode=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'preview'
+argv=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+# Backward-compatible positional invocations, plus explicit automation flags.
+if argv and argv[0] in ('preview','full'):
+ legacy_mode=argv.pop(0);legacy_chunk=argv.pop(0) if argv and not argv[0].startswith('--') else None
+ argv=['--mode',legacy_mode]+(['--chunk',legacy_chunk] if legacy_chunk else [])+argv
+parser=argparse.ArgumentParser(description='Cycles story renderer')
+parser.add_argument('--mode',choices=['preview','full'],default='preview')
+parser.add_argument('--device',choices=['auto','gpu','cpu'],default='auto')
+parser.add_argument('--chunk',type=int,choices=range(1,17),default=None)
+parser.add_argument('--output-dir',default='build')
+parser.add_argument('--require-gpu',action='store_true',help='Fail so the orchestration can fall back instead of rendering on Kaggle CPU')
+parser.add_argument('--validate-only',action='store_true',help='Build the scene and report configuration without rendering')
+args=parser.parse_args(argv);mode=args.mode;output_dir=os.path.abspath(args.output_dir)
 DURATION=49.737143; FPS=24; END=int(round(float(DURATION)*24))
 s=bpy.context.scene;s.frame_start=1;s.frame_end=END;s.render.fps=FPS;s.render.resolution_x=720;s.render.resolution_y=1280;s.render.resolution_percentage=50 if mode=='preview' else 100
-s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=3 if mode=='preview' else 6;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.08 if mode=='preview' else .05;s.cycles.max_bounces=1;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=0;s.cycles.transmission_bounces=2;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.denoising_input_passes='RGB_ALBEDO';s.render.use_persistent_data=True
+s.render.engine='CYCLES'
+def choose_device(request,backends=('OPTIX','CUDA')):
+ if request=='cpu':return None
+ prefs=bpy.context.preferences.addons['cycles'].preferences
+ for backend in backends:
+  try:
+   prefs.compute_device_type=backend;prefs.get_devices()
+   devices=[d for d in prefs.devices if d.type==backend]
+   if devices:
+    for d in prefs.devices:d.use=(d.type==backend)
+    print('CYCLES_GPU_BACKEND',backend,'devices',len(devices),flush=True)
+    return backend
+  except Exception as exc:print('GPU backend unavailable:',backend,str(exc),flush=True)
+ return None
+backend=choose_device(args.device)
+if args.require_gpu and not backend:raise RuntimeError('No OPTIX or CUDA GPU detected; orchestration should use CPU fallback')
+s.cycles.device='GPU' if backend else 'CPU'
+s.cycles.samples=(6 if mode=='preview' else 24) if backend else (3 if mode=='preview' else 6)
+s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.03 if backend else (.08 if mode=='preview' else .05)
+s.cycles.max_bounces=4 if backend else 1;s.cycles.diffuse_bounces=2 if backend else 1;s.cycles.glossy_bounces=2 if backend else 0;s.cycles.transmission_bounces=4 if backend else 2
+s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.denoising_input_passes='RGB_ALBEDO';s.render.use_persistent_data=True
+print('RENDER_CONFIGURATION',mode,s.cycles.device,'samples',s.cycles.samples,'resolution_percent',s.render.resolution_percentage,flush=True)
 s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast';s.view_settings.exposure=.05
 s.render.image_settings.file_format='PNG';s.render.film_transparent=False
 world=bpy.data.worlds.new('Golden hour sky gradient');s.world=world;world.use_nodes=True
@@ -285,15 +318,27 @@ for i,(preset,target,dist,focal,roll) in enumerate(shots):
 for action in (cam.animation_data.action,cam.data.animation_data.action):
  for fc in action.fcurves:
   for key in fc.keyframe_points:key.interpolation='CONSTANT' if int(key.co.x) in endkeys else 'LINEAR'
-json.dump(plan,open('shot_plan.json','w'),indent=2)
+# The tracked shot plan is not rewritten by remote render jobs.
 # Eighteen review moments retained from the prior sheet, including HAND and CITY.
 preview=[1.65,2.46,6.50,9.362,12.129,15.224,17.903,19.631,23.022,26.19,29.255,33.817,35.151,36.986,40.499,41.844,44.335,47.893]
-os.makedirs('build',exist_ok=True)
+os.makedirs(output_dir,exist_ok=True)
+if args.validate_only:
+ print('SCENE_VALIDATED_WITHOUT_RENDER',flush=True);sys.exit(0)
+def render_still():
+ global backend
+ try:bpy.ops.render.render(write_still=True)
+ except RuntimeError:
+  if backend!='OPTIX':raise
+  print('OPTIX render failed; trying CUDA',flush=True)
+  backend=choose_device('gpu',('CUDA',))
+  if not backend:raise RuntimeError('Neither OPTIX nor CUDA could render; orchestration should use CPU fallback')
+  s.cycles.device='GPU';bpy.ops.render.render(write_still=True)
 if mode=='preview':
  indices=[int(os.environ['PREVIEW_INDEX'])] if 'PREVIEW_INDEX' in os.environ else list(range(min(len(preview),int(os.environ.get('PREVIEW_LIMIT','18')))))
+ if args.chunk is not None:indices=[i for i in indices if i%16==args.chunk-1]
  for i in indices:
-  t=preview[i];s.frame_set(min(END,max(1,round(t*FPS))));s.render.filepath=f'build/shot_{i:02d}.png';print('RENDER',i,t,flush=True);bpy.ops.render.render(write_still=True)
- json.dump(preview,open('build/preview_times.json','w'))
+  t=preview[i];s.frame_set(min(END,max(1,round(t*FPS))));s.render.filepath=os.path.join(output_dir,f'shot_{i:02d}.png');print('RENDER',i,t,flush=True);render_still()
+ json.dump(preview,open(os.path.join(output_dir,'preview_times.json'),'w'))
 else:
- idx=int(sys.argv[sys.argv.index('--')+2]);start=(idx-1)*END//16+1;stop=idx*END//16
- for f in range(start,stop+1):s.frame_set(f);s.render.filepath=f'build/frame_{f:04d}.png';bpy.ops.render.render(write_still=True)
+ start=(args.chunk-1)*END//16+1 if args.chunk else 1;stop=args.chunk*END//16 if args.chunk else END
+ for f in range(start,stop+1):s.frame_set(f);s.render.filepath=os.path.join(output_dir,f'frame_{f:04d}.png');render_still()

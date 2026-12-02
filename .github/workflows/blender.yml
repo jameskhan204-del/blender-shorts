@@ -1,0 +1,149 @@
+name: Blender Shorts — GPU with CPU fallback
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Preview or approved full render
+        required: true
+        default: preview
+        type: choice
+        options: [preview, full]
+      force_cpu:
+        description: Skip Kaggle and use 16 CPU runners
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: blender-shorts-kaggle-kernel
+  cancel-in-progress: false
+jobs:
+  kaggle_gpu:
+    if: ${{ !inputs.force_cpu }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    outputs:
+      gpu_success: ${{ steps.result.outputs.gpu_success }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Kaggle CLI and validation tools
+        id: dependencies
+        continue-on-error: true
+        run: python3 -m pip install --disable-pip-version-check kaggle Pillow
+      - name: Configure Kaggle credentials
+        id: credentials
+        if: steps.dependencies.outcome == 'success'
+        continue-on-error: true
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          umask 077
+          mkdir -p "$HOME/.kaggle"
+          python3 -c 'import json,os; u=os.environ.get("KAGGLE_USERNAME"); k=os.environ.get("KAGGLE_KEY"); assert u and k, "Kaggle secrets are missing"; json.dump({"username":u,"key":k},open(os.path.expanduser("~/.kaggle/kaggle.json"),"w"))'
+          chmod 600 "$HOME/.kaggle/kaggle.json"
+      - name: Submit and verify Kaggle T4 kernel
+        id: submit
+        if: steps.credentials.outcome == 'success'
+        continue-on-error: true
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          RENDER_MODE: ${{ inputs.mode }}
+        run: python3 kaggle_submit.py
+      - name: Upload verified GPU output
+        id: upload
+        if: steps.submit.outputs.verified == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-output
+          path: |
+            gpu-output/preview_sheet.jpg
+            gpu-output/final_short.mp4
+          if-no-files-found: error
+      - name: Set final GPU status
+        id: result
+        if: always()
+        env:
+          VERIFIED: ${{ steps.submit.outputs.verified }}
+          UPLOADED: ${{ steps.upload.outcome }}
+        run: |
+          if [ "$VERIFIED" = true ] && [ "$UPLOADED" = success ]; then
+            echo 'gpu_success=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'gpu_success=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Remove Kaggle credentials
+        if: always()
+        run: rm -f "$HOME/.kaggle/kaggle.json"
+  cpu_fallback_matrix:
+    needs: kaggle_gpu
+    if: ${{ always() && needs.kaggle_gpu.outputs.gpu_success != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore Blender cache
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/blender
+          key: blender-4.2.3-${{ runner.os }}-${{ runner.arch }}
+      - name: Download Blender on cache miss
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xf /tmp/blender.tar.xz -C /tmp
+          mv /tmp/blender-4.2.3-linux-x64 /tmp/blender
+          rm /tmp/blender.tar.xz
+      - name: Render CPU chunk
+        env:
+          MODE: ${{ inputs.mode }}
+          CHUNK: ${{ matrix.chunk }}
+        run: /tmp/blender/blender -b --python-exit-code 1 -P blender_studio.py -- --mode "$MODE" --device cpu --chunk "$CHUNK" --output-dir build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpu-chunk-${{ matrix.chunk }}
+          path: |
+            build/frame_*.png
+            build/shot_*.png
+            build/preview_times.json
+          if-no-files-found: error
+  cpu_merge:
+    needs: [kaggle_gpu, cpu_fallback_matrix]
+    if: ${{ always() && needs.kaggle_gpu.outputs.gpu_success != 'true' && needs.cpu_fallback_matrix.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cpu-chunk-*
+          path: build
+          merge-multiple: true
+      - name: Install output tools
+        run: python3 -m pip install --disable-pip-version-check Pillow
+      - name: Merge and validate output
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$MODE" = preview ]; then
+            python3 -c 'from pathlib import Path; assert len(list(Path("build").glob("shot_*.png"))) == 18'
+            python3 make_storyboard.py
+            python3 -c 'from PIL import Image; im=Image.open("build/preview_sheet.jpg"); assert im.size == (900,3690); im.verify()'
+          else
+            python3 encode_short.py --frames build --output build/final_short.mp4
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-output
+          path: |
+            build/preview_sheet.jpg
+            build/final_short.mp4
+          if-no-files-found: error
