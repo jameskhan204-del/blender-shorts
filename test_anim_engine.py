@@ -24,10 +24,15 @@ bpy.ops.object.light_add(type='AREA',location=(0,-5,7));bpy.context.object.data.
 char=build_r6_character('TestActor',location=(-1.9,-.2,0));assert_no_character_overlap([char]);apply_auto_blink(char,seed=1);apply_lip_sync(char,[(65,102)])
 key(char['root'],1,loc=(-1.9,-.2,0));key(char['root'],60,loc=(-.4,-.2,0));anim_walk_cycle(char,1,60);anim_talk_gestures(char,[(65,102)]);anim_idle_breathe(char,61,108);anim_shock_jump(char,110);anim_panic_headgrab(char,123,155);anim_celebrate_bounce(char,157,192)
 bpy.ops.object.camera_add();cam=bpy.context.object;s.camera=cam
-camera_engine(cam,[(1,(-.45,-11,4.0),(-.25,0,1.3),38),(60,(.05,-10,3.7),(.25,0,1.3),38),(61,(-3.0,-6.4,3.1),(-.35,0,1.45),52),(108,(-2.8,-6.4,3.05),(-.35,0,1.45),52),(109,(-2.4,-6.8,3.2),(.35,0,1.4),42),(118,(-1.5,-5.3,2.75),(-.3,0,1.65),55),(156,(-1.45,-5.3,2.75),(-.3,0,1.65),55),(157,(-1.3,-5.4,2.75),(-.3,0,1.65),55),(192,(-1.2,-8,3.4),(.25,0,1.3),42)])
+camera_engine(cam,[(1,(-.45,-11,4.0),(-.25,0,1.3),38),(60,(.05,-10,3.7),(.25,0,1.3),38),(61,(-3.0,-6.4,3.1),(-.35,0,1.45),52),(108,(-2.8,-6.4,3.05),(-.35,0,1.45),52),(109,(-2.4,-6.8,3.2),(.35,0,1.4),42),(118,(-1.6,-6.7,2.9),(-.3,0,1.65),48),(156,(-1.55,-6.7,2.9),(-.3,0,1.65),48),(157,(-1.5,-6.8,2.9),(-.3,0,1.65),48),(192,(-1.2,-8,3.4),(.25,0,1.3),42)])
 if args.check:
     for frame,expected in [(1,'neutral'),(60,'blink_closed'),(65,'talk_open'),(68,'talk_mid'),(71,'neutral'),(103,'neutral'),(110,'shock'),(123,'panic'),(157,'happy')]:
         s.frame_set(frame);actual=char['expressions'];idx=char['face'].data.polygons[0].material_index;name=list(actual)[idx];print('FACE_CHECK',frame,name,flush=True);assert name==expected,(frame,name,expected)
+    s.frame_set(138)
+    for side in ('L','R'):
+        hand=char['elbow_'+side].matrix_world @ Vector((0,0,-.5));head=char['head'].matrix_world @ Vector((0,0,.325))
+        print('HAND_TO_HEAD',side,round((hand-head).length,3),flush=True)
+        assert (hand-head).length<.7
     raise SystemExit(0)
 os.makedirs(args.output_dir,exist_ok=True)
 start=(args.chunk-1)*192//20+1 if args.chunk else 1;end=args.chunk*192//20 if args.chunk else 192

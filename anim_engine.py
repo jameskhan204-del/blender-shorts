@@ -41,7 +41,7 @@ def _face_images():
                 white|=ellipse(cx-.027,.26,.027,.042)
                 if name=='angry':black|=(abs(y-(.47+(.25*x if cx<0 else -.25*x)))<.027)&(abs(x-cx)<.19)
                 if name=='crying':blue|=ellipse(cx,-.05,.055,.16)
-        if name in ('talk_open','shock','panic'):black|=ellipse(0,-.30,.15,.20 if name!='talk_open' else .12)
+        if name=='talk_open':black|=ellipse(0,-.30,.15,.12)
         elif name=='talk_mid':black|=ellipse(0,-.30,.16,.055)
         elif name in ('happy','smug'):
             black|=(abs(y-(-.24+0.35*x*x))<.028)&(abs(x)<.27)
@@ -148,11 +148,14 @@ def anim_talk_gestures(c,windows):
 
 def anim_shock_jump(c,start):
     for f,z in [(start,0),(start+4,.34),(start+8,.45),(start+13,0)]:key(c['bounce'],f,loc=(0,0,z),easing='BACK' if f==start+4 else 'BEZIER')
-    for side,sgn in [('L',-1),('R',1)]:key(c['arm_'+side],start+4,rot=(0,-sgn*2.2,0),easing='BACK');key(c['elbow_'+side],start+4,rot=(-.35,0,0))
+    for side,sgn in [('L',-1),('R',1)]:
+        key(c['arm_'+side],start-1,rot=(0,0,0));key(c['elbow_'+side],start-1,rot=(0,0,0))
+        key(c['arm_'+side],start+4,rot=(0,-sgn*2.2,0),easing='BACK');key(c['elbow_'+side],start+4,rot=(-.35,0,0))
     set_expression(c,start,'shock')
 
 def anim_panic_headgrab(c,start,end):
-    for side,sgn in [('L',-1),('R',1)]:key(c['arm_'+side],start,rot=(0,-sgn*2.2,0));key(c['elbow_'+side],start,rot=(0,-sgn*1.7,0))
+    for side,sgn in [('L',-1),('R',1)]:key(c['arm_'+side],start,rot=(0,-sgn*2.94,0));key(c['elbow_'+side],start,rot=(0,-sgn*2.01,0))
+    for side,sgn in [('L',-1),('R',1)]:key(c['arm_'+side],end,rot=(0,-sgn*2.94,0));key(c['elbow_'+side],end,rot=(0,-sgn*2.01,0))
     for f in range(start,end+1,3):key(c['head'],f,rot=(0,.07*math.sin(f*2),.08*math.sin(f*2)))
     set_expression(c,start,'panic')
 
