@@ -113,7 +113,7 @@ for x in (-.25,0,.25):
  spike=box('Hero spiky hair',(x,-.05,.83),(.18,.44,.3),ink,parent=hero['head']);spike.rotation_euler.y=x*.7
 for c in (hero,sheriff,mayor,kid1,kid2):set_expression(c,1,'smug' if c is mayor else 'neutral')
 apply_lip_sync(mayor,[T['dialogue_windows']['MAYOR_RIG']]);apply_lip_sync(hero,[T['dialogue_windows']['HERO_RIG']]);anim_talk_gestures(mayor,[T['dialogue_windows']['MAYOR_RIG']]);anim_talk_gestures(hero,[T['dialogue_windows']['HERO_RIG']])
-key(shades,round(15.1*24),rot=(0,0,0));key(shades,round(15.1*24)+8,rot=(.25,0,0),easing='EXPO');key(shades,round(39.65*24),loc=(0,-.414,.42));key(shades,round(39.65*24)+6,loc=(0,-.7,.72),easing='BACK')
+key(shades,round(15.1*24),loc=(0,-.414,.42),rot=(0,0,0));key(shades,round(15.1*24)+8,loc=(0,-.414,.30),rot=(.25,0,0),easing='EXPO');key(shades,round(17*24),loc=(0,-.414,.42),easing='EXPO');key(shades,round(39.65*24),loc=(0,-.414,.42));key(shades,round(39.65*24)+6,loc=(0,-.7,.72),easing='BACK')
 # Broccoli crowns and arcing leaves, at 3m / 6m sizes.
 def broccoli(name,loc,size):
  g=parent(name,loc);stalk=mat(name+' light green stalk',(.38,.78,.12));crown=mat(name+' dark green florets',(.015,.28,.025));box('broccoli stalk',(0,0,size*.24),(size*.24,size*.24,size*.48),stalk,parent=g)
@@ -133,6 +133,7 @@ for side in (-1,1):
  for j in range(4):
   a=(side*.5,(j-1.5)*.28,.75);b=(side*1.05,(j-1.5)*.45,1.05);c=(side*1.42,(j-1.5)*.5,.12);beam('spider upper bent leg',a,b,.12,purple,spider);beam('spider lower bent leg',b,c,.10,purple,spider)
 for x in (-.38,-.13,.13,.38):sph('spider eye white',(x,-.65,.83),(.13,.09,.16),white,spider);sph('spider pupil',(x,-.735,.83),(.055,.035,.07),ink,spider)
+set_expression(kid2,round(25.2*24),'happy');set_expression(kid2,round(27*24),'neutral')
 key(spider,round(25.2*24),scale=(1,)*3);key(spider,round(25.2*24)+8,scale=(.35,)*3,easing='EXPO');key(spider,round(26.4*24),scale=(.35,)*3);key(spider,round(26.4*24)+8,scale=(.001,)*3,easing='BACK')
 bubblemat=mat('translucent iridescent bubble',(.43,.72,1),.08,.2);bp=bubblemat.node_tree.nodes['Principled BSDF'];bp.inputs['Alpha'].default_value=.32;bp.inputs['Transmission Weight'].default_value=.55;bubblemat.surface_render_method='DITHERED'
 bubble=sph('rainbow bubble surrounding faint spider',(8,7,.85),(1.05,1.05,1.05),bubblemat);key(bubble,round(25.15*24),scale=(.001,)*3);key(bubble,round(25.15*24)+8,scale=(1.05,)*3,easing='BACK');key(bubble,round(26.4*24),scale=(1.05,)*3);key(bubble,round(26.4*24)+8,scale=(.001,)*3,easing='EXPO')
@@ -146,8 +147,12 @@ def duck(name,loc,diameter):
  return g
 tiny=duck('tiny 0.35m duck',(0,1,.03),.35);giant=duck('colossal 15m duck',(3,6,0),15);snap(giant,round(41.3*24),(.001,)*3,(1,)*3)
 for i in range(3):
- bpy.ops.mesh.primitive_torus_add(major_segments=24,minor_segments=6,location=(.45,1.0,.3+i*.12),major_radius=.22+i*.10,minor_radius=.025);bpy.context.object.name='yellow SQUEAK ring';bpy.context.object.rotation_euler.x=math.pi/2;bpy.context.object.data.materials.append(glow)
-text('SQUEAK lettering','SQUEAK!',(.7,.96,.85),.25,glow)
+ bpy.ops.mesh.primitive_torus_add(major_segments=24,minor_segments=6,location=(.45,1.0,.3+i*.12),major_radius=.22+i*.10,minor_radius=.025);ring=bpy.context.object;ring.name='yellow SQUEAK ring';ring.rotation_euler.x=math.pi/2;ring.data.materials.append(glow)
+ for f,hidden in ((1,False),(round(14*24)-1,False),(round(14*24),True)):
+  ring.hide_render=hidden;ring.keyframe_insert(data_path='hide_render',frame=f)
+squeak_label=text('SQUEAK lettering','SQUEAK!',(.7,.96,.85),.25,glow)
+for f,hidden in ((1,False),(round(14*24)-1,False),(round(14*24),True)):
+ squeak_label.hide_render=hidden;squeak_label.keyframe_insert(data_path='hide_render',frame=f)
 # Full-scale 7.5m armored truck + separate 0.35m pancake mesh.
 truck=parent('GOLD TRUCK 7.5 x 2.5 x 2.8',(3,7,0));box('teal armored body lower',(0,0,.7),(7.5,2.5,1.4),teal,parent=truck);box('teal armored body upper rear',(-1.5,0,2.05),(4.5,2.5,1.3),teal,parent=truck);box('teal armored cab roof',(2.25,0,2.74),(3.0,2.5,.12),teal,parent=truck)
 for x in (.8,3.65):
@@ -172,7 +177,10 @@ for i in range(15):
 for i in range(4):
  a=i*math.tau/4;obj=cyl('detached flying hubcap',(3+4*math.cos(a),7+4*math.sin(a),1.1),.33,.10,gold,rot=(math.pi/2,0,0));snap(obj,round(41.85*24),(.001,)*3,(1,)*3);key(obj,round(41.85*24)+8,rot=(math.pi/2,math.pi*2,0),easing='EXPO')
 # Fine ticket and piles of coins.
-box('hand-sized red 500 COINS ticket',(0,-.3,-.46),(.695,.07,.464),red,parent=sheriff['elbow_R']);text('500 COINS','500 COINS',(0,-.345,-.46),.13,white,sheriff['elbow_R'])
+ticket=box('hand-sized red 500 COINS ticket',(0,-.3,-.46),(.695,.07,.464),red,parent=sheriff['elbow_R']);ticket_label=text('500 COINS','500 COINS',(0,-.345,-.46),.13,white,sheriff['elbow_R'])
+for ticket_part in (ticket,ticket_label):
+ for f,hidden in ((1,True),(round(28*24)-1,True),(round(28*24),False),(round(32*24)-1,False),(round(32*24),True)):
+  ticket_part.hide_render=hidden;ticket_part.keyframe_insert(data_path='hide_render',frame=f)
 for i in range(14):cyl('shiny spilled coin',(1.5+(i%5)*.23,-1.7+(i//5)*.21,.08+i*.005),.12,.035,gold)
 for i in range(12):
  a=i*math.tau/12;dust=sph('white poof or impact dust',(3+math.cos(a)*4,7+math.sin(a)*4,.28),(.55,.42,.35),white);key(dust,round(41.85*24),scale=(.001,)*3);key(dust,round(41.85*24)+6,scale=(.55,.42,.35),easing='BACK')
@@ -244,7 +252,7 @@ shots=[
 (5.9,(8,6,1),(6,-6,.8),36),
 (7.25,(0,1,1.55),(1,-5,.15),40),
 (9.2,(0,1,1.4),(-3,-4,.3),40),
-(10.4,(0,1,.3),(1,-2.7,.35),65),
+(10.4,(0,1,.3),(2.4,-2.7,.35),65),
 (12.2,(0,1,.4),(-2,1,.5),50),
 (14.0,(3,0,1.25),(2.8,-4,0.8),52),
 (15.4,(0,0,1.25),(3.0,4.0,.55),52),
@@ -252,19 +260,22 @@ shots=[
 (19.5,(10.2,-6.3,1.5),(-4,-5,.3),35),
 (21.4,(10.5,-6.5,2.5),(-5,-7,.1),32),
 (23.5,(8,6,1),(6,-7,1),36),
-(25.5,(8,6,1),(-5,-6,.8),35),
+(25.5,(8,5.5,1.1),(4.5,0,.5),35),
 (27.5,(0,-1,1.0),(-3,-5,.6),40),
 (29.5,(0,-1,1.05),(-3,-5,.55),40),
-(31.6,(3,5.4,1.5),(-11.5,-19.4,.7),32),
-(33.5,(3,5.4,1.5),(-11.5,-19.4,.7),32),
-(35.4,(1,4,1.4),(-8,-9,.2),33),
+(31.6,(4.3,6.4,1.75),(2.73,-3.12,.15),35),
+(33.5,(4.3,6.4,1.75),(2.73,-3.12,.15),35),
+(35.4,(1.1,5.0,1.3),(-6.1,-3.3,.2),35),
 (37.3,(-1,2.8,1.2),(-3,-4,.7),50),
 (39.1,(0,0,1.4),(3,-4,.3),42),
 (40.0,(3,6,5),(-12,-20,1.0),27),
 (41.55,(3,6,5),(-12,-20,-3.7),28),
 (43.35,(3,6,5),(-12,-20,-3.7),28)]
 for i,(t,target,offset,lens) in enumerate(shots):
- bpy.ops.object.camera_add();cam=bpy.context.object;cam.name='Sunny shot %02d'%i;cam.location=Vector(target)+Vector(offset);cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=lens;cam['look_at']=target;marker=s.timeline_markers.new(cam.name,frame=max(1,round(t*FPS)+1));marker.camera=cam
+ bpy.ops.object.camera_add();cam=bpy.context.object;cam.name='Sunny shot %02d'%i;cam.location=Vector(target)+Vector(offset);cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=lens;cam['look_at']=target
+ if i==19:
+  initial=cam.location.copy();key(cam,round(35.4*FPS)+1,loc=initial);key(cam,round(37.3*FPS),loc=initial+Vector((.6,0,0)),easing='EXPO')
+ marker=s.timeline_markers.new(cam.name,frame=max(1,round(t*FPS)+1));marker.camera=cam
 s.camera=bpy.data.objects['Sunny shot 00']
 preview=[1.0,3.0,4.8,6.5,8.0,10.8,12.8,14.65,16.0,18.3,21.7,23.1,26.5,30.1,33.5,36.2,38.4,43.15]
 os.makedirs(args.output_dir,exist_ok=True);json.dump(preview,open(os.path.join(args.output_dir,'preview_times.json'),'w'))
