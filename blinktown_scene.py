@@ -1,0 +1,241 @@
+"""Blinktown Stage 1: one audio-timed sunset plaza, with isolated per-shot rigs/props.
+
+Run --check for the no-render preflight; preview chunks produce one of 18 shots.
+"""
+import argparse, json, math, os, random, sys, time
+from pathlib import Path
+import bpy, bmesh
+from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
+sys.path.insert(0, os.getcwd())
+from anim_engine import (build_r6_character, material, empty, key, set_expression,
+    apply_lip_sync, assert_no_character_overlap, isolate_shot_collections, assert_motion_alive)
+from asset_loader import load_glb, tint_glb_building
+
+p=argparse.ArgumentParser();p.add_argument('--mode',choices=['preview','full'],default='preview');p.add_argument('--chunk',type=int,choices=range(1,21));p.add_argument('--output-dir',default='build');p.add_argument('--check',action='store_true')
+a=p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+t=json.load(open('blinktown_timing.json'));rms=json.load(open('blinktown_audio_rms.json'))['frame_rms'];END=t['frame_end'];starts=t['shots'];preview=t['preview_frames'];FPS=24
+bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;s.frame_start=1;s.frame_end=END;s.render.fps=24;s.render.resolution_x=720;s.render.resolution_y=1280;s.render.resolution_percentage=50 if a.mode=='preview' else 100;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=3 if a.mode=='preview' else 4;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.05;s.cycles.max_bounces=2;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.use_spatial_splits=False;s.cycles.debug_bvh_type='STATIC_BVH';s.render.use_persistent_data=False;s.render.image_settings.file_format='PNG';s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast'
+s.use_nodes=True;cn=s.node_tree.nodes;cn.clear();inp=cn.new('CompositorNodeRLayers');hue=cn.new('CompositorNodeHueSat');hue.inputs['Saturation'].default_value=1.15;out=cn.new('CompositorNodeComposite');s.node_tree.links.new(inp.outputs['Image'],hue.inputs['Image']);s.node_tree.links.new(hue.outputs['Image'],out.inputs['Image'])
+world=bpy.data.worlds.new('Blinktown sunset gradient');s.world=world;world.use_nodes=True;n=world.node_tree.nodes;l=world.node_tree.links;bg=n.get('Background');bg.inputs['Strength'].default_value=.8;tex=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].color=(1,.55,.26,1);ramp.color_ramp.elements[1].color=(1,.85,.49,1);l.new(tex.outputs['Normal'],sep.inputs[0]);l.new(sep.outputs['Z'],ramp.inputs[0]);l.new(ramp.outputs[0],bg.inputs['Color'])
+bpy.ops.object.light_add(type='SUN',location=(0,0,15));sun=bpy.context.object;sun.name='Sunset sun';sun.data.energy=5;sun.data.color=(1,.65,.36);sun.rotation_euler=(.9,-.7,-.45)
+bpy.ops.object.light_add(type='AREA',location=(-6,-6,10));fill=bpy.context.object;fill.name='Cyan silver bounce';fill.data.energy=900;fill.data.color=(.43,.88,1);fill.data.shape='DISK';fill.data.size=12;fill.rotation_euler=(Vector((0,0,1))-fill.location).to_track_quat('-Z','Y').to_euler()
+
+def mat(name, color, metal=0, rough=.55, emission=0, alpha=1):
+ m=material(name,(*color,alpha));p=m.node_tree.nodes['Principled BSDF'];p.inputs['Metallic'].default_value=metal;p.inputs['Roughness'].default_value=rough
+ if emission:p.inputs['Emission Color'].default_value=(*color,1);p.inputs['Emission Strength'].default_value=emission
+ if alpha<1:p.inputs['Alpha'].default_value=alpha;m.surface_render_method='DITHERED'
+ return m
+sand=mat('ochre cobblestone',(.34,.19,.095));stone=mat('sandstone trim',(.72,.48,.25));terrain=mat('canyon earth',(.43,.17,.08));ink=mat('ink',(.015,.022,.04));white=mat('glowing white',(.92,.98,1),emission=1.8);cyan=mat('cyan glow',(.02,.85,1),emission=2);water=mat('fountain turquoise',(.015,.65,.78),metal=.3,rough=.2);gold=mat('gold',(.93,.58,.04),metal=.75,rough=.24);red=mat('alarm red',(.95,.015,.015),emission=1.6);silver=mat('cyan silver',(.42,.8,.85),metal=.85,rough=.18);glass=mat('mirror glass',(.42,.78,.85),metal=.35,rough=.12,alpha=.24);grey=mat('stone grey',(.48,.49,.51));purple=mat('bandit purple',(.26,.015,.48),metal=.35,rough=.18)
+# Shader grain and mortar for every angle, rather than a white test plane.
+nt=sand.node_tree;v=nt.nodes.new('ShaderNodeTexVoronoi');v.distance='EUCLIDEAN';v.feature='DISTANCE_TO_EDGE';v.inputs['Scale'].default_value=3.6;noise=nt.nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=75;bump=nt.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.32;bump.inputs['Distance'].default_value=.065;nt.links.new(v.outputs['Distance'],bump.inputs['Height']);nt.links.new(bump.outputs['Normal'],nt.nodes['Principled BSDF'].inputs['Normal'])
+
+def box(name,loc,dim,ma,parent=None):
+ mesh=bpy.data.meshes.new(name+' mesh');bm=bmesh.new();bmesh.ops.create_cube(bm,size=1)
+ for vert in bm.verts:vert.co.x*=dim[0];vert.co.y*=dim[1];vert.co.z*=dim[2]
+ bm.to_mesh(mesh);bm.free();o=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(o);o.parent=parent;o.location=loc;o.data.materials.append(ma);return o
+
+def sphere(name,loc,scale,ma,parent=None):
+ bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8);o=bpy.context.object;o.name=name;o.parent=parent;o.location=loc;o.scale=scale;o.data.materials.append(ma);return o
+
+def torus(name,loc,major,minor,ma,parent=None,rot=(0,0,0)):
+ bpy.ops.mesh.primitive_torus_add(major_segments=20,minor_segments=8,major_radius=major,minor_radius=minor);o=bpy.context.object;o.name=name;o.parent=parent;o.location=loc;o.rotation_euler=rot;o.data.materials.append(ma);return o
+
+def label(name,string,loc,size,ma,parent=None):
+ cu=bpy.data.curves.new(name,'FONT');cu.body=string;cu.align_x='CENTER';cu.align_y='CENTER';cu.size=size;ob=bpy.data.objects.new(name,cu);bpy.context.collection.objects.link(ob);ob.parent=parent;ob.location=loc;ob.rotation_euler=(math.pi/2,0,0);ob.data.materials.append(ma);return ob
+box('vast ochre plaza',(0,0,-.25),(100,100,.5),sand)
+for x in (-6.2,6.2):box('raised sandstone curb',(x,5,.13),(.35,32,.26),stone)
+for y in range(-8,16,2):
+ for x in (-5.4,5.4):box('patterned sandstone tile',(x,y,.015),(.8,.8,.03),stone)
+for i,(x,y) in enumerate([(-7,6),(7,6),(-7,13),(7,13)]):
+ root=load_glb('assets/'+('building_a.glb' if i%2==0 else 'building_b.glb'),(x,y,0),target_height=5.5,surface_z=.02,name='BLINKTOWN_BUILDING_%d'%i);tint_glb_building(root,['#D95D39','#F2B84B','#F4E3C1','#D95D39'][i],trim_color='#2EC4B6')
+for i in range(12):
+ angle=math.tau*i/12;sphere('desert canyon hill',(45*math.cos(angle),45*math.sin(angle),-.5),(13,11,5),terrain)
+# Distant permanent framing landmarks.
+for x in (-5.7,5.7):
+ box('plaza lamp pole',(x,4,1.5),(.15,.15,3),ink);sphere('street lamp eye',(x,4,3.1),(.3,.3,.3),white);sphere('street lamp cyan iris',(x,3.73,3.1),(.13,.06,.13),cyan)
+ box('framed wall mirror',(x,8,1.7),(1.0,.15,2.1),silver)
+
+shots=[];characters={};camera_by_shot={};motions=[];hero_checks=[]
+for i,start in enumerate(starts):
+ end=starts[i+1]-1 if i+1<len(starts) else END;coll=bpy.data.collections.new('SHOT_%02d'%(i+1));s.collection.children.link(coll);shots.append((coll,start,end));characters[i+1]=[]
+
+def move(o,sh):
+ for col in list(o.users_collection):col.objects.unlink(o)
+ shots[sh-1][0].objects.link(o);return o
+
+def group(sh,name,loc):return move(empty(name,loc=loc),sh)
+def B(sh,name,loc,dim,ma,parent=None):return move(box(name,loc,dim,ma,parent),sh)
+def S(sh,name,loc,scale,ma,parent=None):return move(sphere(name,loc,scale,ma,parent),sh)
+def T(sh,name,loc,major,minor,ma,parent=None,rot=(0,0,0)):return move(torus(name,loc,major,minor,ma,parent,rot),sh)
+def L(sh,name,string,loc,size,ma,parent=None):return move(label(name,string,loc,size,ma,parent),sh)
+angles=[-25,25,-25,25,-25,25,-25,25,-25,25,-25]
+def xy(sh,x,y,z=0):
+ ang=math.radians(angles[sh-1]);return (x*math.cos(ang)-y*math.sin(ang),x*math.sin(ang)+y*math.cos(ang),z)
+def local_group(sh,name,x=0,y=0,z=0):
+ o=group(sh,name,xy(sh,x,y,z));o.rotation_euler.z=math.radians(angles[sh-1]);return o
+
+def rig(sh,name,x,y,shirt,pants,hair=(.04,.025,.02,1),scale=.88,emotion='neutral'):
+ c=build_r6_character(name+'_S%02d'%sh,xy(sh,x,y,0),torso_color=shirt,limb_color=pants,hair_color=hair);c['root'].rotation_euler.z=math.radians(angles[sh-1]);c['root'].scale=(scale,)*3;c['face'].scale.x*=1.8;c['face'].scale.y*=1.8
+ for o in (c['root'],*list(c['root'].children_recursive)):move(o,sh)
+ characters[sh].append(c);set_expression(c,starts[sh-1],emotion)
+ start,end=shots[sh-1][1:];mid=(start+end)//2
+ key(c['arm_R'],start,rot=(0,0,0));key(c['arm_R'],mid,rot=(-.45,0,-.45));key(c['arm_R'],end,rot=(0,0,0));key(c['torso'],start,rot=(0,0,0));key(c['torso'],mid,rot=(.05,0,.09));key(c['torso'],end,rot=(0,0,0));motions.append(('shot %02d %s gesture'%(sh,name),c['arm_R'],start,end,'rotation'))
+ return c
+
+navy=(.025,.07,.22,1);blue=(.18,.43,.78,1);dark=(.04,.06,.1,1);skin=(.92,.66,.45,1);civil1=(.95,.35,.13,1);civil2=(.025,.66,.61,1);civil3=(.9,.68,.17,1)
+def decorate(sh,c,kind):
+ torso=c['torso'];head=c['head']
+ if kind=='thief':
+  for z in (-.34,-.16,.02,.20,.38):B(sh,'striped shirt',(0,-.255,z),(1.0,.03,.085),white,torso)
+  B(sh,'purple bandit mask',(0,-.379,.36),(.78,.025,.22),purple,head)
+  S(sh,'red money bag',(.45,.37,1.25),(.35,.28,.4),red,c['root'])
+ if kind in ('rookie','sheriff'):
+  B(sh,'gold star badge',(-.25,-.3,.18),(.26,.06,.27),gold,torso)
+  if kind=='sheriff':
+   B(sh,'sheriff hat brim',(0,0,.76),(1.2,1,.10),stone,head);B(sh,'sheriff hat crown',(0,0,.92),(.7,.65,.3),stone,head)
+  else:
+   for x in (-.25,0,.25):B(sh,'spiky hair',(x,0,.79),(.2,.42,.26),ink,head)
+ if kind=='guard':
+  for x in (-.23,.23):
+   g=T(sh,'oversized goggle rim',(x,-.455,.39),.22,.055,white,head,(math.pi/2,0,0));S(sh,'goggle lens',(x,-.47,.39),(.17,.035,.17),cyan,head)
+
+def bank(sh):
+ g=local_group(sh,'OPEN GOLD BANK VAULT',0,3.4,0)
+ B(sh,'bank left column',(-2,0,1.9),(.65,.6,3.8),stone,g);B(sh,'bank right column',(2,0,1.9),(.65,.6,3.8),stone,g);B(sh,'bank lintel',(0,0,3.7),(4.6,.7,.65),gold,g);interior=B(sh,'bank interior',(0,.32,1.6),(3.4,.25,2.7),ink,g)
+ for row in range(3):
+  for col in range(3):B(sh,'glowing stacked gold bars',((col-1)*.62,.06,.55+row*.35),(.55,.45,.27),gold,g)
+ B(sh,'swung vault door',(2.55,-.7,1.6),(.35,1.5,2.6),gold,g);T(sh,'round vault door wheel',(2.36,-1.0,1.6),.7,.08,silver,g,(0,math.pi/2,0))
+ L(sh,'bank title','BANK',(0,-.4,3.7),.38,ink,g)
+ return interior
+
+def lamp(sh,x):
+ g=local_group(sh,'eyeball streetlamp',x,1.8,0);B(sh,'lamp pole',(0,0,1.4),(.12,.12,2.8),ink,g);globe=S(sh,'eyeball globe',(0,0,3),(.27,.27,.27),white,g);S(sh,'cyan iris',(0,-.25,3),(.14,.05,.14),cyan,g);return globe
+
+def fountain(sh):
+ g=local_group(sh,'plaza fountain',1.3,2.8,0);B(sh,'fountain base',(0,0,.3),(2,1.6,.6),stone,g);B(sh,'cyan fountain water',(0,0,.64),(1.7,1.3,.12),water,g);B(sh,'fountain pillar',(0,0,1),(.3,.3,.8),stone,g);S(sh,'fountain top',(0,0,1.45),(.6,.55,.18),water,g);return g
+
+def flash(sh,x,y):
+ g=local_group(sh,'TELEPORT FLASH',x,y,.12);ring=T(sh,'cyan teleport ring',(0,0,0),.75,.08,cyan,g)
+ for i in range(8):
+  ang=math.tau*i/8;S(sh,'teleport spark',(.7*math.cos(ang),.7*math.sin(ang),.45),(.08,.08,.22),cyan,g)
+ return ring
+
+def giantmirror(sh,rookie):
+ # The prop travels with the rookie while remaining independently shot-isolated.
+ g=group(sh,'GIANT HANDHELD MIRROR',(0,0,0));g.parent=rookie['root'];g.location=(.8,-.72,1.5);g.scale=(1/.82,)*3
+ B(sh,'handheld mirror glass',(0,0,0),(1.15,.08,1.55),silver,g)
+ for x in (-.62,.62):B(sh,'mirror frame side',(x,-.03,0),(.10,.16,1.75),cyan,g)
+ for z in (-.84,.84):B(sh,'mirror frame top',(0,-.03,z),(1.34,.16,.1),cyan,g)
+ B(sh,'mirror handle',(0,0,-1.05),(.12,.16,.4),silver,g);return g
+
+# Each camera moves slowly on a different 50-degree side of the previous cut.
+for sh in range(1,12):
+ start,end=shots[sh-1][1:];ang=math.radians(angles[sh-1]);dist=14 if sh==6 else 11;loc=(dist*math.sin(ang),-dist*math.cos(ang),4.1);target=Vector((0,0,1.7));data=bpy.data.cameras.new('Blinktown camera %02d'%sh);data.lens=28;cam=bpy.data.objects.new(data.name,data);s.collection.objects.link(cam);cam.location=loc;cam.rotation_euler=(target-Vector(loc)).to_track_quat('-Z','Y').to_euler();key(cam,start,loc=loc);endloc=(loc[0]*.93,loc[1]*.93,loc[2]);key(cam,end,loc=endloc);mark=s.timeline_markers.new('CUT_%02d'%sh,frame=start);mark.camera=cam;camera_by_shot[sh]=cam
+
+def check_prop(sh,name,obj,frame):hero_checks.append((sh,name,obj,frame))
+# 01: teleport from plaza; 02: point to fountain.
+c1=rig(1,'CITIZEN_1',-1.4,0,civil1,dark);c2=rig(1,'CITIZEN_2',1.4,0,civil2,dark);eye=lamp(1,-2.8);lamp(1,2.8);ring=flash(1,-1.4,0);check_prop(1,'eyeball lamp',eye,preview[0]);check_prop(1,'teleport ring',ring,preview[1]);key(c1['head'],starts[0],rot=(0,0,0));key(c1['head'],starts[0]+48,rot=(0,0,.7));key(c2['head'],starts[0],rot=(0,0,0));key(c2['head'],starts[0]+48,rot=(0,0,-.7))
+tele=math.floor(3.44*24)+1
+for f,sc in [(1,1),(tele-1,1),(tele,.001)]:key(c1['root'],f,scale=(sc,)*3,easing='CONSTANT')
+for f,sc in [(1,.001),(tele-1,.001),(tele,1),(tele+10,.001)]:key(ring.parent,f,scale=(sc,)*3,easing='CONSTANT')
+c1=rig(2,'CITIZEN_1',-1.4,0,civil1,dark);c2=rig(2,'CITIZEN_2',1.4,-.4,civil2,dark);fount=fountain(2);ring2=flash(2,1.3,2.8);check_prop(2,'fountain',fount,preview[2]);check_prop(2,'teleport ring',ring2,preview[2]);key(c1['arm_R'],starts[1]+8,rot=(-1.2,0,-.4))
+tele2=math.floor(4.96*24)+1
+key(c1['root'],tele2-1,loc=xy(2,-1.4,0),easing='CONSTANT');key(c1['root'],tele2,loc=xy(2,1.3,2.8),easing='CONSTANT')
+for f,sc in [(starts[1],.001),(tele2-1,.001),(tele2,1),(tele2+12,.001)]:key(ring2.parent,f,scale=(sc,)*3,easing='CONSTANT')
+# 03: guards at bank, with onlookers/staring duel represented by two extra actors.
+g1=rig(3,'GUARD_1',-2.4,2.3,blue,dark);g2=rig(3,'GUARD_2',2.4,2.3,blue,dark);decorate(3,g1,'guard');decorate(3,g2,'guard');vault=bank(3);check_prop(3,'goggle guard one',g1['head'],preview[3]);check_prop(3,'goggle guard two',g2['head'],preview[3]);check_prop(3,'gold vault',vault,preview[3])
+c1=rig(3,'CITIZEN_1',-1.15,-.7,civil1,dark,emotion='angry');c2=rig(3,'CITIZEN_2',1.15,-.7,civil2,dark,emotion='angry');c1['root'].rotation_euler.z=math.radians(angles[2]+90);c2['root'].rotation_euler.z=math.radians(angles[2]-90);duel=math.floor(7.6*24)+1
+for c in (c1,c2):
+ for f,sc in [(starts[2],.001),(duel-1,.001),(duel,.88)]:key(c['root'],f,scale=(sc,)*3,easing='CONSTANT')
+for c in (g1,g2):
+ for f,sc in [(starts[2],.88),(duel-1,.88),(duel,.001)]:key(c['root'],f,scale=(sc,)*3,easing='CONSTANT')
+
+# 04: rotating mirror cube and sprint toward a visible open vault.
+sheriff=rig(4,'SHERIFF_RIG',-1.5,0,navy,dark,scale=.76);decorate(4,sheriff,'sheriff');thief=rig(4,'THIEF_RIG',1.5,0,(.1,.1,.12,1),dark,emotion='smug');decorate(4,thief,'thief');cube=local_group(4,'SPINNING MIRROR CUBE',-1.5,0,1.02);B(4,'translucent cube',(0,0,0),(1.9,1.9,1.9),glass,cube)
+for x in (-.95,.95):
+ for y in (-.95,.95):B(4,'cube corner',(x,y,0),(.055,.055,1.9),silver,cube)
+key(cube,starts[3],rot=(0,0,0));key(cube,starts[4]-1,rot=(0,0,math.tau));motions.append(('spinning mirror cube',cube,starts[3],starts[4]-1,'rotation'));
+for f in range(starts[3],starts[4],8):
+ for leg,sign in (('leg_L',1),('leg_R',-1)):key(thief[leg],f,rot=(sign*.65*math.sin((f-starts[3])*.3),0,0))
+key(thief['root'],starts[3],loc=xy(4,1.5,0));key(thief['root'],starts[4]-1,loc=xy(4,2.4,0));key(thief['torso'],starts[3]+8,rot=(.5,0,0));vault4=bank(4);check_prop(4,'spinning mirror cube',cube,preview[5]);check_prop(4,'gold vault',vault4,preview[6])
+# 05: the only thief dialogue and his shoulder-shaking laugh.
+thief=rig(5,'THIEF_RIG',-1.4,0,(.1,.1,.12,1),dark,emotion='smug');decorate(5,thief,'thief');rook=rig(5,'ROOKIE_RIG',1.4,0,blue,dark,scale=.82,emotion='panic');decorate(5,rook,'rookie');bank(5);win=t['dialogue_windows']['THIEF_RIG'];apply_lip_sync(thief,[(win['start_frame'],win['end_frame'])],frame_rms=rms)
+for f in range(math.floor(18.38*24)+1,math.ceil(19.34*24),4):key(thief['torso'],f,rot=(0,0,.22 if f%8<4 else -.22))
+# 06: three rising stone rule tablets and dust.
+c1=rig(6,'CITIZEN_1',-3.3,1,civil1,dark);c2=rig(6,'CITIZEN_2',3.3,1,civil2,dark)
+for j,x in enumerate((-2,0,2),1):
+ g=local_group(6,'RULE %d TABLET'%j,x,1.7,0);slab=B(6,'stone tablet %d'%j,(0,0,1.25),(1.4,.28,2.5),stone,g);L(6,'rule lettering %d'%j,'RULE %d'%j,(0,-.16,1.5),.28,ink,g);key(g,starts[5],loc=xy(6,x,1.7,-2.4));key(g,starts[5]+12,loc=xy(6,x,1.7,0),easing='BACK');check_prop(6,'RULE %d'%j,slab,preview[9])
+ for k in range(3):S(6,'dust puff',(x+(k-1)*.35,1.5,.22),(.25,.18,.17),stone)
+# 07: tense duel; characters face one another, at safe >=2m root spacing.
+c1=rig(7,'CITIZEN_1',-1.15,0,civil1,dark,emotion='angry');c2=rig(7,'CITIZEN_2',1.15,0,civil2,dark,emotion='angry');c1['root'].rotation_euler.z=math.radians(angles[6]+90);c2['root'].rotation_euler.z=math.radians(angles[6]-90);key(c1['head'],starts[6],rot=(0,0,0));key(c1['head'],starts[6]+8,rot=(0,0,.28));key(c1['head'],starts[6]+16,rot=(0,0,0))
+# 08: siren only in this collection, with keyed red light pulse.
+c1=rig(8,'CITIZEN_2',-1.4,0,civil2,dark,emotion='neutral');set_expression(c1,math.floor(27.82*24)+1,'panic');guard=rig(8,'GUARD_1',1.4,0,blue,dark);decorate(8,guard,'guard');bank(8);sir=local_group(8,'ALARM SIREN',0,3.4,4.15);dome=S(8,'red siren dome',(0,0,0),(.35,.35,.28),red,sir);B(8,'siren rotating highlight',(.2,0,.06),(.17,.09,.11),white,sir);key(sir,starts[7],rot=(0,0,0));key(sir,starts[8]-1,rot=(0,0,math.tau*2));bpy.ops.object.light_add(type='POINT',location=xy(8,0,2,3));alarm=bpy.context.object;alarm.name='SHOT_08 RED TOWN LIGHT';move(alarm,8);alarm.data.color=(1,.015,.015)
+for f,power in [(1,0),(math.floor(27.82*24),0),(math.floor(27.82*24)+1,500),(math.floor(28.10*24),50),(math.floor(28.36*24),500),(starts[8]-1,500),(starts[8],0)]:alarm.data.energy=power;alarm.data.keyframe_insert('energy',frame=f)
+check_prop(8,'red alarm dome',dome,preview[12]);check_prop(8,'red town light',alarm,preview[12])
+# 09: fully grey citizen with closed eyes.
+c3=rig(9,'CITIZEN_3',-1.4,0,civil3,dark,emotion='neutral');other=rig(9,'CITIZEN_1',1.4,0,civil1,dark,emotion='shock');freeze=math.floor(31.38*24)+1;set_expression(c3,freeze,'blink_closed')
+for ob in c3['root'].children_recursive:
+ if ob.type=='MESH' and ob is not c3['face']:
+  for m in ob.data.materials:
+   if m and m.use_nodes:
+    socket=m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'];before=tuple(socket.default_value);socket.keyframe_insert('default_value',frame=freeze-1);socket.default_value=(.48,.49,.51,1);socket.keyframe_insert('default_value',frame=freeze)
+for joint in ('torso','arm_R','arm_L','head'):
+ for f in (freeze,starts[9]-1):key(c3[joint],f,rot=(0,0,0),easing='CONSTANT')
+check_prop(9,'stone citizen',c3['head'],preview[14])
+# 10: rookie shoves a large mirror into a shocked thief, then the only rookie dialogue.
+rook=rig(10,'ROOKIE_RIG',-1.4,0,blue,dark,scale=.82,emotion='angry');decorate(10,rook,'rookie');thief=rig(10,'THIEF_RIG',1.4,0,(.1,.1,.12,1),dark,emotion='shock');decorate(10,thief,'thief');mir=giantmirror(10,rook);bank(10);win=t['dialogue_windows']['ROOKIE_RIG'];apply_lip_sync(rook,[(win['start_frame'],win['end_frame'])],frame_rms=rms)
+for f,x in [(starts[9],.8),(math.floor(35.42*24)+1,.8),(math.floor(35.75*24)+1,2.55),(starts[10]-1,2.55)]:key(mir,f,loc=(x,-.72,1.5),easing='LINEAR')
+for x,angle in ((-.22,-.2),(.22,.2)):
+ brow=B(10,'determined brow',(x,-.405,.60),(.35,.035,.07),ink,rook['head']);brow.rotation_euler.y=angle
+check_prop(10,'giant handheld mirror',mir,preview[15])
+# 11: three-character payoff, mirror and handcuffs.
+rook=rig(11,'ROOKIE_RIG',-2.5,0,blue,dark,scale=.82,emotion='happy');decorate(11,rook,'rookie');thief=rig(11,'THIEF_RIG',0,0,(.1,.1,.12,1),dark,emotion='shock');decorate(11,thief,'thief');sheriff=rig(11,'SHERIFF_RIG',2.5,0,navy,dark);decorate(11,sheriff,'sheriff');mir=giantmirror(11,rook);mir.location.x=2.1;cuffs=group(11,'SILVER HANDCUFFS',(0,0,0));cuffs.parent=sheriff['elbow_R'];cuffs.location=(0,-.15,-.45);T(11,'cuff loop one',(-.22,0,0),.22,.055,silver,cuffs,(math.pi/2,0,0));T(11,'cuff loop two',(.22,0,0),.22,.055,silver,cuffs,(math.pi/2,0,0));B(11,'cuff chain',(0,0,0),(.18,.06,.06),silver,cuffs);check_prop(11,'mirror payoff',mir,preview[17]);check_prop(11,'handcuffs',cuffs,preview[17]);key(sheriff['root'],starts[10],loc=xy(11,3.25,0));key(sheriff['root'],END,loc=xy(11,2.5,0));motions.append(('sheriff stomp',sheriff['root'],starts[10],END,'translation'))
+for f in range(starts[10],END+1,12):
+ for leg,sign in (('leg_L',1),('leg_R',-1)):key(sheriff[leg],f,rot=(sign*.35*math.sin((f-starts[10])*.16),0,0))
+# Dialogue/reaction close-ups are the only close cameras; the other performer remains staged nearby.
+extra_cameras={}
+for sh,at,x in ((5,math.floor(18.38*24)+1,1.4),(10,math.floor(37.8*24)+1,-1.4)):
+ loc=Vector(xy(sh,x,-4.6,2.2));target=Vector(xy(sh,x,0,1.55));data=bpy.data.cameras.new('dialogue reaction %02d'%sh);data.lens=38;cam=bpy.data.objects.new(data.name,data);s.collection.objects.link(cam);cam.location=loc;cam.rotation_euler=(target-loc).to_track_quat('-Z','Y').to_euler();extra_cameras[sh]=(at,cam);mark=s.timeline_markers.new('CLOSE_%02d'%sh,frame=at);mark.camera=cam
+
+
+isolate_shot_collections(s,shots)
+os.makedirs(a.output_dir,exist_ok=True);json.dump(t['preview_times'],open(os.path.join(a.output_dir,'preview_times.json'),'w'))
+def shot_for_frame(f):return max(i+1 for i,x in enumerate(starts) if x<=f)
+def prepare(f):
+ s.frame_set(f);sh=shot_for_frame(f);s.camera=extra_cameras[sh][1] if sh in extra_cameras and f>=extra_cameras[sh][0] else camera_by_shot[sh];bpy.context.view_layer.update()
+
+def assert_hero_props_visible():
+ for sh,name,obj,f in hero_checks:
+  prepare(f);assert obj.name in bpy.data.objects and shot_for_frame(f)==sh,(name,'missing or wrong shot',f)
+  assert not obj.hide_render and not shots[sh-1][0].hide_render,(name,'hidden',f)
+  if obj.type=='EMPTY':assert any(child.type in {'MESH','FONT','LIGHT'} for child in obj.children_recursive),(name,'empty prop')
+  point=obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world.translation
+  projected=world_to_camera_view(s,s.camera,point)
+  assert projected.z>0 and 0<=projected.x<=1 and 0<=projected.y<=1,(name,'outside camera frustum',f,tuple(projected))
+  print('HERO PROP IN FRUSTUM',name,f,flush=True)
+ required={'eyeball lamp','teleport ring','fountain','goggle guard one','goggle guard two','gold vault','spinning mirror cube','RULE 1','RULE 2','RULE 3','red alarm dome','red town light','stone citizen','giant handheld mirror','mirror payoff','handcuffs'}
+ assert required <= {name for _,name,_,_ in hero_checks},'missing hero prop validation'
+
+if a.check:
+ start=time.perf_counter()
+ for f in range(1,END+1):prepare(f);assert_no_character_overlap(characters[shot_for_frame(f)],min_dist=2.0)
+ print('ALL-FRAME ROOT SPACING OK',END,flush=True);assert_hero_props_visible();assert_motion_alive(s,motions,max_seconds=120)
+ for f in preview:
+  prepare(f);dg=bpy.context.evaluated_depsgraph_get();cam=s.camera.evaluated_get(dg);origin=cam.matrix_world.translation;assert origin.z>=1.6,('camera below ground',f)
+  # Raycast centre and eight image-plane directions for the first 1.5 metres.
+  for x,y in ((0,0),(-.32,-.55),(-.32,0),(-.32,.55),(0,-.55),(0,.55),(.32,-.55),(.32,0),(.32,.55)):
+   direction=cam.matrix_world.to_quaternion() @ Vector((x,y,-1)).normalized();hit,position,normal,face,obj,matrix=s.ray_cast(dg,origin,direction,distance=1.5)
+   assert not hit,('object within 1.5m of lens',f,obj.name if obj else None)
+  print('CAMERA RAY CLEAR',f,flush=True)
+ for coll,first,last in shots:
+  for f in (max(1,first-1),first,last,min(END,last+1)):
+   prepare(f);assert coll.hide_render == (not(first<=f<=last)),('shot collection leak',coll.name,f)
+ print('NO-RENDER PREFLIGHT PASSED %.2fs'%(time.perf_counter()-start),flush=True);sys.exit(0)
+if a.mode=='preview':
+ for i,f in enumerate(preview):
+  if a.chunk is None or i==a.chunk-1:
+   prepare(f);s.render.filepath=os.path.join(os.path.abspath(a.output_dir),f'shot_{i:02d}.png');bpy.ops.render.render(write_still=True)
+else:
+ first=(a.chunk-1)*END//20+1 if a.chunk else 1;last=a.chunk*END//20 if a.chunk else END
+ for f in range(first,last+1):prepare(f);s.render.filepath=os.path.join(os.path.abspath(a.output_dir),f'frame_{f:04d}.png');bpy.ops.render.render(write_still=True)

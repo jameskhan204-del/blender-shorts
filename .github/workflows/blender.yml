@@ -13,7 +13,7 @@ on:
         required: true
         default: pricetown
         type: choice
-        options: [pricetown, proof, sunnybrook]
+        options: [blinktown, pricetown, proof, sunnybrook]
       force_cpu:
         description: Skip Modal and use 20 CPU runners
         required: true
@@ -178,7 +178,11 @@ jobs:
               /tmp/blender/blender -b -t 2 --python-exit-code 1 "$@"
             }
           }
-          if [ "$MODE" = preview ] && [ "$SCENE" = pricetown ]; then
+          if [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
+            blender_with_retry -P blinktown_scene.py -- --mode preview --chunk "$CHUNK" --output-dir build
+          elif [ "$SCENE" = blinktown ]; then
+            echo "Blinktown is preview-only until approved" >&2; exit 1
+          elif [ "$MODE" = preview ] && [ "$SCENE" = pricetown ]; then
             blender_with_retry -P pricetown_scene.py -- --mode preview --chunk "$CHUNK" --output-dir build
           elif [ "$MODE" = full ] && [ "$SCENE" = pricetown ]; then
             blender_with_retry -P render_pricetown_full.py -- --mode full --chunk "$CHUNK" --output-dir build
@@ -224,7 +228,9 @@ jobs:
           SCENE: ${{ inputs.scene }}
           SKIP_AUDIO: ${{ inputs.skip_audio }}
         run: |
-          if [ "$MODE" = preview ] && [ "$SCENE" = pricetown ]; then
+          if [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
+            python3 make_blinktown_storyboard.py
+          elif [ "$MODE" = preview ] && [ "$SCENE" = pricetown ]; then
             python3 make_pricetown_storyboard.py
           elif [ "$MODE" = full ] && [ "$SCENE" = pricetown ]; then
             args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
