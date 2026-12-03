@@ -51,9 +51,17 @@ def lamp_area(loc,power,color,size=5):
  bpy.ops.object.light_add(type='AREA',location=loc);o=bpy.context.object;o.data.energy=power;o.data.color=color;o.data.size=size;return o
 def beam(name,a,b,width,m):
  a,b=Vector(a),Vector(b);o=box(name,(a+b)/2,(width,width,(a-b).length),m,.01);o.rotation_euler=(b-a).to_track_quat('Z','Y').to_euler();return o
+blueprint_ink=emit('cyan blueprint ink',(0,.28,.50),.6)
 def book(cx,cy,cz):
  box('sketchbook cover',(cx,cy,cz),(1.1,.82,.10),wood);box('ivory page left',(cx-.26,cy,cz+.06),(.5,.76,.045),cream);box('ivory page right',(cx+.26,cy,cz+.06),(.5,.76,.045),cream)
- for x in (-.37,-.12,.1,.32):box('drawn bridge line',(cx+x,cy,cz+.086),(.014,.62,.006),cyan,.001)
+ # Draw a visible miniature arched girder bridge, rather than generic ruled lines.
+ z=cz+.092;xs=[-.42+i*.14 for i in range(7)]
+ for dy in (-.12,.12):
+  for i in range(6):
+   x0,x1=xs[i],xs[i+1];y0=cy+dy+.10*math.sin(math.pi*(x0+.42)/.84);y1=cy+dy+.10*math.sin(math.pi*(x1+.42)/.84)
+   beam('drawn cyan ramp rail',(cx+x0,y0,z),(cx+x1,y1,z),.028,blueprint_ink)
+ for x in xs:
+  y=cy+.10*math.sin(math.pi*(x+.42)/.84);beam('drawn cyan bridge crossbeam',(cx+x,y-.12,z),(cx+x,y+.12,z),.022,blueprint_ink)
 
 def windows(cx,y,z):
  box('recess dark', (cx,y,z),(1.05,.18,1.6),black,.01);box('glass recessed',(cx,y-.11,z),(.84,.03,1.38),glass,.01)
