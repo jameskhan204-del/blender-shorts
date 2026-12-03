@@ -128,6 +128,9 @@ aim_character_at(rich,(-1.8,-.05,0));aim_character_at(friend,(-1.8,-.05,0));aim_
 for f in range(390,480,8):key(attic['arm_R'],f,rot=(-.8,.12,.06*math.sin(f)));key(attic['elbow_R'],f,rot=(-.5,0,0))
 # Drop on knees and mime the act of sketching.
 key(hero3['bounce'],719,loc=(0,0,0));key(hero3['bounce'],729,loc=(0,0,-.45));key(hero3['bounce'],802,loc=(0,0,-.45));key(hero3['bounce'],820,loc=(0,0,0))
+for side in ('L','R'):
+ key(hero3['leg_'+side],719,rot=(0,0,0));key(hero3['leg_'+side],729,rot=(-1.1,0,0));key(hero3['leg_'+side],802,rot=(-1.1,0,0));key(hero3['leg_'+side],820,rot=(0,0,0))
+ key(hero3['knee_'+side],719,rot=(0,0,0));key(hero3['knee_'+side],729,rot=(1.3,0,0));key(hero3['knee_'+side],802,rot=(1.3,0,0));key(hero3['knee_'+side],820,rot=(0,0,0))
 for f in range(735,790,6):key(hero3['arm_R'],f,rot=(-.9,.15,.1*math.sin(f)));key(hero3['elbow_R'],f,rot=(-.5,0,0))
 book(198,-2.9,.12)
 for c in (crowd1,crowd2):
@@ -140,10 +143,10 @@ shots=[
 (0,(-1.65,-.95,1.15),(0,-3.8,3.3),38),(2.0,(-1.65,-.95,1.15),(3,-2.2,2.6),38),(4.0,(-1.65,-.95,1.15),(-3,-2,2.4),38),
 (6.1,(2,.2,1.2),(3,-6,2.5),34),(8.2,(2,.2,1.2),(-4,-5,2.6),37),(10.3,(0,.2,1.35),(-5,2,3),36),
 (12.2,(1.3,.55,2.25),(-4,-2,1.0),58),(14.1,(1.3,.55,2.25),(-3,3,1),58),
-(16.2,(100,.55,1.6),(5,-3,2.3),42),(18.2,(100,.55,1.6),(-4,-3,2.3),42),
-(20.4,(197,2,1),(0,-9,11),29),(22.4,(197,2,1),(8,-6,8),32),(24.3,(193,0,1),(0,-8,3.6),35),(26.2,(193,0,1),(5,-5,2.8),35),
-(28,(192,4.5,1.6),(0,-5,2.7),40),(29.6,(198,-2,1),(-5,-3,3.2),36),(31.3,(198,-2,.5),(0,1.5,7),32),(32.9,(200,0,.5),(-6,-8,7),29),
-(34.4,(198,-2,1.8),(5,-3,1.5),48),(36.1,(201,0,.2),(-5,-5,-1.7),30),(38.0,(206,0,1),(-7,6,3),32),(39.8,(209,0,1),(5,-6,3),32)]
+(16.2,(99.55,.45,1.55),(5,-3,2.3),29),(18.2,(100,.55,1.6),(-4,-3,2.3),42),
+(20.4,(197,2,1),(0,-9,11),29),(22.4,(197,2,1),(8,-6,8),32),(24.3,(190.5,0,1.0),(0,-8,3.6),35),(26.2,(193,0,1),(5,-5,2.8),35),
+(28,(192,4.5,1.6),(0,5,2.7),40),(29.6,(198,-2,1),(-5,-3,3.2),36),(31.3,(198,-2.8,.3),(0,1.5,7),32),(32.9,(200,0,.5),(-6,-8,7),29),
+(34.4,(198,-2,1.8),(5,-3,1.5),48),(36.1,(199,0,1.1),(-5,-5,-.4),30),(38.0,(206,0,1),(-7,6,3),32),(39.8,(209,0,1),(5,-6,3),32)]
 for i,(t,target,offset,lens) in enumerate(shots):
  bpy.ops.object.camera_add();cam=bpy.context.object;cam.name='Shot_%02d'%i;cam.location=Vector(target)+Vector(offset);cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=lens
  start=max(1,round(t*FPS)+1);stop=round(shots[i+1][0]*FPS) if i+1<len(shots) else END
@@ -157,7 +160,7 @@ for i,(t,target,offset,lens) in enumerate(shots):
    m=fc.modifiers.new('NOISE');m.scale=21;m.strength=.008;m.phase=fc.array_index*17
  marker=s.timeline_markers.new(cam.name,frame=start);marker.camera=cam
 s.camera=bpy.data.objects['Shot_00']
-preview=[1.3,3.8,7.5,9.4,11.2,13.7,15.0,17.7,21.7,23.0,25.8,27.9,30.0,32.5,33.6,34.6,36.7,39.2]
+preview=[1.3,3.8,7.5,9.4,11.2,13.7,15.0,17.7,21.7,23.0,25.8,27.9,30.6,32.5,33.6,34.6,36.7,39.2]
 os.makedirs(args.output_dir,exist_ok=True)
 json.dump(preview,open(os.path.join(args.output_dir,'preview_times.json'),'w'))
 if args.validate_only:
