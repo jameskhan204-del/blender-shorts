@@ -207,16 +207,16 @@ for i,(a,b) in enumerate([((198,5,8),(199,5,6.3)),((199,5,6.3),(198.5,5,5.4)),((
 lamp_area((0,-4,8),1000,(1,.7,.4),8);lamp_area((100,-1,6),450,(1,.6,.22),5);lamp_area((200,-4,10),2500,(.5,.7,1),8)
 def area_aim(name,loc,target,power,color,size):
  bpy.ops.object.light_add(type='AREA',location=loc);o=bpy.context.object;o.name=name;o.data.energy=power;o.data.color=color;o.data.size=size;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler();return o
-area_aim('bus headlight bounce',(186,10,2.4),(185.5,6.2,1.0),1200,(1,.87,.58),4)
-area_aim('cool lightning rim',(184,3,5),(185.5,6.2,1),1200,(.35,.7,1),5)
+area_aim('bus headlight bounce',(177,11,2.4),(177,7,1.0),1200,(1,.87,.58),4)
+area_aim('cool lightning rim',(177,4,5),(177,7,1),1200,(.35,.7,1),5)
 bpy.ops.object.light_add(type='SUN',location=(0,0,12));sun=bpy.context.object;sun.rotation_euler=(.45,-.4,-.3);sun.data.energy=1.4;sun.data.color=(1,.72,.5)
 
 # Cast in distinct sets; separate rig instances never cross sets.
-hero=build_r6_character('HERO_PLAZA',(-1.8,-.05,0),skin=(.91,.65,.45,1),torso_color=(.03,.24,.48,1),limb_color=(.08,.10,.17,1));rich=build_r6_character('LEAD_RICH',(1.3,.55,0),skin=(.85,.58,.38,1),torso_color=(.64,.03,.10,1),hair_color=(.29,.16,.04,1));friend=build_r6_character('RICH_FRIEND',(3.0,1,0),skin=(.66,.42,.27,1),torso_color=(.3,.08,.45,1));attic=build_r6_character('HERO_ATTIC',(99.5,-.55,0),skin=(.91,.65,.45,1),torso_color=(.03,.24,.48,1));hero3=build_r6_character('HERO_RIG',(189,-4,0),skin=(.91,.65,.45,1),torso_color=(.03,.24,.48,1));crowd1=build_r6_character('BYSTANDER_A',(184,6.2,0),torso_color=(.48,.22,.05,1));crowd2=build_r6_character('BYSTANDER_B',(187,6.2,0),torso_color=(.12,.34,.19,1));chars=[hero,rich,friend,attic,hero3,crowd1,crowd2]
+hero=build_r6_character('HERO_PLAZA',(-1.8,-.05,0),skin=(.91,.65,.45,1),torso_color=(.03,.24,.48,1),limb_color=(.08,.10,.17,1));rich=build_r6_character('LEAD_RICH',(1.3,.55,0),skin=(.85,.58,.38,1),torso_color=(.64,.03,.10,1),hair_color=(.29,.16,.04,1));friend=build_r6_character('RICH_FRIEND',(3.0,1,0),skin=(.66,.42,.27,1),torso_color=(.3,.08,.45,1));attic=build_r6_character('HERO_ATTIC',(99.5,-.55,0),skin=(.91,.65,.45,1),torso_color=(.03,.24,.48,1));hero3=build_r6_character('HERO_RIG',(189,-4,0),skin=(.91,.65,.45,1),torso_color=(.03,.24,.48,1));crowd1=build_r6_character('BYSTANDER_A',(176,7,0),torso_color=(.48,.22,.05,1));crowd2=build_r6_character('BYSTANDER_B',(178,7,0),torso_color=(.12,.34,.19,1));chars=[hero,rich,friend,attic,hero3,crowd1,crowd2]
 for i,c in enumerate(chars):
  c['root'].scale=(.647,.647,.647)  # 2.63m R6 rig becomes approximately 1.70m tall
  apply_auto_blink(c,seed=i+3);anim_idle_breathe(c,1,END)
-aim_character_at(crowd1,(184,12,0));aim_character_at(crowd2,(187,12,0))
+aim_character_at(crowd1,(176,13,0));aim_character_at(crowd2,(178,13,0))
 # Closed-mouth emotions outside the only two dialogue windows.
 set_expression(rich,250,'smug');set_expression(hero3,650,'shock');set_expression(crowd1,650,'shock');set_expression(crowd2,650,'shock')
 apply_lip_sync(rich,[(304,363)]);apply_lip_sync(hero3,[(827,838)])
@@ -264,8 +264,8 @@ shots=[
 (12.2,(1.3,.55,1.44),(-3,-1.5,.30),58),(14.1,(1.3,.55,1.44),(-2.3,2.3,.30),58),
 (16.2,(99.6,.45,1.05),(4.5,-3,1.9),29),(18.2,(100,.55,1.05),(-4,-3,1.9),42),
 (20.4,(191,3,4),(0,-21,9),27),(22.4,(191,3,4),(16,-16,8),29),(24.3,(180,0,1.5),(0,-18,3),32),(26.2,(183,0,1.5),(8,-14,2),32),
-(28,(185.5,6.2,1.0),(0,7,1.4),40),(29.6,(190.5,-4,.6),(-4,-4,1.6),36),(31.3,(191.1,-4,.25),(-2.3,-2.5,1.3),35),(32.9,(200,0,.5),(-9,-20,8),28),
-(34.4,(190.5,-4,1.05),(3.5,-3,.6),48),(36.1,(199,0,1.1),(-8,-15,-.5),30),(38.0,(204,0,1.4),(-11,16,3),30),(39.8,(214,0,1.4),(7,-16,3),30)]
+(28,(177,7,1.0),(0,7,1.4),40),(29.6,(190.5,-4,.6),(-3,2,1.0),42),(31.3,(191.1,-4,.25),(-1.9,1.2,1.3),45),(32.9,(200,0,.5),(-9,-20,8),28),
+(34.4,(190.5,-4,1.05),(3.5,-3,.6),48),(36.1,(197.5,0,1.3),(-10,-18,-.3),24),(38.0,(206,0,1.4),(-10,-12,3),30),(39.8,(214,0,1.4),(7,-16,3),30)]
 for i,(t,target,offset,lens) in enumerate(shots):
  bpy.ops.object.camera_add();cam=bpy.context.object;cam.name='Shot_%02d'%i;cam.location=Vector(target)+Vector(offset);cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=lens
  start=max(1,round(t*FPS)+1);stop=round(shots[i+1][0]*FPS) if i+1<len(shots) else END
