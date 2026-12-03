@@ -63,3 +63,38 @@ def load_glb(filepath, location=(0, 0, 0), rotation_z=0.0, target_height=None,
     root['asset_source'] = os.path.basename(path)
     root['asset_meshes'] = len(meshes)
     return root
+
+
+def tint_glb_building(root_obj, wall_color, trim_color=None):
+    """Recolor only light neutral texels on an imported building's atlas.
+
+    Dark roofs/trim and blue glass are preserved. Duplicate material and image
+    datablocks first: tinting one instance must never recolor other assets.
+    Colors may be #RRGGBB strings or sRGB triples.
+    """
+    import numpy as np
+    def rgb(value):
+        if isinstance(value,str):
+            value=value.lstrip('#')
+            if len(value)!=6:raise ValueError('Expected #RRGGBB color')
+            return tuple(int(value[i:i+2],16)/255 for i in (0,2,4))
+        return tuple(value[:3])
+    tint=rgb(wall_color);edited=0
+    for obj in root_obj.children_recursive:
+        if obj.type!='MESH':continue
+        for i,source in enumerate(obj.data.materials):
+            if not source or not source.use_nodes:continue
+            cloned=source.copy();obj.data.materials[i]=cloned
+            for node in cloned.node_tree.nodes:
+                if node.type!='TEX_IMAGE' or not node.image:continue
+                image=node.image.copy();node.image=image
+                pixels=np.empty(image.size[0]*image.size[1]*4,dtype=np.float32);image.pixels.foreach_get(pixels);rgba=pixels.reshape(-1,4);c=rgba[:,:3]
+                mask=(c.min(axis=1)>.70)&((c.max(axis=1)-c.min(axis=1))<.12)
+                light=np.clip(c.mean(axis=1)[mask],.75,1.0);c[mask]=light[:,None]*np.asarray(tint)[None,:]
+                if trim_color is not None:
+                    trim=rgb(trim_color);m=(c.min(axis=1)>.38)&(c.max(axis=1)<.62)&((c.max(axis=1)-c.min(axis=1))<.05)
+                    c[m]=np.asarray(trim)[None,:]
+                image.pixels.foreach_set(pixels);image.update();image.pack();edited+=1
+    if not edited:raise ValueError('No textured building material to tint: '+root_obj.name)
+    root_obj['tinted_wall_color']=str(wall_color)
+    return root_obj

@@ -25,14 +25,17 @@ def create_foley(path):
         w.writeframes(b''.join(struct.pack('<h',max(-32767,min(32767,round(v*32767)))) for v in samples))
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--frames',required=True);p.add_argument('--output',required=True);p.add_argument('--ffmpeg',default='ffmpeg');p.add_argument('--ffprobe',default='ffprobe');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--frames',required=True);p.add_argument('--output',required=True);p.add_argument('--ffmpeg',default='ffmpeg');p.add_argument('--ffprobe',default='ffprobe');p.add_argument('--skip-audio',action='store_true');a=p.parse_args()
     frames=Path(a.frames).resolve(); files=sorted(frames.glob('frame_*.png'))
     expected=[f'frame_{i:04d}.png' for i in range(1,EXPECTED+1)]
     if [f.name for f in files]!=expected:raise SystemExit('Incomplete or incorrectly numbered frame sequence')
     if any(f.stat().st_size==0 for f in files):raise SystemExit('Empty frame detected')
-    if not Path('Roblox.mp3').is_file() or not Path('captions.ass').is_file():raise SystemExit('Missing source audio or captions')
+    if not a.skip_audio and (not Path('Roblox.mp3').is_file() or not Path('captions.ass').is_file()):raise SystemExit('Missing source audio or captions')
     out=Path(a.output).resolve();out.parent.mkdir(parents=True,exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='foley-') as temp:
+    if a.skip_audio:
+        run([a.ffmpeg,'-v','error','-y','-framerate',str(FPS),'-start_number','1','-i',frames/'frame_%04d.png','-an','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',out])
+    else:
+      with tempfile.TemporaryDirectory(prefix='foley-') as temp:
         foley=Path(temp)/'foley.wav';create_foley(foley)
         # amix preserves narration timing and volume; foley is -30 dB before mixing.
         run([a.ffmpeg,'-v','error','-y','-framerate',str(FPS),'-start_number','1','-i',frames/'frame_%04d.png','-i','Roblox.mp3','-i',foley,
@@ -40,7 +43,7 @@ def main():
              '-vf','ass=captions.ass','-map','0:v:0','-map','[a]','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',out])
     info=json.loads(subprocess.check_output([a.ffprobe,'-v','error','-count_frames','-show_entries','stream=codec_type,width,height,nb_read_frames,avg_frame_rate','-of','json',str(out)]))
     v=next((x for x in info['streams'] if x['codec_type']=='video'),None)
-    if not v or (v['width'],v['height'])!=(720,1280) or int(v.get('nb_read_frames',0))!=EXPECTED or v['avg_frame_rate']!='24/1' or not any(x['codec_type']=='audio' for x in info['streams']):raise SystemExit('Encoded video validation failed')
+    if not v or (v['width'],v['height'])!=(720,1280) or int(v.get('nb_read_frames',0))!=EXPECTED or v['avg_frame_rate']!='24/1' or (any(x['codec_type']=='audio' for x in info['streams']) == a.skip_audio):raise SystemExit('Encoded video validation failed')
     if out.stat().st_size==0:raise SystemExit('Empty video')
-    print('Verified',out,EXPECTED,'frames, 720x1280, 24 fps, audio present')
+    print('Verified',out,EXPECTED,'frames, 720x1280, 24 fps,', 'silent' if a.skip_audio else 'audio present')
 if __name__=='__main__':main()

@@ -28,28 +28,29 @@ def _face_images():
     """Rasterize simple vector shapes at 1024²; alpha outside marks is transparent."""
     import numpy as np
     if bpy.data.images.get('R6Face_neutral'):return {n:bpy.data.images['R6Face_'+n] for n in EXPRESSIONS}
-    y,x=np.mgrid[0:1024,0:1024];x=(x-512)/512;y=(y-512)/512
+    y,x=np.mgrid[0:1024,0:1024];x=(x-512)/(512*1.8);y=(y-512)/(512*1.8)
     def ellipse(cx,cy,rx,ry):return ((x-cx)/rx)**2+((y-cy)/ry)**2<=1
     imgs={}
     for name in EXPRESSIONS:
-        rgba=np.zeros((1024,1024,4),dtype=np.float32);black=np.zeros((1024,1024),dtype=bool);white=np.zeros_like(black);blue=np.zeros_like(black)
+        rgba=np.zeros((1024,1024,4),dtype=np.float32);black=np.zeros((1024,1024),dtype=bool);white=np.zeros_like(black);blue=np.zeros_like(black);rose=np.zeros_like(black)
+        for cx in (-.43,.43):rose|=ellipse(cx,-.08,.095,.05)
         for cx in (-.34,.34):
             if name=='blink_closed':black|=ellipse(cx,.22,.15,.026)
             else:
                 ry=.24 if name in ('panic','shock') else .17
-                white|=ellipse(cx,.22,.17,ry);black|=ellipse(cx,.20,.092,ry*.72)
+                white|=ellipse(cx,.22,.17,ry);black|=ellipse(cx,.22,.19,ry+.025)&~ellipse(cx,.22,.17,ry);black|=ellipse(cx,.20,.092,ry*.72)
                 white|=ellipse(cx-.027,.26,.027,.042)
                 slope = (.25 if cx<0 else -.25) if name=='angry' else (-.16 if cx<0 else .16) if name in ('shock','panic') else 0
                 brow_y = .51 if name in ('shock','panic') else .46
-                black|=(abs(y-(brow_y+slope*(x-cx)))<.033)&(abs(x-cx)<.18)
+                black|=(abs(y-(brow_y+slope*(x-cx)))<.048)&(abs(x-cx)<.18)
                 if name=='crying':blue|=ellipse(cx,-.05,.055,.16)
-        if name=='talk_open':black|=ellipse(0,-.30,.15,.12)
+        if name in ('talk_open','shock','panic'):black|=ellipse(0,-.30,.15,.12)
         elif name=='talk_mid':black|=ellipse(0,-.30,.16,.055)
         elif name in ('happy','smug'):
             black|=(abs(y-(-.24+0.35*x*x))<.028)&(abs(x)<.27)
         elif name=='crying':black|=(abs(y-(-.33-0.35*x*x))<.026)&(abs(x)<.20)
         else:black|=ellipse(0,-.30,.16,.025)
-        rgba[white]=[1,1,1,1];rgba[black]=[.018,.009,.014,1];rgba[blue]=[.03,.48,1,1]
+        rgba[rose]=[1,.18,.26,1];rgba[white]=[1,1,1,1];rgba[black]=[.018,.009,.014,1];rgba[blue]=[.03,.48,1,1]
         if name!='blink_closed':
             for cx in (-.34,.34):rgba[ellipse(cx-.027,.26,.035,.045)]=[1,1,1,1]
         image=bpy.data.images.new('R6Face_'+name,width=1024,height=1024,alpha=True);image.pixels.foreach_set(rgba.ravel());image.pack();imgs[name]=image
@@ -151,7 +152,7 @@ def apply_lip_sync(c,dialogue_windows,audio_path=None,frame_rms=None):
 
 def anim_idle_breathe(c,start,end):
     for f in range(start,end+1,8):
-        t=(f-start)/8;key(c['torso'],f,rot=(.015*math.sin(t),.025*math.sin(t*.7),.018*math.sin(t*.5)));key(c['head'],f,rot=(.015*math.sin(t*.8),.02*math.cos(t*.7),.015*math.sin(t*.5)))
+        t=(f-start)/8;key(c['torso'],f,rot=(.025*math.sin(t),.025*math.sin(t*.7),.035*math.sin(t*.5)));key(c['head'],f,rot=(.015*math.sin(t*.8),.02*math.cos(t*.7),.015*math.sin(t*.5)));key(c['bounce'],f,loc=(0,0,.015*(1+math.sin(t))))
 
 def aim_character_at(c,target,frame=None):
     root=c['root'];origin=root.location; dx=target[0]-origin.x;dy=target[1]-origin.y
@@ -174,7 +175,7 @@ def anim_walk_cycle(c,start,end,steps=24,move_to=None):
             if math.hypot(dest[0]-pos[0],dest[1]-pos[1])>1e-8:
                 root.rotation_euler.z=math.atan2(dest[0]-pos[0],-(dest[1]-pos[1]));root.keyframe_insert(data_path='rotation_euler',index=2,frame=start)
     for f in range(start,end+1,steps//4):
-        t=(f-start)*2*math.pi/steps;key(c['torso'],f,rot=(.12,0,.025*math.sin(t)));key(c['bounce'],f,loc=(0,0,.045*(1-math.cos(2*t))))
+        t=(f-start)*2*math.pi/steps;key(c['torso'],f,rot=(math.radians(6),0,math.radians(8)*math.sin(t)));key(c['bounce'],f,loc=(0,0,.045*(1-math.cos(2*t))))
         for side,sign in [('L',1),('R',-1)]:
             key(c['leg_'+side],f,rot=(sign*.55*math.sin(t),0,0));key(c['arm_'+side],f,rot=(-sign*.5*math.sin(t),0,0));key(c['knee_'+side],f,rot=(max(0,-sign*math.sin(t))*.65,0,0));key(c['elbow_'+side],f,rot=(-.2,0,0))
     for n in ('arm_L','arm_R','leg_L','leg_R','knee_L','knee_R','elbow_L','elbow_R'):key(c[n],end,rot=(0,0,0))
@@ -187,10 +188,13 @@ def anim_talk_gestures(c,windows):
         for n in ('arm_R','elbow_R','head'):key(c[n],b+1,rot=(0,0,0))
 
 def anim_shock_jump(c,start):
-    for f,z in [(start,0),(start+4,.34),(start+8,.45),(start+13,0)]:key(c['bounce'],f,loc=(0,0,z),easing='BACK' if f==start+4 else 'BEZIER')
+    """Crouch, spring, arch and land with a visible squash."""
+    for f,z in [(start,0),(start+3,-.06),(start+7,.28),(start+10,.42),(start+16,0),(start+18,-.03),(start+21,0)]:
+        key(c['bounce'],f,loc=(0,0,z),easing='BEZIER')
+    for f,angle in [(start,0),(start+3,math.radians(10)),(start+10,math.radians(-12)),(start+18,math.radians(8)),(start+21,0)]:key(c['torso'],f,rot=(angle,0,0))
     for side,sgn in [('L',-1),('R',1)]:
-        key(c['arm_'+side],start-1,rot=(0,0,0));key(c['elbow_'+side],start-1,rot=(0,0,0))
-        key(c['arm_'+side],start+4,rot=(0,-sgn*2.2,0),easing='BACK');key(c['elbow_'+side],start+4,rot=(-.35,0,0))
+        key(c['arm_'+side],start,rot=(0,0,0),easing='BACK');key(c['arm_'+side],start+7,rot=(0,-sgn*2.2,0));key(c['elbow_'+side],start+7,rot=(-.35,0,0))
+        key(c['knee_'+side],start+3,rot=(.3,0,0));key(c['knee_'+side],start+10,rot=(0,0,0));key(c['knee_'+side],start+18,rot=(.25,0,0));key(c['knee_'+side],start+21,rot=(0,0,0))
     set_expression(c,start,'shock')
 
 def anim_panic_headgrab(c,start,end):
@@ -200,7 +204,11 @@ def anim_panic_headgrab(c,start,end):
     set_expression(c,start,'panic')
 
 def anim_point_accuse(c,start,end):
-    key(c['arm_R'],start,rot=(-1.25,0,-.2));key(c['elbow_R'],start,rot=(-.1,0,0));key(c['arm_R'],end,rot=(0,0,0));key(c['elbow_R'],end,rot=(0,0,0))
+    if end<start+9:raise ValueError('Point needs 8-frame anticipation')
+    key(c['torso'],start,rot=(0,0,0),easing='BACK');key(c['torso'],start+8,rot=(math.radians(12),0,math.radians(-18)))
+    key(c['torso'],end-8,rot=(math.radians(12),0,math.radians(-18)));key(c['torso'],end,rot=(0,0,0))
+    key(c['arm_R'],start,rot=(0,0,0),easing='BACK');key(c['arm_R'],start+8,rot=(-1.25,0,-.2));key(c['arm_R'],end-8,rot=(-1.25,0,-.2));key(c['arm_R'],end,rot=(0,0,0))
+    key(c['elbow_R'],start,rot=(0,0,0));key(c['elbow_R'],start+8,rot=(-.1,0,0));key(c['elbow_R'],end,rot=(0,0,0))
 
 def anim_lean_inspect(c,start,end):
     key(c['torso'],start,rot=(.3,0,.12));key(c['head'],start,rot=(-.18,0,-.12));key(c['torso'],end,rot=(0,0,0));key(c['head'],end,rot=(0,0,0))
@@ -258,7 +266,7 @@ def attach_to_hand(character, prop, offset=(0,0,0)):
     return socket
 
 
-def anim_throw_arc(prop, first, last, target, peak_z, spin=2*math.pi):
+def anim_throw_arc(prop, first, last, target, peak_z, spin=2*math.pi, character=None):
     """Key an exact 3D quadratic trajectory at each frame in world space.
 
     Parent may continue to move: compensate using its evaluated inverse so the
@@ -266,6 +274,14 @@ def anim_throw_arc(prop, first, last, target, peak_z, spin=2*math.pi):
     """
     if last<=first:raise ValueError('throw duration must be positive')
     scene=bpy.context.scene;original=scene.frame_current
+    if character is not None:
+        # Six frames back, six forward to release.
+        key(character['torso'],first-12,rot=(0,0,0));key(character['torso'],first-6,rot=(math.radians(-14),0,math.radians(25)),easing='BACK');key(character['torso'],first,rot=(math.radians(18),0,math.radians(-25)))
+        key(character['bounce'],first-12,loc=(0,0,0));key(character['bounce'],first-6,loc=(0,0,-.045));key(character['bounce'],first,loc=(0,0,0))
+        for side in ('L','R'):
+            key(character['knee_'+side],first-12,rot=(0,0,0));key(character['knee_'+side],first-6,rot=(.28,0,0));key(character['knee_'+side],first,rot=(0,0,0))
+        key(character['arm_R'],first-12,rot=(.7,0,.2));key(character['arm_R'],first-6,rot=(.9,0,.25),easing='BACK');key(character['arm_R'],first,rot=(-1.3,0,-.2))
+        key(character['elbow_R'],first-12,rot=(-1,0,0));key(character['elbow_R'],first-6,rot=(-1.0,0,0));key(character['elbow_R'],first,rot=(-.12,0,0))
     scene.frame_set(first);bpy.context.view_layer.update();start=prop.matrix_world.translation.copy();target=Vector(target)
     if peak_z<=max(start.z,target.z):raise ValueError('peak_z must exceed endpoints')
     for f in range(first,last+1):
@@ -312,3 +328,76 @@ def assert_motion_alive(scene, commands, max_seconds=1.0):
     print('MOTION CHECK evaluated %d frames in %.3fs'%(len(frames),elapsed),flush=True)
     if elapsed>max_seconds:raise TimeoutError('Motion check exceeded %.2fs budget: %.3fs'%(max_seconds,elapsed))
     return elapsed
+
+
+def _camera_segment_hits_box(start, end, obj):
+    """Segment vs evaluated object's oriented bounding box, including interior."""
+    inv=obj.matrix_world.inverted_safe();a=inv@start;b=inv@end;d=b-a
+    corners=[Vector(v) for v in obj.bound_box]
+    lo=[min(v[i] for v in corners) for i in range(3)];hi=[max(v[i] for v in corners) for i in range(3)]
+    t0,t1=0.0,1.0
+    for i in range(3):
+        if abs(d[i])<1e-8:
+            if a[i]<lo[i] or a[i]>hi[i]:return False
+        else:
+            u=(lo[i]-a[i])/d[i];v=(hi[i]-a[i])/d[i]
+            t0=max(t0,min(u,v));t1=min(t1,max(u,v))
+            if t0>t1:return False
+    return t1>=0 and t0<=1
+
+
+def validate_camera_clearance(camera, target, frame_start, frame_end, obstacles, samples=5):
+    """Check evaluated camera/target and all specified mesh OBBs at sample frames."""
+    scene=bpy.context.scene;original=scene.frame_current
+    for f in sorted(set(frame_start+(frame_end-frame_start)*i//(samples-1) for i in range(samples))):
+        scene.frame_set(f);bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get()
+        cam=camera.evaluated_get(dg);tar=target.evaluated_get(dg);origin=cam.matrix_world.translation;dest=tar.matrix_world.translation
+        if origin.z<.55:raise ValueError('Camera below 0.55m: %s frame %d'%(camera.name,f))
+        for obj in obstacles:
+            if obj.type=='MESH' and _camera_segment_hits_box(origin,dest,obj.evaluated_get(dg)):
+                raise ValueError('Camera blocked: %s frame %d by %s'%(camera.name,f,obj.name))
+    scene.frame_set(original)
+    print('CAMERA CLEAR',camera.name,'frames',frame_start,frame_end,'sampled',samples,flush=True)
+
+
+def set_camera_preset(preset, target_rig, frame_start, frame_end, punch_in=0.0, obstacles=None, prop_target=None):
+    """Deterministic rig-relative camera, locked by TRACK_TO, with clearance checks.
+
+    target_rig is a build_r6_character dictionary. Placement uses the root world position/facing at the cut, then stays locked;
+    user-provided obstacles are mesh objects.
+    """
+    config={
+      'CLOSE_FACE':(50,1.8,35,1.8,'head'),
+      'MED_3_4':(35,3.2,35,1.25,'chest'),
+      'OTS_LEFT':(35,3.1,165,1.8,'head'),
+      'LOW_HERO':(28,3.5,35,.75,'head'),
+      'WIDE_ESTAB':(28,7.5,35,1.9,'chest')}
+    if preset not in config:raise ValueError('Unknown camera preset '+str(preset))
+    lens,distance,angle,height,which=config[preset]
+    if not (0<=punch_in<distance-.5):raise ValueError('Invalid punch_in')
+    root=target_rig['root'];scene=bpy.context.scene;scene.frame_set(frame_start);bpy.context.view_layer.update();position=root.matrix_world.translation.copy();rotation=root.matrix_world.to_quaternion()
+    keyname='head_target' if which=='head' else 'chest_target'
+    if keyname not in target_rig:
+        target_rig[keyname]=empty(root.name+('_Head_Target' if which=='head' else '_Chest_Target'),target_rig['head' if which=='head' else 'torso'],(0,0,.34 if which=='head' else 0))
+    target=prop_target if preset=='OTS_LEFT' and prop_target is not None else target_rig[keyname];data=bpy.data.cameras.new(preset);cam=bpy.data.objects.new(preset,data);bpy.context.scene.collection.objects.link(cam);data.lens=lens
+    rad=math.radians(angle)
+    def offset(dist):
+        horizontal=rotation @ Vector((-dist*math.sin(rad),-dist*math.cos(rad),0));return (position.x+horizontal.x,position.y+horizontal.y,height)
+    key(cam,frame_start,loc=offset(distance));key(cam,frame_end,loc=offset(distance-punch_in))
+    con=cam.constraints.new('TRACK_TO');con.target=target;con.track_axis='TRACK_NEGATIVE_Z';con.up_axis='UP_Y'
+    marker=bpy.context.scene.timeline_markers.new(preset,frame=frame_start);marker.camera=cam
+    validate_camera_clearance(cam,target,frame_start,frame_end,obstacles or [])
+    return cam
+
+
+def setup_roblox_daylight(scene):
+    """Set deterministic sky gradient and punchy compositor; lights stay caller-owned."""
+    world=bpy.data.worlds.new('Roblox daylight gradient');world.use_nodes=True;scene.world=world
+    nodes=world.node_tree.nodes;links=world.node_tree.links;bg=nodes.get('Background');bg.inputs['Strength'].default_value=.8
+    tex=nodes.new('ShaderNodeTexCoord');sep=nodes.new('ShaderNodeSeparateXYZ');r=nodes.new('ShaderNodeValToRGB')
+    def srgb(hexvalue):
+        return tuple((c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4) for c in (int(hexvalue[i:i+2],16)/255 for i in (0,2,4)))+(1,)
+    r.color_ramp.elements[0].position=.0;r.color_ramp.elements[0].color=srgb('2E8BFF');r.color_ramp.elements[1].position=.55;r.color_ramp.elements[1].color=srgb('CBEAFF')
+    links.new(tex.outputs['Normal'],sep.inputs[0]);links.new(sep.outputs['Z'],r.inputs[0]);links.new(r.outputs[0],bg.inputs['Color'])
+    scene.use_nodes=True;nodes=scene.node_tree.nodes;nodes.clear();layers=nodes.new('CompositorNodeRLayers');sat=nodes.new('CompositorNodeHueSat');sat.inputs['Saturation'].default_value=1.15
+    bc=nodes.new('CompositorNodeBrightContrast');bc.inputs['Bright'].default_value=.015;bc.inputs['Contrast'].default_value=.04;out=nodes.new('CompositorNodeComposite');links=scene.node_tree.links;links.new(layers.outputs['Image'],sat.inputs['Image']);links.new(sat.outputs['Image'],bc.inputs['Image']);links.new(bc.outputs['Image'],out.inputs['Image'])

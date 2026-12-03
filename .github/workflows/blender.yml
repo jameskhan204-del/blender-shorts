@@ -19,6 +19,11 @@ on:
         required: true
         default: true
         type: boolean
+      skip_audio:
+        description: Produce silent video without story audio or captions
+        required: true
+        default: false
+        type: boolean
 permissions:
   contents: read
 concurrency:
@@ -164,20 +169,24 @@ jobs:
         env:
           MODE: ${{ inputs.mode }}
           SCENE: ${{ inputs.scene }}
+          SKIP_AUDIO: ${{ inputs.skip_audio }}
         run: |
           if [ "$MODE" = animatic ]; then
-            python3 encode_animatic.py --scene "$SCENE" --frames build
+            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
+            python3 encode_animatic.py --scene "$SCENE" --frames build "${args[@]}"
           elif [ "$MODE" = motion_test ]; then
             python3 -c 'from pathlib import Path; assert sorted(x.name for x in Path("build").glob("frame_*.png")) == [f"frame_{i:04d}.png" for i in range(1,193)]'
             ffmpeg -v error -y -framerate 24 -start_number 1 -i build/frame_%04d.png -frames:v 192 -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart build/test_motion.mp4
             ffprobe -v error -count_frames -show_entries stream=width,height,avg_frame_rate,nb_read_frames -of json build/test_motion.mp4 | python3 -c 'import json,sys; x=json.load(sys.stdin)["streams"][0]; assert (x["width"],x["height"],x["avg_frame_rate"],x["nb_read_frames"]) == (720,1280,"24/1","192")'
           else
-            python3 encode_short.py --frames build --output build/final_short.mp4
+            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
+            python3 encode_short.py --frames build --output build/final_short.mp4 "${args[@]}"
           fi
       - uses: actions/upload-artifact@v4
         with:
           name: render-output
           path: |
+            build/proof_test_v2.mp4
             build/animatic.mp4
             build/proof_test.mp4
             build/final_short.mp4
