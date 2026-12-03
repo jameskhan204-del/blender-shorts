@@ -1,0 +1,734 @@
+[
+  {
+    "word": "In",
+    "start": 0.0,
+    "end": 0.22,
+    "probability": 0.07733379304409027
+  },
+  {
+    "word": "Sunnybrook,",
+    "start": 0.22,
+    "end": 0.68,
+    "probability": 0.9609304368495941
+  },
+  {
+    "word": "whatever",
+    "start": 1.16,
+    "end": 1.18,
+    "probability": 0.9726526737213135
+  },
+  {
+    "word": "you",
+    "start": 1.18,
+    "end": 1.4,
+    "probability": 0.9986006617546082
+  },
+  {
+    "word": "secretly",
+    "start": 1.4,
+    "end": 1.74,
+    "probability": 0.9978727102279663
+  },
+  {
+    "word": "fear",
+    "start": 1.74,
+    "end": 2.1,
+    "probability": 0.9985766410827637
+  },
+  {
+    "word": "spawns",
+    "start": 2.1,
+    "end": 2.38,
+    "probability": 0.9494465589523315
+  },
+  {
+    "word": "10",
+    "start": 2.38,
+    "end": 2.8,
+    "probability": 0.598657488822937
+  },
+  {
+    "word": "feet",
+    "start": 2.8,
+    "end": 3.06,
+    "probability": 0.9760372638702393
+  },
+  {
+    "word": "behind",
+    "start": 3.06,
+    "end": 3.38,
+    "probability": 0.9988728165626526
+  },
+  {
+    "word": "your",
+    "start": 3.38,
+    "end": 3.54,
+    "probability": 0.9977108240127563
+  },
+  {
+    "word": "back.",
+    "start": 3.54,
+    "end": 3.82,
+    "probability": 0.99955815076828
+  },
+  {
+    "word": "Kids",
+    "start": 4.34,
+    "end": 4.42,
+    "probability": 0.9884449243545532
+  },
+  {
+    "word": "accidentally",
+    "start": 4.42,
+    "end": 4.92,
+    "probability": 0.9392765164375305
+  },
+  {
+    "word": "spawn",
+    "start": 4.92,
+    "end": 5.32,
+    "probability": 0.8345257043838501
+  },
+  {
+    "word": "giant",
+    "start": 5.32,
+    "end": 5.74,
+    "probability": 0.9581277966499329
+  },
+  {
+    "word": "broccoli",
+    "start": 5.74,
+    "end": 6.18,
+    "probability": 0.9930647015571594
+  },
+  {
+    "word": "and",
+    "start": 6.18,
+    "end": 6.38,
+    "probability": 0.8316176533699036
+  },
+  {
+    "word": "spiders.",
+    "start": 6.38,
+    "end": 6.72,
+    "probability": 0.9990897178649902
+  },
+  {
+    "word": "Everyone",
+    "start": 7.32,
+    "end": 7.56,
+    "probability": 0.9948408007621765
+  },
+  {
+    "word": "expected",
+    "start": 7.56,
+    "end": 7.96,
+    "probability": 0.9976053237915039
+  },
+  {
+    "word": "the",
+    "start": 7.96,
+    "end": 8.2,
+    "probability": 0.9923126101493835
+  },
+  {
+    "word": "muscular",
+    "start": 8.2,
+    "end": 8.56,
+    "probability": 0.8481888175010681
+  },
+  {
+    "word": "sheriff",
+    "start": 8.56,
+    "end": 8.9,
+    "probability": 0.924663245677948
+  },
+  {
+    "word": "to",
+    "start": 8.9,
+    "end": 9.1,
+    "probability": 0.9991581439971924
+  },
+  {
+    "word": "spawn",
+    "start": 9.1,
+    "end": 9.36,
+    "probability": 0.9968414306640625
+  },
+  {
+    "word": "a",
+    "start": 9.36,
+    "end": 9.48,
+    "probability": 0.999030590057373
+  },
+  {
+    "word": "monster.",
+    "start": 9.48,
+    "end": 9.88,
+    "probability": 0.9989508390426636
+  },
+  {
+    "word": "Until",
+    "start": 10.32,
+    "end": 10.6,
+    "probability": 0.9849141240119934
+  },
+  {
+    "word": "a",
+    "start": 10.6,
+    "end": 10.78,
+    "probability": 0.9954903721809387
+  },
+  {
+    "word": "tiny",
+    "start": 10.78,
+    "end": 11.14,
+    "probability": 0.9982563853263855
+  },
+  {
+    "word": "pink",
+    "start": 11.14,
+    "end": 11.56,
+    "probability": 0.8185482621192932
+  },
+  {
+    "word": "rubber",
+    "start": 11.56,
+    "end": 11.94,
+    "probability": 0.9850586652755737
+  },
+  {
+    "word": "ducky",
+    "start": 11.94,
+    "end": 12.4,
+    "probability": 0.942040354013443
+  },
+  {
+    "word": "squeaked",
+    "start": 12.4,
+    "end": 13.06,
+    "probability": 0.964385062456131
+  },
+  {
+    "word": "behind",
+    "start": 13.06,
+    "end": 13.34,
+    "probability": 0.9992577433586121
+  },
+  {
+    "word": "his",
+    "start": 13.34,
+    "end": 13.5,
+    "probability": 0.9915874600410461
+  },
+  {
+    "word": "boots.",
+    "start": 13.5,
+    "end": 13.82,
+    "probability": 0.9993846416473389
+  },
+  {
+    "word": "Nice",
+    "start": 14.34,
+    "end": 14.5,
+    "probability": 0.3386790454387665
+  },
+  {
+    "word": "ducky,",
+    "start": 14.5,
+    "end": 14.88,
+    "probability": 0.976491779088974
+  },
+  {
+    "word": "sheriff.",
+    "start": 15.0,
+    "end": 15.24,
+    "probability": 0.6673121452331543
+  },
+  {
+    "word": "The",
+    "start": 15.62,
+    "end": 16.2,
+    "probability": 0.8360100984573364
+  },
+  {
+    "word": "mayor",
+    "start": 16.2,
+    "end": 16.42,
+    "probability": 0.8608579635620117
+  },
+  {
+    "word": "laughed.",
+    "start": 16.42,
+    "end": 16.78,
+    "probability": 0.9967526197433472
+  },
+  {
+    "word": "Three",
+    "start": 17.42,
+    "end": 17.56,
+    "probability": 0.5729451179504395
+  },
+  {
+    "word": "strict",
+    "start": 17.56,
+    "end": 18.0,
+    "probability": 0.9954776167869568
+  },
+  {
+    "word": "rules",
+    "start": 18.0,
+    "end": 18.38,
+    "probability": 0.9994245767593384
+  },
+  {
+    "word": "keep",
+    "start": 18.38,
+    "end": 18.7,
+    "probability": 0.9925784468650818
+  },
+  {
+    "word": "this",
+    "start": 18.7,
+    "end": 18.92,
+    "probability": 0.9976937174797058
+  },
+  {
+    "word": "town",
+    "start": 18.92,
+    "end": 19.18,
+    "probability": 0.9992614388465881
+  },
+  {
+    "word": "safe.",
+    "start": 19.18,
+    "end": 19.62,
+    "probability": 0.9992326498031616
+  },
+  {
+    "word": "Rule",
+    "start": 20.14,
+    "end": 20.22,
+    "probability": 0.9911098480224609
+  },
+  {
+    "word": "one,",
+    "start": 20.22,
+    "end": 20.56,
+    "probability": 0.8077194690704346
+  },
+  {
+    "word": "never",
+    "start": 21.06,
+    "end": 21.2,
+    "probability": 0.9961813688278198
+  },
+  {
+    "word": "look",
+    "start": 21.2,
+    "end": 21.46,
+    "probability": 0.9988003969192505
+  },
+  {
+    "word": "at",
+    "start": 21.46,
+    "end": 21.56,
+    "probability": 0.9992867112159729
+  },
+  {
+    "word": "your",
+    "start": 21.56,
+    "end": 21.7,
+    "probability": 0.998607337474823
+  },
+  {
+    "word": "fear",
+    "start": 21.7,
+    "end": 21.98,
+    "probability": 0.9987475872039795
+  },
+  {
+    "word": "or",
+    "start": 21.98,
+    "end": 22.26,
+    "probability": 0.44840094447135925
+  },
+  {
+    "word": "it",
+    "start": 22.26,
+    "end": 22.4,
+    "probability": 0.9971935153007507
+  },
+  {
+    "word": "grows",
+    "start": 22.4,
+    "end": 22.6,
+    "probability": 0.998620867729187
+  },
+  {
+    "word": "10",
+    "start": 22.6,
+    "end": 22.98,
+    "probability": 0.8420770168304443
+  },
+  {
+    "word": "times",
+    "start": 22.98,
+    "end": 23.38,
+    "probability": 0.9964558482170105
+  },
+  {
+    "word": "bigger.",
+    "start": 23.38,
+    "end": 23.76,
+    "probability": 0.9992827773094177
+  },
+  {
+    "word": "Rule",
+    "start": 24.28,
+    "end": 24.4,
+    "probability": 0.9913640022277832
+  },
+  {
+    "word": "two,",
+    "start": 24.4,
+    "end": 24.78,
+    "probability": 0.9913226366043091
+  },
+  {
+    "word": "laugh",
+    "start": 25.34,
+    "end": 25.48,
+    "probability": 0.9966099858283997
+  },
+  {
+    "word": "and",
+    "start": 25.48,
+    "end": 25.86,
+    "probability": 0.7231729626655579
+  },
+  {
+    "word": "your",
+    "start": 25.86,
+    "end": 26.0,
+    "probability": 0.9920077323913574
+  },
+  {
+    "word": "fear",
+    "start": 26.0,
+    "end": 26.26,
+    "probability": 0.9986972212791443
+  },
+  {
+    "word": "pops",
+    "start": 26.26,
+    "end": 26.58,
+    "probability": 0.9945302605628967
+  },
+  {
+    "word": "like",
+    "start": 26.58,
+    "end": 26.84,
+    "probability": 0.9989622831344604
+  },
+  {
+    "word": "a",
+    "start": 26.84,
+    "end": 26.96,
+    "probability": 0.9975245594978333
+  },
+  {
+    "word": "bubble.",
+    "start": 26.96,
+    "end": 27.16,
+    "probability": 0.9995558857917786
+  },
+  {
+    "word": "Rule",
+    "start": 27.16,
+    "end": 27.94,
+    "probability": 0.2841878831386566
+  },
+  {
+    "word": "three,",
+    "start": 27.94,
+    "end": 28.36,
+    "probability": 0.25844845175743103
+  },
+  {
+    "word": "giant",
+    "start": 29.1,
+    "end": 29.1,
+    "probability": 0.8172970414161682
+  },
+  {
+    "word": "fears",
+    "start": 29.1,
+    "end": 29.46,
+    "probability": 0.9659516215324402
+  },
+  {
+    "word": "cost",
+    "start": 29.46,
+    "end": 29.72,
+    "probability": 0.9930137991905212
+  },
+  {
+    "word": "a",
+    "start": 29.72,
+    "end": 29.92,
+    "probability": 0.9578571319580078
+  },
+  {
+    "word": "500",
+    "start": 29.92,
+    "end": 30.4,
+    "probability": 0.835696280002594
+  },
+  {
+    "word": "coin",
+    "start": 30.4,
+    "end": 30.82,
+    "probability": 0.9393503665924072
+  },
+  {
+    "word": "fine.",
+    "start": 30.82,
+    "end": 31.32,
+    "probability": 0.9966824650764465
+  },
+  {
+    "word": "When",
+    "start": 32.3,
+    "end": 32.32,
+    "probability": 0.6054521799087524
+  },
+  {
+    "word": "the",
+    "start": 32.32,
+    "end": 32.46,
+    "probability": 0.9888373613357544
+  },
+  {
+    "word": "blindfolded",
+    "start": 32.46,
+    "end": 33.06,
+    "probability": 0.9582966764767965
+  },
+  {
+    "word": "mayor",
+    "start": 33.06,
+    "end": 33.28,
+    "probability": 0.7139856219291687
+  },
+  {
+    "word": "tried",
+    "start": 33.28,
+    "end": 33.6,
+    "probability": 0.9964750409126282
+  },
+  {
+    "word": "stealing",
+    "start": 33.6,
+    "end": 34.02,
+    "probability": 0.9944456815719604
+  },
+  {
+    "word": "the",
+    "start": 34.02,
+    "end": 34.2,
+    "probability": 0.9950902462005615
+  },
+  {
+    "word": "town",
+    "start": 34.2,
+    "end": 34.46,
+    "probability": 0.9424580335617065
+  },
+  {
+    "word": "gold",
+    "start": 34.46,
+    "end": 34.78,
+    "probability": 0.9831441044807434
+  },
+  {
+    "word": "truck,",
+    "start": 34.78,
+    "end": 35.14,
+    "probability": 0.9776010513305664
+  },
+  {
+    "word": "I",
+    "start": 35.42,
+    "end": 35.58,
+    "probability": 0.996692419052124
+  },
+  {
+    "word": "tossed",
+    "start": 35.58,
+    "end": 35.82,
+    "probability": 0.9971433281898499
+  },
+  {
+    "word": "a",
+    "start": 35.82,
+    "end": 36.02,
+    "probability": 0.9940548539161682
+  },
+  {
+    "word": "rubber",
+    "start": 36.02,
+    "end": 36.26,
+    "probability": 0.9989423155784607
+  },
+  {
+    "word": "ducky",
+    "start": 36.26,
+    "end": 36.58,
+    "probability": 0.9775692820549011
+  },
+  {
+    "word": "onto",
+    "start": 36.58,
+    "end": 36.82,
+    "probability": 0.9387022256851196
+  },
+  {
+    "word": "his",
+    "start": 36.82,
+    "end": 37.0,
+    "probability": 0.996729850769043
+  },
+  {
+    "word": "hood",
+    "start": 37.0,
+    "end": 37.22,
+    "probability": 0.9976563453674316
+  },
+  {
+    "word": "and",
+    "start": 37.22,
+    "end": 37.36,
+    "probability": 0.941494345664978
+  },
+  {
+    "word": "yelled,",
+    "start": 37.36,
+    "end": 37.58,
+    "probability": 0.9967040419578552
+  },
+  {
+    "word": "Look",
+    "start": 38.02,
+    "end": 38.1,
+    "probability": 0.030672885477542877
+  },
+  {
+    "word": "behind",
+    "start": 38.1,
+    "end": 38.48,
+    "probability": 0.9759130477905273
+  },
+  {
+    "word": "you.",
+    "start": 38.48,
+    "end": 38.84,
+    "probability": 0.9986909031867981
+  },
+  {
+    "word": "The",
+    "start": 39.18,
+    "end": 39.36,
+    "probability": 0.9906662106513977
+  },
+  {
+    "word": "sheriff",
+    "start": 39.36,
+    "end": 39.62,
+    "probability": 0.8925851583480835
+  },
+  {
+    "word": "spun",
+    "start": 39.62,
+    "end": 40.02,
+    "probability": 0.9985752105712891
+  },
+  {
+    "word": "around",
+    "start": 40.02,
+    "end": 40.4,
+    "probability": 0.9976425766944885
+  },
+  {
+    "word": "and",
+    "start": 40.4,
+    "end": 40.84,
+    "probability": 0.9451311826705933
+  },
+  {
+    "word": "spawned",
+    "start": 40.84,
+    "end": 41.18,
+    "probability": 0.9875160455703735
+  },
+  {
+    "word": "a",
+    "start": 41.18,
+    "end": 41.4,
+    "probability": 0.9929613471031189
+  },
+  {
+    "word": "cuzzapock.",
+    "start": 41.4,
+    "end": 42.38,
+    "probability": 0.59697525203228
+  },
+  {
+    "word": "50",
+    "start": 42.68,
+    "end": 43.14,
+    "probability": 0.9018629789352417
+  },
+  {
+    "word": "foot",
+    "start": 43.14,
+    "end": 43.44,
+    "probability": 0.6489347815513611
+  },
+  {
+    "word": "ducky",
+    "start": 43.44,
+    "end": 43.98,
+    "probability": 0.9896022975444794
+  },
+  {
+    "word": "that",
+    "start": 43.98,
+    "end": 44.4,
+    "probability": 0.9225620031356812
+  },
+  {
+    "word": "crushed",
+    "start": 44.4,
+    "end": 44.74,
+    "probability": 0.9803024530410767
+  },
+  {
+    "word": "the",
+    "start": 44.74,
+    "end": 45.02,
+    "probability": 0.9987239241600037
+  },
+  {
+    "word": "truck",
+    "start": 45.02,
+    "end": 45.28,
+    "probability": 0.9988031387329102
+  },
+  {
+    "word": "flat.",
+    "start": 45.28,
+    "end": 45.72,
+    "probability": 0.9974931478500366
+  }
+]

@@ -4,7 +4,7 @@ import argparse, json, math, os, random, shutil, struct, subprocess, tempfile, w
 from pathlib import Path
 
 FPS=24
-EXPECTED=992
+EXPECTED=json.loads(Path('sunny_timing.json').read_text())['frame_end']
 
 def run(command):
     print('+', ' '.join(str(x) for x in command), flush=True)

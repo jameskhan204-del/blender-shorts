@@ -1,0 +1,16 @@
+{
+  "duration_seconds": 46.210612,
+  "fps": 24,
+  "frame_end": 1109,
+  "dialogue_windows": {
+    "MAYOR_RIG": [
+      345,
+      366
+    ],
+    "HERO_RIG": [
+      913,
+      933
+    ]
+  },
+  "whisper_model": "faster-whisper small.en; word timestamps are automatic estimates"
+}
