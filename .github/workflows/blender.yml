@@ -129,16 +129,26 @@ jobs:
           SCENE: ${{ inputs.scene }}
         run: |
           mkdir -p build
+          # Retry only this matrix job; other chunks and their artifacts remain intact.
+          blender_with_retry() {
+            /tmp/blender/blender -b -t 4 --python-exit-code 1 "$@" || {
+              status=$?
+              echo "Chunk $CHUNK failed with status $status at -t 4; retrying at -t 2."
+              # Discard partial output from this job before rendering the chunk again.
+              rm -f build/frame_*.png build/shot_*.png build/preview_times.json
+              /tmp/blender/blender -b -t 2 --python-exit-code 1 "$@"
+            }
+          }
           if [ "$MODE" = preview ] && [ "$SCENE" = pricetown ]; then
-            /tmp/blender/blender -b -t 4 --python-exit-code 1 -P pricetown_scene.py -- --mode preview --chunk "$CHUNK" --output-dir build
+            blender_with_retry -P pricetown_scene.py -- --mode preview --chunk "$CHUNK" --output-dir build
           elif [ "$MODE" = full ] && [ "$SCENE" = pricetown ]; then
-            /tmp/blender/blender -b -t 4 --python-exit-code 1 -P render_pricetown_full.py -- --mode full --chunk "$CHUNK" --output-dir build
+            blender_with_retry -P render_pricetown_full.py -- --mode full --chunk "$CHUNK" --output-dir build
           elif [ "$MODE" = motion_test ]; then
-            /tmp/blender/blender -b -t 4 --python-exit-code 1 -P test_anim_engine.py -- --chunk "$CHUNK" --output-dir build
+            blender_with_retry -P test_anim_engine.py -- --chunk "$CHUNK" --output-dir build
           elif [ "$MODE" = animatic ] && [ "$SCENE" = proof ]; then
-            /tmp/blender/blender -b -t 4 --python-exit-code 1 -P proof_scene.py -- --mode animatic --chunk "$CHUNK" --output-dir build
+            blender_with_retry -P proof_scene.py -- --mode animatic --chunk "$CHUNK" --output-dir build
           else
-            /tmp/blender/blender -b -t 4 --python-exit-code 1 -P sunnybrook_scene.py -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
+            blender_with_retry -P sunnybrook_scene.py -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
           fi
       - uses: actions/upload-artifact@v4
         with:
