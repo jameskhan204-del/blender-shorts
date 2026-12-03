@@ -1,0 +1,86 @@
+name: Pricetown failed-chunk recovery
+on:
+  workflow_dispatch:
+    inputs:
+      original_run:
+        description: Original full render run ID
+        required: true
+        type: string
+      failed_chunks:
+        description: JSON list of chunks confirmed to have segfaulted
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(inputs.failed_chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: blender-cache
+        with:
+          path: /tmp/blender
+          key: blender-4.2.3-${{ runner.os }}-${{ runner.arch }}
+      - name: Download Blender on cache miss
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xf /tmp/blender.tar.xz -C /tmp
+          mv /tmp/blender-4.2.3-linux-x64 /tmp/blender
+      - name: Retry previously segfaulted chunk at two threads
+        env:
+          CHUNK: ${{ matrix.chunk }}
+        run: |
+          mkdir -p build
+          set +e
+          /tmp/blender/blender -b -t 2 --python-exit-code 1 -P render_pricetown_full.py -- --mode full --chunk "$CHUNK" --output-dir build
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            echo "Two-thread retry failed ($status); retrying this chunk at one thread"
+            rm -f build/frame_*.png
+            /tmp/blender/blender -b -t 1 --python-exit-code 1 -P render_pricetown_full.py -- --mode full --chunk "$CHUNK" --output-dir build
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retry-chunk-${{ matrix.chunk }}
+          path: build/frame_*.png
+          if-no-files-found: error
+  merge:
+    needs: retry
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.original_run }}
+          pattern: cpu-chunk-*
+          path: build
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: retry-chunk-*
+          path: build
+          merge-multiple: true
+      - name: Install FFmpeg
+        run: |
+          mkdir -p /tmp/ffmpeg
+          curl -fsSL --retry 3 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
+          tar -xf /tmp/ffmpeg.tar.xz -C /tmp/ffmpeg --strip-components=1
+          echo /tmp/ffmpeg >> "$GITHUB_PATH"
+      - name: Merge and validate Pricetown
+        run: python3 encode_pricetown_full.py --frames build --output build/final_short.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-output
+          path: build/final_short.mp4
+          if-no-files-found: error
