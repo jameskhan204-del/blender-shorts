@@ -15,15 +15,15 @@ bpy.ops.object.light_add(type='SUN',location=(0,0,15));sun=bpy.context.object;su
 bpy.ops.object.light_add(type='AREA',location=(-4,-8,12));fill=bpy.context.object;fill.data.energy=900;fill.data.shape='DISK';fill.data.size=12;fill.rotation_euler=(Vector((0,0,0))-fill.location).to_track_quat('-Z','Y').to_euler()
 def block(name,loc,dim,color):
  bpy.ops.mesh.primitive_cube_add(size=1,location=loc);o=bpy.context.object;o.name=name;o.dimensions=dim;o.data.materials.append(material(name+' material',(*color,1)));return o
-block('street',(0,0,-.10),(34,18,.2),(.18,.23,.3));block('sidewalk',(0,-2,-.035),(34,3,.07),(.68,.70,.67));block('pavement',(0,5,-.045),(34,3,.09),(.66,.67,.64))
+block('street',(0,0,-.18),(34,18,.2),(.18,.23,.3));block('sidewalk',(0,-2,-.035),(34,3,.07),(.68,.70,.67));block('pavement',(0,5,-.045),(34,3,.09),(.66,.67,.64))
 for x in range(-15,16,3):block('sidewalk line',(x,-2,.003),(.04,2.9,.008),(.47,.5,.48))
-for x in range(-15,16,4):block('street lane stripe',(x,1.3,.004),(2,.12,.009),(1,.92,.67))
+for x in range(-15,16,4):block('street lane stripe',(x,1.3,-.075),(2,.12,.009),(1,.92,.67))
 # GLBs are real imported Kenney models; failures are fatal.
 for name,x in [('building_a.glb',-7),('building_b.glb',-1.5),('shop.glb',4.0),('building_a.glb',9.5)]:load_glb('assets/'+name,(x,7,0),target_height=5.2,surface_z=0,name=name)
 for x in (-11,-4.5,2.5,10):load_glb('assets/tree.glb',(x,4.2,0),target_height=3.4,surface_z=0,name='street tree')
 for x in (-9,7):load_glb('assets/hydrant_or_lamp.glb',(x,3.9,0),target_height=3.7,surface_z=0,name='street lamp')
 load_glb('assets/crate_or_bench.glb',(-7,3.8,0),target_height=.9,surface_z=0,name='bench')
-car=load_glb('assets/car.glb',(2.3,.3,0),target_height=1.35,surface_z=0,name='parked car')
+car=load_glb('assets/car.glb',(2.3,.3,0),target_height=1.35,surface_z=-.08,name='parked car')
 for x,y,z in [(-8,8,9),(-2,11,10),(6,10,8),(13,12,10)]:
  for dx,dy,dz in [(-.8,0,0),(0,.1,.25),(.85,0,0)]:
   bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=6,location=(x+dx,y+dy,z+dz));o=bpy.context.object;o.name='chunky white cloud';o.scale=(1.2,.7,.38);o.data.materials.append(material('cloud',(.95,.98,1,1)));smooth_by_angle(o)
@@ -52,7 +52,7 @@ def in_shot(o,n):
 # Throw ball stays on the socket, with world-space parabolic key compensation.
 bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12);ball=bpy.context.object;ball.name='glowing thrown ball';ball.scale=(.18,)*3;ball.data.materials.append(material('ball',(.95,.52,.04,1)));bs=ball.data.materials[0].node_tree.nodes['Principled BSDF'];bs.inputs['Emission Color'].default_value=(1,.3,.02,1);bs.inputs['Emission Strength'].default_value=2;smooth_by_angle(ball);in_shot(ball,3);attach_to_hand(hero,ball,(0,-.12,0))
 # Place impact on the side of the hood nearest the Hero; coordinates are scene units.
-impact=(2.0,-.6,.92);anim_throw_arc(ball,133,159,impact,2.85,spin=4*math.pi);anim_throw_arc(ball,159,171,(.95,-.85,.30),1.65,spin=2*math.pi)
+impact=(2.0,-.6,.84);anim_throw_arc(ball,133,159,impact,2.85,spin=4*math.pi);anim_throw_arc(ball,159,171,(.95,-.85,.30),1.65,spin=2*math.pi)
 bpy.ops.mesh.primitive_torus_add(major_segments=32,minor_segments=8,major_radius=.45,minor_radius=.035,location=(impact[0],impact[1],impact[2]-.14));ring=bpy.context.object;ring.name='bright hood impact ring';ring.data.materials.append(material('impact yellow',(1,.75,.04,1)));ring.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value=(1,.7,.03,1);ring.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=4;in_shot(ring,3);key(ring,158,scale=(.001,)*3);key(ring,164,scale=(1,)*3,easing='BACK');key(ring,177,scale=(.001,)*3)
 rng=random.Random(12)
 for i in range(20):
@@ -66,7 +66,7 @@ def cam(name,first,loc,target,lens,end=None,endloc=None,endtarget=None):
  marker=s.timeline_markers.new(name,frame=first);marker.camera=o
  return o
 c1=cam('shot1 tracking',1,(-5.5,-7,1.25),(-4,-2,1.1),32,60,(-2.5,-7,1.25),(-1,-2,1.1))
-c2=cam('shot2 punch',61,(.8,-6,1.9),(-1,-2,1.2),46,75,(.3,-5.0,1.8))
+c2=cam('shot2 punch',61,(4,-9,2.3),(.5,-.6,1.15),25,75,(3.6,-7.5,2.2))
 c3=cam('shot3 side',121,(.2,-9,1.8),(.5,-.8,1.3),28,180,(.4,-8.5,1.8))
 c4=cam('shot4 hero pullback',181,(-3.5,-5,.7),(-1,-2,1.4),35,240,(-5,-7,.7));s.camera=c1
 commands=[('walk',hero['root'],1,56,'translation'),('walk stride L',hero['leg_L'],1,16,'rotation'),('walk stride R',hero['leg_R'],1,16,'rotation'),('walk knee L',hero['knee_L'],1,16,'rotation'),('walk knee R',hero['knee_R'],1,16,'rotation'),('walk arm L',hero['arm_L'],1,16,'rotation'),('walk arm R',hero['arm_R'],1,16,'rotation'),('tracking camera',c1,1,60,'translation'),('head turn',hero['head'],61,69,'rotation'),('torso turn',hero['torso'],61,69,'rotation'),('point',hero['arm_R'],61,69,'rotation'),('punch camera',c2,61,75,'translation'),('throw wind-up',hero['arm_R'],125,133,'rotation'),('parabolic thrown ball',ball,133,159,'translation'),('thrown ball spin',ball,133,159,'rotation'),('ball bounce',ball,159,171,'translation'),('side camera',c3,121,180,'translation'),('180 degree whip',hero['root'],181,187,'rotation'),('celebration hop',hero['bounce'],201,219,'translation'),('celebration arm L',hero['arm_L'],201,209,'rotation'),('celebration arm R',hero['arm_R'],201,209,'rotation'),('camera pullback',c4,181,240,'translation')]

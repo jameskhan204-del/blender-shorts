@@ -11,7 +11,7 @@ base=['ffmpeg','-v','error','-y','-framerate',str(source_fps),'-start_number','1
 codec=['-c:v','libx264','-preset','veryfast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart']
 if a.scene=='proof':
  subprocess.run(base+codec+[str(folder/'proof_test.mp4')],check=True)
- subprocess.run(base+['-vf',"select=not(mod(n\\,2)),setpts=N/(12*TB)",'-fps_mode','vfr']+codec+[str(folder/'animatic.mp4')],check=True)
+ subprocess.run(base+['-vf',"select=not(mod(n\\,2)),setpts=N/(12*TB)",'-r','12','-fps_mode','cfr']+codec+[str(folder/'animatic.mp4')],check=True)
 else:subprocess.run(base+codec+[str(folder/'animatic.mp4')],check=True)
 def validate(path,frames,fps):
  info=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_entries','stream=codec_name,codec_type,width,height,avg_frame_rate,nb_read_frames','-of','json',str(path)]))['streams'];v=next(x for x in info if x['codec_type']=='video')
