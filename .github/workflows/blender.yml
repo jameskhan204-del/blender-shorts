@@ -3,11 +3,17 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Preview or approved full render
+        description: Moving animatic or approved full render
         required: true
-        default: preview
+        default: animatic
         type: choice
-        options: [preview, full, motion_test]
+        options: [animatic, full, motion_test]
+      scene:
+        description: Animatic scene (full mode stays on Sunnybrook)
+        required: true
+        default: proof
+        type: choice
+        options: [proof, sunnybrook]
       force_cpu:
         description: Skip Kaggle and use 20 CPU runners
         required: true
@@ -115,10 +121,14 @@ jobs:
         env:
           MODE: ${{ inputs.mode }}
           CHUNK: ${{ matrix.chunk }}
+          SCENE: ${{ inputs.scene }}
         run: |
           mkdir -p build
           if [ "$MODE" = motion_test ]; then
             /tmp/blender/blender -b -t 4 --python-exit-code 1 -P test_anim_engine.py -- --chunk "$CHUNK" --output-dir build
+          elif [ "$MODE" = animatic ] && [ "$SCENE" = proof ]; then
+            command -v ffmpeg >/dev/null || { echo 'ffmpeg is required for audio-driven lip sync'; exit 1; }
+            /tmp/blender/blender -b -t 4 --python-exit-code 1 -P proof_scene.py -- --mode animatic --chunk "$CHUNK" --output-dir build
           else
             /tmp/blender/blender -b -t 4 --python-exit-code 1 -P sunnybrook_scene.py -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
           fi
@@ -145,7 +155,7 @@ jobs:
       - name: Install output tools
         run: python3 -m pip install --disable-pip-version-check Pillow
       - name: Install FFmpeg for full encoding
-        if: inputs.mode == 'full' || inputs.mode == 'motion_test'
+        if: inputs.mode == 'full' || inputs.mode == 'motion_test' || inputs.mode == 'animatic'
         run: |
           mkdir -p /tmp/ffmpeg
           curl -fsSL --retry 3 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
@@ -154,11 +164,10 @@ jobs:
       - name: Merge and validate output
         env:
           MODE: ${{ inputs.mode }}
+          SCENE: ${{ inputs.scene }}
         run: |
-          if [ "$MODE" = preview ]; then
-            python3 -c 'from pathlib import Path; assert len(list(Path("build").glob("shot_*.png"))) == 18'
-            python3 make_storyboard.py
-            python3 -c 'from PIL import Image; im=Image.open("build/preview_sheet.jpg"); assert im.size == (900,3690); im.verify()'
+          if [ "$MODE" = animatic ]; then
+            python3 encode_animatic.py --scene "$SCENE" --frames build
           elif [ "$MODE" = motion_test ]; then
             python3 -c 'from pathlib import Path; assert sorted(x.name for x in Path("build").glob("frame_*.png")) == [f"frame_{i:04d}.png" for i in range(1,193)]'
             ffmpeg -v error -y -framerate 24 -start_number 1 -i build/frame_%04d.png -frames:v 192 -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart build/test_motion.mp4
@@ -170,7 +179,8 @@ jobs:
         with:
           name: render-output
           path: |
-            build/preview_sheet.jpg
+            build/animatic.mp4
+            build/proof_test.mp4
             build/final_short.mp4
             build/test_motion.mp4
           if-no-files-found: error

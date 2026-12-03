@@ -7,9 +7,9 @@ sys.path.insert(0,os.getcwd())
 from anim_engine import (build_r6_character, assert_no_character_overlap, material,
                          empty, key, aim_character_at, apply_auto_blink,
                          apply_lip_sync, set_expression, anim_talk_gestures)
-P=argparse.ArgumentParser();P.add_argument('--mode',choices=['preview','full'],default='preview');P.add_argument('--chunk',type=int,choices=range(1,21));P.add_argument('--output-dir',default='build');P.add_argument('--camera-check',action='store_true');args=P.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+P=argparse.ArgumentParser();P.add_argument('--mode',choices=['preview','animatic','full'],default='preview');P.add_argument('--chunk',type=int,choices=range(1,21));P.add_argument('--output-dir',default='build');P.add_argument('--camera-check',action='store_true');args=P.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
 T=json.load(open('sunny_timing.json'));FPS=24;END=T['frame_end'];random.seed(24)
-bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;s.frame_start=1;s.frame_end=END;s.render.fps=FPS;s.render.resolution_x=720;s.render.resolution_y=1280;s.render.resolution_percentage=50 if args.mode=='preview' else 100;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=3 if args.mode=='preview' else 4;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.08 if args.mode=='preview' else .05;s.cycles.max_bounces=2;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=1;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.denoising_input_passes='RGB_ALBEDO';s.cycles.use_spatial_splits=False;s.cycles.debug_bvh_type='STATIC_BVH';s.render.use_persistent_data=False;s.render.image_settings.file_format='PNG';s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast'
+bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;s.frame_start=1;s.frame_end=END;s.render.fps=FPS;s.render.resolution_x=720;s.render.resolution_y=1280;s.render.resolution_percentage=50 if args.mode in ('preview','animatic') else 100;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=3 if args.mode=='preview' else 2 if args.mode=='animatic' else 4;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.08 if args.mode=='preview' else .05;s.cycles.max_bounces=2;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=1;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.denoising_input_passes='RGB_ALBEDO';s.cycles.use_spatial_splits=False;s.cycles.debug_bvh_type='STATIC_BVH';s.render.use_persistent_data=False;s.render.image_settings.file_format='PNG';s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast'
 world=bpy.data.worlds.new('Sunnybrook sky-blue daylight');s.world=world;world.use_nodes=True;n=world.node_tree.nodes;l=world.node_tree.links;bg=n.get('Background');bg.inputs['Strength'].default_value=.7;coord=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');r=n.new('ShaderNodeValToRGB');l.new(coord.outputs['Normal'],sep.inputs[0]);l.new(sep.outputs['Z'],r.inputs[0]);l.new(r.outputs[0],bg.inputs['Color']);r.color_ramp.elements[0].color=(.20,.54,.94,1);r.color_ramp.elements[1].color=(.56,.78,1,1)
 def mat(name,rgb,rough=.55,metal=0,emission=0):
  m=material(name,(*rgb,1));p=m.node_tree.nodes['Principled BSDF'];p.inputs['Roughness'].default_value=rough;p.inputs['Metallic'].default_value=metal
@@ -289,6 +289,10 @@ if args.mode=='preview':
  for i,t in enumerate(preview):
   if args.chunk is None or i%20==args.chunk-1:
    prepare(round(t*FPS));s.render.filepath=os.path.join(os.path.abspath(args.output_dir),f'shot_{i:02d}.png');print('RENDER PREVIEW',i,t,flush=True);bpy.ops.render.render(write_still=True)
+elif args.mode=='animatic':
+ frames=list(range(1,END+1,2));start=(args.chunk-1)*len(frames)//20 if args.chunk else 0;end=args.chunk*len(frames)//20 if args.chunk else len(frames)
+ for index in range(start,end):
+  prepare(frames[index]);s.render.filepath=os.path.join(os.path.abspath(args.output_dir),f'frame_{index+1:04d}.png');bpy.ops.render.render(write_still=True)
 else:
  start=(args.chunk-1)*END//20+1 if args.chunk else 1;end=args.chunk*END//20 if args.chunk else END
  for f in range(start,end+1):prepare(f);s.render.filepath=os.path.join(os.path.abspath(args.output_dir),f'frame_{f:04d}.png');bpy.ops.render.render(write_still=True)

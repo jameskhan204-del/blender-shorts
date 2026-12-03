@@ -213,3 +213,97 @@ def camera_engine(cam,shots,drift=.018):
         for p in fc.keyframe_points:p.handle_left_type='AUTO_CLAMPED';p.handle_right_type='AUTO_CLAMPED'
     for axis in (0,2):
         fc=next(fc for fc in cam.animation_data.action.fcurves if fc.data_path=='location' and fc.array_index==axis);mod=fc.modifiers.new('NOISE');mod.strength=drift;mod.scale=21;mod.phase=axis*19
+
+# Shot-local visibility. Collection.hide_render itself is not animatable in
+# Blender 4.2; a frame handler applies the collection-level switch, and each
+# member also receives constant visibility keys so non-handler rendering is safe.
+def isolate_shot_collections(scene, shots):
+    """shots is [(collection, first_frame, last_frame), ...]."""
+    ranges=[]
+    for coll,first,last in shots:
+        if first<1 or last<first: raise ValueError('Invalid shot range')
+        coll['shot_first']=int(first);coll['shot_last']=int(last);ranges.append(coll)
+        for obj in list(coll.all_objects):
+            for frame, hidden in ((1,first>1),(max(1,first-1),first>1),(first,False),(last,False),(last+1,True)):
+                obj.hide_render=hidden;obj.keyframe_insert(data_path='hide_render',frame=frame)
+            for fc in obj.animation_data.action.fcurves:
+                if fc.data_path=='hide_render':
+                    for kp in fc.keyframe_points:kp.interpolation='CONSTANT'
+    def switch(scene, depsgraph=None):
+        for coll in ranges:coll.hide_render=not (coll['shot_first']<=scene.frame_current<=coll['shot_last'])
+    switch(scene)
+    bpy.app.handlers.frame_change_pre.append(switch)
+    return switch
+
+
+def smooth_by_angle(obj, angle=math.radians(35)):
+    if obj.type!='MESH': return
+    for face in obj.data.polygons:face.use_smooth=True
+    mod=obj.modifiers.new('Smooth curved surfaces, preserve sharp angles','EDGE_SPLIT')
+    mod.use_edge_angle=True;mod.split_angle=angle
+
+
+def attach_to_hand(character, prop, offset=(0,0,0)):
+    """Attach under a named hand socket on the right elbow pivot."""
+    socket=character.get('hand_R_socket')
+    if socket is None:
+        socket=empty(character['root'].name+'_Hand_R_Socket',character['elbow_R'],(0,0,-.5))
+        character['hand_R_socket']=socket
+    prop.parent=socket;prop.matrix_parent_inverse.identity();prop.location=offset
+    return socket
+
+
+def anim_throw_arc(prop, first, last, target, peak_z, spin=2*math.pi):
+    """Key an exact 3D quadratic trajectory at each frame in world space.
+
+    Parent may continue to move: compensate using its evaluated inverse so the
+    release is seamless. peak_z is the world Z at the midpoint of the arc.
+    """
+    if last<=first:raise ValueError('throw duration must be positive')
+    scene=bpy.context.scene;original=scene.frame_current
+    scene.frame_set(first);bpy.context.view_layer.update();start=prop.matrix_world.translation.copy();target=Vector(target)
+    if peak_z<=max(start.z,target.z):raise ValueError('peak_z must exceed endpoints')
+    for f in range(first,last+1):
+        scene.frame_set(f);bpy.context.view_layer.update();t=(f-first)/(last-first)
+        pos=start.lerp(target,t);pos.z+=4*(peak_z-(start.z+target.z)/2)*t*(1-t)
+        if prop.parent:
+            pos=prop.parent.matrix_world.inverted() @ pos
+        prop.location=pos;prop.rotation_euler=(spin*t,spin*t*.5,spin*t)
+        prop.keyframe_insert(data_path='location',frame=f);prop.keyframe_insert(data_path='rotation_euler',frame=f)
+    for fc in prop.animation_data.action.fcurves:
+        if fc.data_path in ('location','rotation_euler'):
+            for kp in fc.keyframe_points:kp.interpolation='LINEAR'
+    scene.frame_set(original)
+
+
+def assert_motion_alive(scene, commands, max_seconds=1.0):
+    """Check evaluated world transforms for every declared commanded movement.
+
+    Each command: (label, object, start, end, kind), where kind is translation,
+    rotation, or either.  Sample five evaluated frames per interval, including the middle, so a
+    returning gesture is detected if its sampled pose changes. Fails on budget overrun or missing motion.
+    """
+    import time
+    if not commands: raise AssertionError('No commanded motions registered')
+    start_time=time.perf_counter();original=scene.frame_current;measure={}
+    frames=sorted(set(a+(b-a)*k//4 for _,_,a,b,_ in commands for k in range(5)))
+    for f in frames:
+        scene.frame_set(f);bpy.context.view_layer.update();deps=bpy.context.evaluated_depsgraph_get()
+        for idx,(_,obj,a,b,kind) in enumerate(commands):
+            if a<=f<=b:
+                matrix=obj.evaluated_get(deps).matrix_world;loc=matrix.translation.copy();rot=matrix.to_quaternion()
+                measure.setdefault(idx,[]).append((loc,rot))
+    for i,(label,obj,a,b,kind) in enumerate(commands):
+        values=measure.get(i,[])
+        if len(values)<2:raise AssertionError(label+': insufficient evaluated samples')
+        p0,q0=values[0];trans=max((p-p0).length for p,q in values);angle=max(min(q0.rotation_difference(q).angle,2*math.pi-q0.rotation_difference(q).angle) for p,q in values)
+        if kind=='translation':ok=trans>=.15
+        elif kind=='rotation':ok=angle>=math.radians(15)
+        elif kind=='either':ok=trans>=.15 or angle>=math.radians(15)
+        else:raise ValueError('unknown motion kind '+kind)
+        if not ok:raise AssertionError('%s frozen: %.3fm %.1fdeg'%(label,trans,math.degrees(angle)))
+        print('MOTION OK',label,'%.3fm %.1fdeg'%(trans,math.degrees(angle)),flush=True)
+    scene.frame_set(original);elapsed=time.perf_counter()-start_time
+    print('MOTION CHECK evaluated %d frames in %.3fs'%(len(frames),elapsed),flush=True)
+    if elapsed>max_seconds:raise TimeoutError('Motion check exceeded %.2fs budget: %.3fs'%(max_seconds,elapsed))
+    return elapsed
