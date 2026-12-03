@@ -88,7 +88,8 @@ for side in (-3.3,3.3):
 for x in (195,205):
  for y in (-4,-2,0,2,4):sphere('rock cliff',(x,y,-1.5),(1.4,1.5,1.8),rock)
 for i in range(24):box('river white foam',(random.uniform(196,204),random.uniform(-8,8),-2.6),(random.uniform(.3,1),.05,.03),white,.005)
-box('crane platform',(193,4,.55),(2.4,1.6,1.1),yellow);beam('yellow crane boom',(193,4,1.1),(198,4,6),.45,yellow);beam('crane cable',(198,4,6),(198,4,1.6),.04,metal)
+box('crane platform',(193,4,.55),(2.4,1.6,1.1),yellow);crane=beam('yellow crane boom',(193,4,1.1),(198,4,6),.45,yellow);cable=beam('crane cable',(198,4,6),(198,4,1.6),.04,metal)
+crane_rot=crane.rotation_euler.copy();key(crane,510,rot=crane_rot);key(crane,545,rot=(crane_rot.x,crane_rot.y+.45,crane_rot.z),easing='BACK');key(cable,510,loc=cable.location.copy());key(cable,545,loc=cable.location+Vector((1.0,0,-.5)),easing='BACK')
 # Ramp extends between broken edges, cyan with steel cross beams.
 ramp=empty('Ramp',loc=(200,0,-.06))
 for x in range(-5,6):
@@ -145,7 +146,7 @@ shots=[
 (12.2,(1.3,.55,2.25),(-4,-2,1.0),58),(14.1,(1.3,.55,2.25),(-3,3,1),58),
 (16.2,(99.55,.45,1.55),(5,-3,2.3),29),(18.2,(100,.55,1.6),(-4,-3,2.3),42),
 (20.4,(197,2,1),(0,-9,11),29),(22.4,(197,2,1),(8,-6,8),32),(24.3,(190.5,0,1.0),(0,-8,3.6),35),(26.2,(193,0,1),(5,-5,2.8),35),
-(28,(192,4.5,1.6),(0,5,2.7),40),(29.6,(198,-2,1),(-5,-3,3.2),36),(31.3,(198,-2.8,.3),(0,1.5,7),32),(32.9,(200,0,.5),(-6,-8,7),29),
+(28,(192,4.5,1.6),(0,5,2.7),40),(29.6,(198,-2,1),(-5,-3,3.2),36),(31.3,(198,-2.9,.25),(0,.6,5.5),30),(32.9,(200,0,.5),(-6,-8,7),29),
 (34.4,(198,-2,1.8),(5,-3,1.5),48),(36.1,(199,0,1.1),(-5,-5,-.4),30),(38.0,(206,0,1),(-7,6,3),32),(39.8,(209,0,1),(5,-6,3),32)]
 for i,(t,target,offset,lens) in enumerate(shots):
  bpy.ops.object.camera_add();cam=bpy.context.object;cam.name='Shot_%02d'%i;cam.location=Vector(target)+Vector(offset);cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=lens
@@ -160,7 +161,7 @@ for i,(t,target,offset,lens) in enumerate(shots):
    m=fc.modifiers.new('NOISE');m.scale=21;m.strength=.008;m.phase=fc.array_index*17
  marker=s.timeline_markers.new(cam.name,frame=start);marker.camera=cam
 s.camera=bpy.data.objects['Shot_00']
-preview=[1.3,3.8,7.5,9.4,11.2,13.7,15.0,17.7,21.7,23.0,25.8,27.9,30.6,32.5,33.6,34.6,36.7,39.2]
+preview=[1.3,3.8,7.5,9.4,11.2,13.7,15.0,17.7,21.7,23.0,25.8,28.4,30.6,32.5,33.6,34.6,36.7,39.2]
 os.makedirs(args.output_dir,exist_ok=True)
 json.dump(preview,open(os.path.join(args.output_dir,'preview_times.json'),'w'))
 if args.validate_only:
