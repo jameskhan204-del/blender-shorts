@@ -7,11 +7,11 @@ on:
         required: true
         default: preview
         type: choice
-        options: [preview, full]
+        options: [preview, full, motion_test]
       force_cpu:
-        description: Skip Kaggle and use 16 CPU runners
+        description: Skip Kaggle and use 20 CPU runners
         required: true
-        default: false
+        default: true
         type: boolean
 permissions:
   contents: read
@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   kaggle_gpu:
-    if: ${{ !inputs.force_cpu }}
+    if: ${{ !inputs.force_cpu && inputs.mode != 'motion_test' }}
     runs-on: ubuntu-latest
     timeout-minutes: 23
     outputs:
@@ -94,7 +94,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chunk: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        chunk: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     steps:
       - uses: actions/checkout@v4
       - name: Restore Blender cache
@@ -116,8 +116,11 @@ jobs:
           CHUNK: ${{ matrix.chunk }}
         run: |
           mkdir -p build
-          python3 -c 'from pathlib import Path; s=Path("blender_studio.py").read_text(); old="s.render.use_persistent_data=True"; assert s.count(old)==1, "Persistent-data setting not found uniquely"; Path("build/runtime_scene.py").write_text(s.replace(old,"s.render.use_persistent_data=False"))'
-          /tmp/blender/blender -b -t 1 --python-exit-code 1 -P build/runtime_scene.py -- --mode "$MODE" --device cpu --chunk "$CHUNK" --output-dir build
+          if [ "$MODE" = motion_test ]; then
+            /tmp/blender/blender -b -t 4 --python-exit-code 1 -P test_anim_engine.py -- --chunk "$CHUNK" --output-dir build
+          else
+            /tmp/blender/blender -b -t 4 --python-exit-code 1 -P blender_studio.py -- --mode "$MODE" --device cpu --chunk "$CHUNK" --output-dir build
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: cpu-chunk-${{ matrix.chunk }}
@@ -141,7 +144,7 @@ jobs:
       - name: Install output tools
         run: python3 -m pip install --disable-pip-version-check Pillow
       - name: Install FFmpeg for full encoding
-        if: inputs.mode == 'full'
+        if: inputs.mode == 'full' || inputs.mode == 'motion_test'
         run: |
           mkdir -p /tmp/ffmpeg
           curl -fsSL --retry 3 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
@@ -155,6 +158,10 @@ jobs:
             python3 -c 'from pathlib import Path; assert len(list(Path("build").glob("shot_*.png"))) == 18'
             python3 make_storyboard.py
             python3 -c 'from PIL import Image; im=Image.open("build/preview_sheet.jpg"); assert im.size == (900,3690); im.verify()'
+          elif [ "$MODE" = motion_test ]; then
+            python3 -c 'from pathlib import Path; assert sorted(x.name for x in Path("build").glob("frame_*.png")) == [f"frame_{i:04d}.png" for i in range(1,193)]'
+            ffmpeg -v error -y -framerate 24 -start_number 1 -i build/frame_%04d.png -frames:v 192 -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart build/test_motion.mp4
+            ffprobe -v error -count_frames -show_entries stream=width,height,avg_frame_rate,nb_read_frames -of json build/test_motion.mp4 | python3 -c 'import json,sys; x=json.load(sys.stdin)["streams"][0]; assert (x["width"],x["height"],x["avg_frame_rate"],x["nb_read_frames"]) == (720,1280,"24/1","192")'
           else
             python3 encode_short.py --frames build --output build/final_short.mp4
           fi
@@ -164,4 +171,5 @@ jobs:
           path: |
             build/preview_sheet.jpg
             build/final_short.mp4
+            build/test_motion.mp4
           if-no-files-found: error

@@ -35,11 +35,11 @@ class TestRenderSettings(unittest.TestCase):
     name=ast.unparse(node.targets[0])
     if name.startswith('s.cycles.') or name=='s.render.use_persistent_data':assignments.append(node)
   code=compile(ast.Module(body=assignments,type_ignores=[]),'render-settings','exec')
-  for backend,mode,samples,threshold,bounces,glossy in [('OPTIX','full',12,.04,2,1),('CUDA','preview',6,.04,2,1),(None,'full',6,.05,1,0),(None,'preview',3,.08,1,0)]:
+  for backend,mode,samples,threshold,bounces,glossy in [('OPTIX','full',12,.04,2,1),('CUDA','preview',6,.04,2,1),(None,'full',4,.05,2,1),(None,'preview',3,.08,2,1)]:
    scene=types.SimpleNamespace(cycles=types.SimpleNamespace(),render=types.SimpleNamespace())
    exec(code,{'s':scene,'backend':backend,'mode':mode})
    self.assertEqual((scene.cycles.samples,scene.cycles.adaptive_threshold,scene.cycles.max_bounces,scene.cycles.diffuse_bounces,scene.cycles.glossy_bounces),(samples,threshold,bounces,1,glossy))
-   self.assertTrue(scene.cycles.use_denoising);self.assertEqual(scene.cycles.denoiser,'OPENIMAGEDENOISE');self.assertEqual(scene.cycles.denoising_input_passes,'RGB_ALBEDO');self.assertTrue(scene.render.use_persistent_data)
+   self.assertTrue(scene.cycles.use_denoising);self.assertEqual(scene.cycles.denoiser,'OPENIMAGEDENOISE');self.assertEqual(scene.cycles.denoising_input_passes,'RGB_ALBEDO');self.assertFalse(scene.render.use_persistent_data);self.assertFalse(scene.cycles.use_spatial_splits);self.assertEqual(scene.cycles.debug_bvh_type,'STATIC_BVH')
 
 class TestStatusHandling(unittest.TestCase):
  def test_status_formats(self):

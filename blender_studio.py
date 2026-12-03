@@ -10,7 +10,7 @@ if argv and argv[0] in ('preview','full'):
 parser=argparse.ArgumentParser(description='Cycles story renderer')
 parser.add_argument('--mode',choices=['preview','full'],default='preview')
 parser.add_argument('--device',choices=['auto','gpu','cpu'],default='auto')
-parser.add_argument('--chunk',type=int,choices=range(1,17),default=None)
+parser.add_argument('--chunk',type=int,choices=range(1,21),default=None)
 parser.add_argument('--output-dir',default='build')
 parser.add_argument('--require-gpu',action='store_true',help='Fail so the orchestration can fall back instead of rendering on Kaggle CPU')
 parser.add_argument('--validate-only',action='store_true',help='Build the scene and report configuration without rendering')
@@ -36,10 +36,10 @@ def choose_device(request,backends=('OPTIX','CUDA')):
 backend=choose_device(args.device)
 if args.require_gpu and not backend:raise RuntimeError('No OPTIX or CUDA GPU detected; orchestration should use CPU fallback')
 s.cycles.device='GPU' if backend else 'CPU'
-s.cycles.samples=(6 if mode=='preview' else 12) if backend else (3 if mode=='preview' else 6)
+s.cycles.samples=(6 if mode=='preview' else 12) if backend else (3 if mode=='preview' else 4)
 s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.04 if backend else (.08 if mode=='preview' else .05)
-s.cycles.max_bounces=2 if backend else 1;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=1 if backend else 0;s.cycles.transmission_bounces=2
-s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.denoising_input_passes='RGB_ALBEDO';s.render.use_persistent_data=True
+s.cycles.max_bounces=2;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=1;s.cycles.transmission_bounces=2
+s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.denoising_input_passes='RGB_ALBEDO';s.render.use_persistent_data=False;s.cycles.use_spatial_splits=False;s.cycles.debug_bvh_type='STATIC_BVH'
 print('RENDER_CONFIGURATION',mode,s.cycles.device,'samples',s.cycles.samples,'resolution_percent',s.render.resolution_percentage,flush=True)
 s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast';s.view_settings.exposure=-.05
 s.render.image_settings.file_format='PNG';s.render.film_transparent=False
@@ -67,10 +67,10 @@ for key in ['grass','tile','road','wall']:
 def cube(name,loc,dim,material,bev=.025):
  bpy.ops.mesh.primitive_cube_add(size=1,location=loc);o=bpy.context.object;o.name=name;o.dimensions=dim;bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
  if bev:
-  mod=o.modifiers.new('soft chamfer','BEVEL');mod.width=bev;mod.segments=2;o.modifiers.new('weighted normals','WEIGHTED_NORMAL')
+  mod=o.modifiers.new('soft chamfer','BEVEL');mod.width=bev;mod.segments=1;mod.use_clamp_overlap=True;bpy.context.view_layer.objects.active=o;bpy.ops.object.modifier_apply(modifier=mod.name);o.modifiers.new('weighted normals','WEIGHTED_NORMAL')
  o.data.materials.append(material);return o
 def cyl(name,loc,rad,depth,material,verts=24):
- bpy.ops.mesh.primitive_cylinder_add(vertices=verts,radius=rad,depth=depth,location=loc);o=bpy.context.object;o.name=name;o.data.materials.append(material);bpy.ops.object.shade_smooth();mod=o.modifiers.new('beveled rims','BEVEL');mod.width=.055;mod.segments=2;o.modifiers.new('normals','WEIGHTED_NORMAL');return o
+ bpy.ops.mesh.primitive_cylinder_add(vertices=verts,radius=rad,depth=depth,location=loc);o=bpy.context.object;o.name=name;o.data.materials.append(material);bpy.ops.object.shade_smooth();mod=o.modifiers.new('beveled rims','BEVEL');mod.width=.055;mod.segments=1;mod.use_clamp_overlap=True;bpy.context.view_layer.objects.active=o;bpy.ops.object.modifier_apply(modifier=mod.name);o.modifiers.new('normals','WEIGHTED_NORMAL');return o
 def text(body,loc,size,material,align='CENTER'):
  cu=bpy.data.curves.new('sign letters','FONT');cu.body=body;cu.align_x=align;cu.align_y='CENTER';cu.size=size;cu.extrude=.002;o=bpy.data.objects.new(body,cu);bpy.context.collection.objects.link(o);o.location=loc;o.rotation_euler=(math.pi/2,0,0);cu.materials.append(material);return o
 def plane(name,loc,dim,material):
@@ -372,10 +372,10 @@ os.makedirs(output_dir,exist_ok=True)
 if args.validate_only:print('SCENE_VALIDATED_WITHOUT_RENDER',flush=True);sys.exit(0)
 if mode=='preview':
  indices=[int(x) for x in os.environ['PREVIEW_INDEXES'].split(',')] if 'PREVIEW_INDEXES' in os.environ else [int(os.environ['PREVIEW_INDEX'])] if 'PREVIEW_INDEX' in os.environ else list(range(min(len(preview),int(os.environ.get('PREVIEW_LIMIT','18')))))
- if args.chunk is not None:indices=[i for i in indices if i%16==args.chunk-1]
+ if args.chunk is not None:indices=[i for i in indices if i%20==args.chunk-1]
  for i in indices:
   t=preview[i];s.frame_set(min(END,max(1,round(t*FPS))));assert_no_character_overlap(all_characters);s.render.filepath=os.path.join(output_dir,f'shot_{i:02d}.png');print('RENDER',i,t,flush=True);bpy.ops.render.render(write_still=True)
  json.dump(preview,open(os.path.join(output_dir,'preview_times.json'),'w'))
 else:
- start=(args.chunk-1)*END//16+1 if args.chunk else 1;stop=args.chunk*END//16 if args.chunk else END
+ start=(args.chunk-1)*END//20+1 if args.chunk else 1;stop=args.chunk*END//20 if args.chunk else END
  for f in range(start,stop+1):s.frame_set(f);assert_no_character_overlap(all_characters);s.render.filepath=os.path.join(output_dir,f'frame_{f:04d}.png');bpy.ops.render.render(write_still=True)
