@@ -128,7 +128,7 @@ def apply_auto_blink(c,start=1,end=None,seed=0):
     while f<=end:c['blink'].update((f,f+1));f+=rng.randint(55,75)
     _compose_face(c)
 
-def apply_lip_sync(c,dialogue_windows,audio_path=None):
+def apply_lip_sync(c,dialogue_windows,audio_path=None,frame_rms=None):
     samples=None
     if audio_path:
         raw=subprocess.check_output(['ffmpeg','-v','error','-i',audio_path,'-ac','1','-ar','24000','-f','s16le','-']);samples=array.array('h');samples.frombytes(raw)
@@ -137,8 +137,13 @@ def apply_lip_sync(c,dialogue_windows,audio_path=None):
         if a<1 or b<a:raise ValueError('invalid dialogue window')
         seq={}
         for f in range(a,b+1):
-            if samples is not None:
-                x=samples[int((f-1)*24000/fps):int(f*24000/fps)];amp=(sum(v*v for v in x)/max(1,len(x)))**.5/32768;shape='talk_open' if amp>.08 else 'talk_mid' if amp>.015 else 'neutral'
+            if samples is not None or frame_rms is not None:
+                if frame_rms is not None:
+                    if str(f) not in frame_rms: raise ValueError('Missing audio RMS for frame '+str(f))
+                    amp=frame_rms[str(f)]
+                else:
+                    x=samples[int((f-1)*24000/fps):int(f*24000/fps)];amp=(sum(v*v for v in x)/max(1,len(x)))**.5/32768
+                shape='talk_open' if amp>.08 else 'talk_mid' if amp>.015 else 'neutral'
             else:shape=('talk_open','talk_mid','neutral','talk_mid')[(f-a)//3%4]
             seq[f]=shape
         c['dialogue'].append((a,b,seq))

@@ -1,5 +1,5 @@
 """Ten-second CC0 street proof. --check performs validation without rendering."""
-import bpy, math, os, sys, argparse, random
+import bpy, math, os, sys, argparse, random, json, hashlib
 from mathutils import Vector
 sys.path.insert(0,os.getcwd())
 from asset_loader import load_glb
@@ -30,7 +30,8 @@ for x,y,z in [(-8,8,9),(-2,11,10),(6,10,8),(13,12,10)]:
 hero=build_r6_character('HERO_RIG',(-4,-2,0),torso_color=(.9,.025,.05,1),limb_color=(.035,.1,.35,1),detail_color=(1,1,1,1));hero['root'].scale=(.8,)*3
 for o in hero['head'].children:
  if o.type=='MESH' and o.name.endswith('_Head'):smooth_by_angle(o)
-apply_auto_blink(hero,1,240,seed=19);apply_lip_sync(hero,[(70,110)],audio_path='Roblox.mp3');set_expression(hero,1,'neutral');set_expression(hero,181,'shock');set_expression(hero,204,'happy')
+envelope=json.load(open('proof_audio_rms.json'));assert envelope['source_md5']==hashlib.md5(open('Roblox.mp3','rb').read()).hexdigest(),'proof audio envelope source mismatch'
+apply_auto_blink(hero,1,240,seed=19);apply_lip_sync(hero,[(70,110)],frame_rms=envelope['frame_rms']);set_expression(hero,1,'neutral');set_expression(hero,181,'shock');set_expression(hero,204,'happy')
 anim_walk_cycle(hero,1,56,steps=20,move_to=(-1,-2,0))
 # Head/torso turn and point, with held pose and a clean reset before throw.
 key(hero['head'],61,rot=(0,0,0),easing='BACK');key(hero['head'],69,rot=(0,0,-.55),easing='BACK');key(hero['head'],118,rot=(0,0,-.55));key(hero['head'],121,rot=(0,0,0))

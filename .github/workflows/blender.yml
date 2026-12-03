@@ -127,7 +127,6 @@ jobs:
           if [ "$MODE" = motion_test ]; then
             /tmp/blender/blender -b -t 4 --python-exit-code 1 -P test_anim_engine.py -- --chunk "$CHUNK" --output-dir build
           elif [ "$MODE" = animatic ] && [ "$SCENE" = proof ]; then
-            command -v ffmpeg >/dev/null || { echo 'ffmpeg is required for audio-driven lip sync'; exit 1; }
             /tmp/blender/blender -b -t 4 --python-exit-code 1 -P proof_scene.py -- --mode animatic --chunk "$CHUNK" --output-dir build
           else
             /tmp/blender/blender -b -t 4 --python-exit-code 1 -P sunnybrook_scene.py -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
