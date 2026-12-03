@@ -61,17 +61,17 @@
   },
   {
     "text": "Kids",
-    "start": 4.34,
+    "start": 4.32,
     "end": 4.42
   },
   {
     "text": "accidentally",
     "start": 4.42,
-    "end": 4.92
+    "end": 4.9
   },
   {
     "text": "spawn",
-    "start": 4.92,
+    "start": 4.9,
     "end": 5.32
   },
   {
@@ -102,11 +102,11 @@
   {
     "text": "expected",
     "start": 7.56,
-    "end": 7.96
+    "end": 7.98
   },
   {
     "text": "the",
-    "start": 7.96,
+    "start": 7.98,
     "end": 8.2
   },
   {
@@ -141,7 +141,7 @@
   },
   {
     "text": "Until",
-    "start": 10.32,
+    "start": 10.34,
     "end": 10.6
   },
   {
@@ -167,11 +167,11 @@
   {
     "text": "ducky",
     "start": 11.94,
-    "end": 12.4
+    "end": 12.38
   },
   {
     "text": "squeaked",
-    "start": 12.4,
+    "start": 12.38,
     "end": 13.06
   },
   {
@@ -201,7 +201,7 @@
   },
   {
     "text": "sheriff.",
-    "start": 15.0,
+    "start": 15.02,
     "end": 15.24
   },
   {
@@ -256,7 +256,7 @@
   },
   {
     "text": "Rule",
-    "start": 20.14,
+    "start": 20.12,
     "end": 20.22
   },
   {
@@ -332,11 +332,11 @@
   {
     "text": "laugh",
     "start": 25.34,
-    "end": 25.48
+    "end": 25.5
   },
   {
     "text": "and",
-    "start": 25.48,
+    "start": 25.5,
     "end": 25.86
   },
   {
@@ -417,11 +417,11 @@
   {
     "text": "When",
     "start": 32.3,
-    "end": 32.32
+    "end": 32.3
   },
   {
     "text": "the",
-    "start": 32.32,
+    "start": 32.3,
     "end": 32.46
   },
   {
@@ -442,11 +442,11 @@
   {
     "text": "stealing",
     "start": 33.6,
-    "end": 34.02
+    "end": 34.0
   },
   {
     "text": "the",
-    "start": 34.02,
+    "start": 34.0,
     "end": 34.2
   },
   {
@@ -462,7 +462,7 @@
   {
     "text": "truck,",
     "start": 34.78,
-    "end": 35.14
+    "end": 35.12
   },
   {
     "text": "I",
@@ -487,11 +487,11 @@
   {
     "text": "ducky",
     "start": 36.26,
-    "end": 36.58
+    "end": 36.6
   },
   {
     "text": "onto",
-    "start": 36.58,
+    "start": 36.6,
     "end": 36.82
   },
   {
@@ -515,7 +515,7 @@
     "end": 37.58
   },
   {
-    "text": "Look",
+    "text": "look",
     "start": 38.02,
     "end": 38.1
   },
@@ -531,7 +531,7 @@
   },
   {
     "text": "The",
-    "start": 39.18,
+    "start": 39.2,
     "end": 39.36
   },
   {
@@ -552,61 +552,51 @@
   {
     "text": "and",
     "start": 40.4,
-    "end": 40.84
+    "end": 40.82
   },
   {
     "text": "spawned",
-    "start": 40.84,
-    "end": 41.18
+    "start": 40.82,
+    "end": 41.2
   },
   {
     "text": "a",
-    "start": 41.18,
-    "end": 41.4
+    "start": 41.2,
+    "end": 41.38
   },
   {
-    "text": "cuzzapock.",
-    "start": 41.4,
-    "end": 42.38
-  },
-  {
-    "text": "50",
-    "start": 42.68,
-    "end": 43.14
-  },
-  {
-    "text": "foot",
-    "start": 43.14,
-    "end": 43.44
+    "text": "50-FOOT",
+    "start": 41.38,
+    "end": 42.28
   },
   {
     "text": "ducky",
-    "start": 43.44,
-    "end": 43.98
+    "start": 42.28,
+    "end": 42.82
   },
   {
     "text": "that",
-    "start": 43.98,
-    "end": 44.4
+    "start": 42.82,
+    "end": 43.24
   },
   {
     "text": "crushed",
-    "start": 44.4,
-    "end": 44.74
+    "start": 43.24,
+    "end": 43.6
   },
   {
     "text": "the",
-    "start": 44.74,
-    "end": 45.02
+    "start": 43.6,
+    "end": 43.84
   },
   {
     "text": "truck",
-    "start": 45.02,
-    "end": 45.28
+    "start": 43.84,
+    "end": 44.12
   },
   {
     "text": "flat.",
-    "start": 45.28,
-    "end": 45.72
+    "start": 44.12,
+    "end": 44.56
   }
 ]

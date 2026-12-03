@@ -1,7 +1,7 @@
 {
-  "duration_seconds": 46.210612,
+  "duration_seconds": 45.087347,
   "fps": 24,
-  "frame_end": 1109,
+  "frame_end": 1082,
   "dialogue_windows": {
     "MAYOR_RIG": [
       345,
@@ -12,5 +12,9 @@
       933
     ]
   },
-  "whisper_model": "faster-whisper small.en; word timestamps are automatic estimates"
+  "whisper_model": "faster-whisper small.en; word timestamps are automatic estimates",
+  "removed_source_interval_seconds": [
+    41.4,
+    42.55
+  ]
 }
