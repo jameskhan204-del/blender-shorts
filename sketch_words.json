@@ -1,0 +1,728 @@
+[
+  {
+    "word": "In",
+    "start": 0.0,
+    "end": 0.22,
+    "probability": 0.5821836590766907
+  },
+  {
+    "word": "this",
+    "start": 0.22,
+    "end": 0.38,
+    "probability": 0.9975457787513733
+  },
+  {
+    "word": "world,",
+    "start": 0.38,
+    "end": 0.72,
+    "probability": 0.9983636736869812
+  },
+  {
+    "word": "anything",
+    "start": 1.06,
+    "end": 1.22,
+    "probability": 0.9961743354797363
+  },
+  {
+    "word": "you",
+    "start": 1.22,
+    "end": 1.48,
+    "probability": 0.9965630173683167
+  },
+  {
+    "word": "draw",
+    "start": 1.48,
+    "end": 1.68,
+    "probability": 0.9967404007911682
+  },
+  {
+    "word": "on",
+    "start": 1.68,
+    "end": 1.86,
+    "probability": 0.9964486360549927
+  },
+  {
+    "word": "paper",
+    "start": 1.86,
+    "end": 2.08,
+    "probability": 0.9977959394454956
+  },
+  {
+    "word": "jumps",
+    "start": 2.08,
+    "end": 2.46,
+    "probability": 0.9867365956306458
+  },
+  {
+    "word": "to",
+    "start": 2.46,
+    "end": 2.7,
+    "probability": 0.9989405274391174
+  },
+  {
+    "word": "life",
+    "start": 2.7,
+    "end": 2.9,
+    "probability": 0.9987673759460449
+  },
+  {
+    "word": "for",
+    "start": 2.9,
+    "end": 3.18,
+    "probability": 0.9847436547279358
+  },
+  {
+    "word": "ten",
+    "start": 3.18,
+    "end": 3.46,
+    "probability": 0.5209264755249023
+  },
+  {
+    "word": "seconds",
+    "start": 3.46,
+    "end": 4.0,
+    "probability": 0.9978474378585815
+  },
+  {
+    "word": "before",
+    "start": 4.0,
+    "end": 4.84,
+    "probability": 0.29874080419540405
+  },
+  {
+    "word": "vanishing",
+    "start": 4.84,
+    "end": 5.24,
+    "probability": 0.9945253133773804
+  },
+  {
+    "word": "into",
+    "start": 5.24,
+    "end": 5.58,
+    "probability": 0.9942585229873657
+  },
+  {
+    "word": "ink.",
+    "start": 5.58,
+    "end": 5.94,
+    "probability": 0.9968398809432983
+  },
+  {
+    "word": "Rich",
+    "start": 6.66,
+    "end": 6.72,
+    "probability": 0.9645641446113586
+  },
+  {
+    "word": "kids",
+    "start": 6.72,
+    "end": 7.0,
+    "probability": 0.996674656867981
+  },
+  {
+    "word": "sketch",
+    "start": 7.0,
+    "end": 7.3,
+    "probability": 0.9926405549049377
+  },
+  {
+    "word": "hoverboards",
+    "start": 7.3,
+    "end": 7.82,
+    "probability": 0.9272893071174622
+  },
+  {
+    "word": "and",
+    "start": 7.82,
+    "end": 8.06,
+    "probability": 0.9496958255767822
+  },
+  {
+    "word": "giant",
+    "start": 8.06,
+    "end": 8.42,
+    "probability": 0.9987753033638
+  },
+  {
+    "word": "burgers",
+    "start": 8.42,
+    "end": 8.8,
+    "probability": 0.9812656044960022
+  },
+  {
+    "word": "just",
+    "start": 8.8,
+    "end": 9.18,
+    "probability": 0.9801852703094482
+  },
+  {
+    "word": "to",
+    "start": 9.18,
+    "end": 9.38,
+    "probability": 0.9991430044174194
+  },
+  {
+    "word": "show",
+    "start": 9.38,
+    "end": 9.56,
+    "probability": 0.9990788698196411
+  },
+  {
+    "word": "off.",
+    "start": 9.56,
+    "end": 9.86,
+    "probability": 0.9985053539276123
+  },
+  {
+    "word": "They",
+    "start": 10.36,
+    "end": 10.48,
+    "probability": 0.9905714988708496
+  },
+  {
+    "word": "always",
+    "start": 10.48,
+    "end": 10.76,
+    "probability": 0.9994158744812012
+  },
+  {
+    "word": "laughed",
+    "start": 10.76,
+    "end": 11.08,
+    "probability": 0.9885295033454895
+  },
+  {
+    "word": "at",
+    "start": 11.08,
+    "end": 11.24,
+    "probability": 0.9975304007530212
+  },
+  {
+    "word": "my",
+    "start": 11.24,
+    "end": 11.42,
+    "probability": 0.9987813830375671
+  },
+  {
+    "word": "sketchbook.",
+    "start": 11.42,
+    "end": 11.98,
+    "probability": 0.9512408077716827
+  },
+  {
+    "word": "Why",
+    "start": 12.64,
+    "end": 12.76,
+    "probability": 0.1246451810002327
+  },
+  {
+    "word": "do",
+    "start": 12.76,
+    "end": 12.9,
+    "probability": 0.9955131411552429
+  },
+  {
+    "word": "you",
+    "start": 12.9,
+    "end": 12.98,
+    "probability": 0.9980260729789734
+  },
+  {
+    "word": "only",
+    "start": 12.98,
+    "end": 13.2,
+    "probability": 0.994397759437561
+  },
+  {
+    "word": "draw",
+    "start": 13.2,
+    "end": 13.48,
+    "probability": 0.998033344745636
+  },
+  {
+    "word": "boring",
+    "start": 13.48,
+    "end": 13.96,
+    "probability": 0.9897903800010681
+  },
+  {
+    "word": "ropes",
+    "start": 13.96,
+    "end": 14.38,
+    "probability": 0.9992903470993042
+  },
+  {
+    "word": "and",
+    "start": 14.38,
+    "end": 14.62,
+    "probability": 0.9845690727233887
+  },
+  {
+    "word": "bridges?",
+    "start": 14.62,
+    "end": 15.12,
+    "probability": 0.9990886449813843
+  },
+  {
+    "word": "They",
+    "start": 15.46,
+    "end": 15.58,
+    "probability": 0.9535220265388489
+  },
+  {
+    "word": "mocked.",
+    "start": 15.58,
+    "end": 15.9,
+    "probability": 0.9895823001861572
+  },
+  {
+    "word": "They",
+    "start": 16.56,
+    "end": 16.68,
+    "probability": 0.9931100606918335
+  },
+  {
+    "word": "had",
+    "start": 16.68,
+    "end": 16.84,
+    "probability": 0.9982543587684631
+  },
+  {
+    "word": "no",
+    "start": 16.84,
+    "end": 17.14,
+    "probability": 0.9991812109947205
+  },
+  {
+    "word": "idea",
+    "start": 17.14,
+    "end": 17.52,
+    "probability": 0.9997376799583435
+  },
+  {
+    "word": "I",
+    "start": 17.52,
+    "end": 17.78,
+    "probability": 0.9607188701629639
+  },
+  {
+    "word": "was",
+    "start": 17.78,
+    "end": 17.94,
+    "probability": 0.9994388222694397
+  },
+  {
+    "word": "practicing",
+    "start": 17.94,
+    "end": 18.32,
+    "probability": 0.9280929565429688
+  },
+  {
+    "word": "for",
+    "start": 18.32,
+    "end": 18.62,
+    "probability": 0.995997428894043
+  },
+  {
+    "word": "the",
+    "start": 18.62,
+    "end": 18.74,
+    "probability": 0.9990119934082031
+  },
+  {
+    "word": "day",
+    "start": 18.74,
+    "end": 18.94,
+    "probability": 0.999115526676178
+  },
+  {
+    "word": "it",
+    "start": 18.94,
+    "end": 19.12,
+    "probability": 0.9951727986335754
+  },
+  {
+    "word": "actually",
+    "start": 19.12,
+    "end": 19.58,
+    "probability": 0.9980138540267944
+  },
+  {
+    "word": "mattered.",
+    "start": 19.58,
+    "end": 20.0,
+    "probability": 0.9990829229354858
+  },
+  {
+    "word": "During",
+    "start": 20.7,
+    "end": 20.84,
+    "probability": 0.994972825050354
+  },
+  {
+    "word": "a",
+    "start": 20.84,
+    "end": 21.0,
+    "probability": 0.9945422410964966
+  },
+  {
+    "word": "thunderstorm,",
+    "start": 21.0,
+    "end": 21.5,
+    "probability": 0.9867834150791168
+  },
+  {
+    "word": "a",
+    "start": 21.76,
+    "end": 21.84,
+    "probability": 0.9955720901489258
+  },
+  {
+    "word": "runaway",
+    "start": 21.84,
+    "end": 22.14,
+    "probability": 0.9886472821235657
+  },
+  {
+    "word": "crane",
+    "start": 22.14,
+    "end": 22.5,
+    "probability": 0.9956215023994446
+  },
+  {
+    "word": "smashed",
+    "start": 22.5,
+    "end": 22.9,
+    "probability": 0.9925469756126404
+  },
+  {
+    "word": "the",
+    "start": 22.9,
+    "end": 23.14,
+    "probability": 0.9951865077018738
+  },
+  {
+    "word": "main",
+    "start": 23.14,
+    "end": 23.36,
+    "probability": 0.9990174770355225
+  },
+  {
+    "word": "bridge",
+    "start": 23.36,
+    "end": 23.66,
+    "probability": 0.9995185136795044
+  },
+  {
+    "word": "over",
+    "start": 23.66,
+    "end": 23.82,
+    "probability": 0.997294008731842
+  },
+  {
+    "word": "the",
+    "start": 23.82,
+    "end": 23.96,
+    "probability": 0.9960446357727051
+  },
+  {
+    "word": "flooded",
+    "start": 23.96,
+    "end": 24.2,
+    "probability": 0.9863242506980896
+  },
+  {
+    "word": "ravine",
+    "start": 24.2,
+    "end": 24.62,
+    "probability": 0.9984919130802155
+  },
+  {
+    "word": "right",
+    "start": 24.62,
+    "end": 25.12,
+    "probability": 0.4326525330543518
+  },
+  {
+    "word": "as",
+    "start": 25.12,
+    "end": 25.32,
+    "probability": 0.9961104989051819
+  },
+  {
+    "word": "a",
+    "start": 25.32,
+    "end": 25.46,
+    "probability": 0.9971989393234253
+  },
+  {
+    "word": "packed",
+    "start": 25.46,
+    "end": 25.68,
+    "probability": 0.9957321286201477
+  },
+  {
+    "word": "school",
+    "start": 25.68,
+    "end": 26.02,
+    "probability": 0.9938095211982727
+  },
+  {
+    "word": "bus",
+    "start": 26.02,
+    "end": 26.26,
+    "probability": 0.9784148335456848
+  },
+  {
+    "word": "raced",
+    "start": 26.26,
+    "end": 26.54,
+    "probability": 0.9948751330375671
+  },
+  {
+    "word": "toward",
+    "start": 26.54,
+    "end": 26.8,
+    "probability": 0.9664651155471802
+  },
+  {
+    "word": "the",
+    "start": 26.8,
+    "end": 26.96,
+    "probability": 0.9993420243263245
+  },
+  {
+    "word": "edge.",
+    "start": 26.96,
+    "end": 27.24,
+    "probability": 0.9991205334663391
+  },
+  {
+    "word": "Everyone",
+    "start": 27.24,
+    "end": 28.1,
+    "probability": 0.5543299913406372
+  },
+  {
+    "word": "froze.",
+    "start": 28.1,
+    "end": 28.5,
+    "probability": 0.9986170530319214
+  },
+  {
+    "word": "I",
+    "start": 29.16,
+    "end": 29.2,
+    "probability": 0.9964853525161743
+  },
+  {
+    "word": "dropped",
+    "start": 29.2,
+    "end": 29.44,
+    "probability": 0.9930723309516907
+  },
+  {
+    "word": "to",
+    "start": 29.44,
+    "end": 29.64,
+    "probability": 0.9841899275779724
+  },
+  {
+    "word": "my",
+    "start": 29.64,
+    "end": 29.74,
+    "probability": 0.9969653487205505
+  },
+  {
+    "word": "knees,",
+    "start": 29.74,
+    "end": 30.08,
+    "probability": 0.9996743202209473
+  },
+  {
+    "word": "ripped",
+    "start": 30.4,
+    "end": 30.52,
+    "probability": 0.9926674962043762
+  },
+  {
+    "word": "open",
+    "start": 30.52,
+    "end": 30.76,
+    "probability": 0.9781930446624756
+  },
+  {
+    "word": "my",
+    "start": 30.76,
+    "end": 30.94,
+    "probability": 0.998029887676239
+  },
+  {
+    "word": "sketchbook,",
+    "start": 30.94,
+    "end": 31.38,
+    "probability": 0.9325291812419891
+  },
+  {
+    "word": "and",
+    "start": 31.62,
+    "end": 31.72,
+    "probability": 0.9809594750404358
+  },
+  {
+    "word": "furiously",
+    "start": 31.72,
+    "end": 32.16,
+    "probability": 0.9889615178108215
+  },
+  {
+    "word": "drew",
+    "start": 32.16,
+    "end": 32.52,
+    "probability": 0.9955664277076721
+  },
+  {
+    "word": "a",
+    "start": 32.52,
+    "end": 32.68,
+    "probability": 0.9973579049110413
+  },
+  {
+    "word": "massive",
+    "start": 32.68,
+    "end": 33.04,
+    "probability": 0.998773992061615
+  },
+  {
+    "word": "steel",
+    "start": 33.04,
+    "end": 33.4,
+    "probability": 0.9905387163162231
+  },
+  {
+    "word": "ramp.",
+    "start": 33.4,
+    "end": 33.8,
+    "probability": 0.9985230565071106
+  },
+  {
+    "word": "Floor",
+    "start": 34.42,
+    "end": 34.62,
+    "probability": 0.2364453226327896
+  },
+  {
+    "word": "it!",
+    "start": 34.62,
+    "end": 34.88,
+    "probability": 0.975943386554718
+  },
+  {
+    "word": "I",
+    "start": 35.16,
+    "end": 35.26,
+    "probability": 0.9940974712371826
+  },
+  {
+    "word": "yelled.",
+    "start": 35.26,
+    "end": 35.54,
+    "probability": 0.9996918439865112
+  },
+  {
+    "word": "The",
+    "start": 36.0,
+    "end": 36.1,
+    "probability": 0.9971689581871033
+  },
+  {
+    "word": "bus",
+    "start": 36.1,
+    "end": 36.36,
+    "probability": 0.9888463616371155
+  },
+  {
+    "word": "flew",
+    "start": 36.36,
+    "end": 36.68,
+    "probability": 0.9989140033721924
+  },
+  {
+    "word": "across,",
+    "start": 36.68,
+    "end": 37.04,
+    "probability": 0.9991734623908997
+  },
+  {
+    "word": "and",
+    "start": 37.46,
+    "end": 37.5,
+    "probability": 0.9968969821929932
+  },
+  {
+    "word": "the",
+    "start": 37.5,
+    "end": 37.64,
+    "probability": 0.9987797141075134
+  },
+  {
+    "word": "ramp",
+    "start": 37.64,
+    "end": 37.88,
+    "probability": 0.9995630383491516
+  },
+  {
+    "word": "dissolved",
+    "start": 37.88,
+    "end": 38.34,
+    "probability": 0.9978861212730408
+  },
+  {
+    "word": "into",
+    "start": 38.34,
+    "end": 38.58,
+    "probability": 0.9904558062553406
+  },
+  {
+    "word": "sparkling",
+    "start": 38.58,
+    "end": 39.04,
+    "probability": 0.9941087961196899
+  },
+  {
+    "word": "ink",
+    "start": 39.04,
+    "end": 39.44,
+    "probability": 0.9988871216773987
+  },
+  {
+    "word": "right",
+    "start": 39.44,
+    "end": 39.78,
+    "probability": 0.9278577566146851
+  },
+  {
+    "word": "behind",
+    "start": 39.78,
+    "end": 40.1,
+    "probability": 0.998934805393219
+  },
+  {
+    "word": "the",
+    "start": 40.1,
+    "end": 40.26,
+    "probability": 0.9986853003501892
+  },
+  {
+    "word": "back",
+    "start": 40.26,
+    "end": 40.46,
+    "probability": 0.9989230036735535
+  },
+  {
+    "word": "wheels.",
+    "start": 40.46,
+    "end": 40.78,
+    "probability": 0.9967137575149536
+  }
+]

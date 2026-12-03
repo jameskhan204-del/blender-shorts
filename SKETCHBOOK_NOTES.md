@@ -1,0 +1,7 @@
+# Sketchbook Ramp: Stage 1
+
+The current workflow's preview and full CPU paths use `sketchbook_scene.py`. The previous Kaggle renderer targets the prior story, so the Kaggle job is disabled until it is updated and tested against this scene; the CPU path is the supported path. `motion_test` remains separate. `force_cpu` defaults to true.
+
+Source audio: `Roblox_101055075.mp3`; Drive source MD5 `70379309ff59b8c38b7c565c1cd00208`. FFprobe duration 41.351837 s; 992 frames at 24 fps. The input audio is not changed or retimed. `sketch_words.json` contains automatic Whisper word timestamps, `sketch_timing.json` the approximate dialogue windows and `shot_plan.json` the edit. These timestamps are machine estimates and should be reviewed by ear. The two rig lip-sync windows are 304–363 and 827–838. The whole 41.35 s cannot be covered with only 13 shots of 1.5–2.2 s, so the 13 story beats are expanded into 22 cuts. The preview is 18 representative stills, not proof of the motion between them.
+
+The character guard checks root distances per rendered frame; that is not a mesh collision test. Joint limits restrict rotation but cannot guarantee that an arbitrary user-generated pose or clothing never intersects. Visual inspection and, for strict clearance, per-frame geometry collision tests are still necessary. Likewise, the previous four-thread smoke test does not prove the absence of Blender/Embree failures on all scenes.

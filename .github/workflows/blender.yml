@@ -20,7 +20,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   kaggle_gpu:
-    if: ${{ !inputs.force_cpu && inputs.mode != 'motion_test' }}
+    # The legacy Kaggle entrypoint targets a previous story; prevent wrong-scene outputs.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 23
     outputs:
@@ -119,7 +120,7 @@ jobs:
           if [ "$MODE" = motion_test ]; then
             /tmp/blender/blender -b -t 4 --python-exit-code 1 -P test_anim_engine.py -- --chunk "$CHUNK" --output-dir build
           else
-            /tmp/blender/blender -b -t 4 --python-exit-code 1 -P blender_studio.py -- --mode "$MODE" --device cpu --chunk "$CHUNK" --output-dir build
+            /tmp/blender/blender -b -t 4 --python-exit-code 1 -P sketchbook_scene.py -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
           fi
       - uses: actions/upload-artifact@v4
         with:

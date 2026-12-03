@@ -39,7 +39,9 @@ def _face_images():
                 ry=.24 if name in ('panic','shock') else .17
                 white|=ellipse(cx,.22,.17,ry);black|=ellipse(cx,.20,.092,ry*.72)
                 white|=ellipse(cx-.027,.26,.027,.042)
-                if name=='angry':black|=(abs(y-(.47+(.25*x if cx<0 else -.25*x)))<.027)&(abs(x-cx)<.19)
+                slope = (.25 if cx<0 else -.25) if name=='angry' else (-.16 if cx<0 else .16) if name in ('shock','panic') else 0
+                brow_y = .51 if name in ('shock','panic') else .46
+                black|=(abs(y-(brow_y+slope*(x-cx)))<.033)&(abs(x-cx)<.18)
                 if name=='crying':blue|=ellipse(cx,-.05,.055,.16)
         if name=='talk_open':black|=ellipse(0,-.30,.15,.12)
         elif name=='talk_mid':black|=ellipse(0,-.30,.16,.055)
@@ -48,15 +50,25 @@ def _face_images():
         elif name=='crying':black|=(abs(y-(-.33-0.35*x*x))<.026)&(abs(x)<.20)
         else:black|=ellipse(0,-.30,.16,.025)
         rgba[white]=[1,1,1,1];rgba[black]=[.018,.009,.014,1];rgba[blue]=[.03,.48,1,1]
+        if name!='blink_closed':
+            for cx in (-.34,.34):rgba[ellipse(cx-.027,.26,.035,.045)]=[1,1,1,1]
         image=bpy.data.images.new('R6Face_'+name,width=1024,height=1024,alpha=True);image.pixels.foreach_set(rgba.ravel());image.pack();imgs[name]=image
     return imgs
 
-def build_r6_character(name, location=(0,0,0), skin=(.75,.34,.12,1), torso_color=(.08,.4,.65,1), limb_color=(.15,.18,.28,1)):
+def build_r6_character(name, location=(0,0,0), skin=(.91,.65,.45,1), torso_color=(.08,.4,.65,1), limb_color=(.15,.18,.28,1), hair_color=(.06,.035,.025,1), detail_color=(.82,.82,.72,1)):
     root=empty(name+'_Root',loc=location);bounce=empty(name+'_Root_Bounce',root);torso=empty(name+'_Torso_Pivot',bounce,(0,0,1.48))
     skinmat=material(name+'_skin',skin);shirt=material(name+'_torso',torso_color);limb=material(name+'_limb',limb_color)
     block(name+'_Torso',torso,(0,0,0),(1, .5, 1),shirt)
     hp=empty(name+'_Head_Pivot',torso,(0,0,.5))
     bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=.38,depth=.65);head=bpy.context.object;head.name=name+'_Head';be=head.modifiers.new('safe bevel','BEVEL');be.width=.08;be.segments=1;be.use_clamp_overlap=True;bpy.context.view_layer.objects.active=head;bpy.ops.object.modifier_apply(modifier=be.name);head.parent=hp;head.location=(0,0,.325);head.data.materials.append(skinmat)
+    hair=material(name+'_hair',hair_color); detail=material(name+'_clothing_detail',detail_color)
+    block(name+'_HairTop',hp,(0,.015,.66),(.82,.79,.20),hair,.05)
+    block(name+'_HairBack',hp,(0,.30,.42),(.76,.18,.54),hair,.04)
+    for side in (-1,1):
+        block(name+'_HairSide',hp,(side*.33,.04,.49),(.15,.54,.31),hair,.04)
+        block(name+'_Collar',torso,(side*.21,-.264,.40),(.27,.035,.15),detail,.01)
+        block(name+'_Cord',torso,(side*.10,-.268,.20),(.025,.025,.35),detail,.005)
+    block(name+'_Zip',torso,(0,-.268,-.12),(.028,.025,.48),detail,.005)
     # Plane is tangent to the front of cylinder with a 2mm gap, and follows head pivot.
     bpy.ops.mesh.primitive_plane_add(size=1);face=bpy.context.object;face.name=name+'_Face';face.parent=hp;face.location=(0,-.382,.35);face.rotation_euler=(math.pi/2,0,0);face.scale=(.66,.57,1)
     images=_face_images(); faces={}
@@ -70,6 +82,10 @@ def build_r6_character(name, location=(0,0,0), skin=(.75,.34,.12,1), torso_color
         elbow=empty(name+'_Elbow_'+side,arm,(0,0,-.5));block(name+'_LowerArm_'+side,elbow,(0,0,-.25),(.48,.48,.5),skinmat)
         leg=empty(name+'_Leg_'+side,bounce,(sgn*.25,0,.98));block(name+'_UpperLeg_'+side,leg,(0,0,-.245),(.48,.48,.49),limb)
         knee=empty(name+'_Knee_'+side,leg,(0,0,-.49));block(name+'_LowerLeg_'+side,knee,(0,0,-.245),(.48,.48,.49),limb)
+        block(name+'_Sole_'+side,knee,(0,-.035,-.455),(.49,.57,.08),detail,.012)
+        block(name+'_PantsSeam_'+side,knee,(sgn*.15,-.247,-.24),(.025,.015,.35),detail,.005)
+        for joint in (arm,elbow):
+            lim=joint.constraints.new('LIMIT_ROTATION');lim.use_limit_x=True;lim.min_x=-1.4;lim.max_x=1.4;lim.use_limit_y=True;lim.min_y=-3.05;lim.max_y=3.05;lim.use_limit_z=True;lim.min_z=-.8;lim.max_z=.8;lim.owner_space='LOCAL'
         joints.update({'arm_'+side:arm,'elbow_'+side:elbow,'leg_'+side:leg,'knee_'+side:knee})
     return joints
 
@@ -132,7 +148,26 @@ def anim_idle_breathe(c,start,end):
     for f in range(start,end+1,8):
         t=(f-start)/8;key(c['torso'],f,rot=(.015*math.sin(t),.025*math.sin(t*.7),.018*math.sin(t*.5)));key(c['head'],f,rot=(.015*math.sin(t*.8),.02*math.cos(t*.7),.015*math.sin(t*.5)))
 
-def anim_walk_cycle(c,start,end,steps=24):
+def aim_character_at(c,target,frame=None):
+    root=c['root'];origin=root.location; dx=target[0]-origin.x;dy=target[1]-origin.y
+    if math.hypot(dx,dy)<1e-8:return
+    angle=math.atan2(dx,-dy)
+    if frame is None:root.rotation_euler.z=angle
+    else:
+        root.rotation_euler.z=angle;root.keyframe_insert(data_path='rotation_euler',index=2,frame=frame)
+
+def anim_walk_cycle(c,start,end,steps=24,move_to=None):
+    if move_to is not None:
+        origin=tuple(c['root'].location);aim_character_at(c,move_to,start);key(c['root'],start,loc=origin);key(c['root'],end,loc=move_to)
+    else:
+        # Infer an already-keyed horizontal movement vector when present.
+        root=c['root'];action=root.animation_data.action if root.animation_data else None
+        if action:
+            curves={fc.array_index:fc for fc in action.fcurves if fc.data_path=='location'}
+            pos=[curves[i].evaluate(start) if i in curves else root.location[i] for i in range(3)]
+            dest=[curves[i].evaluate(end) if i in curves else root.location[i] for i in range(3)]
+            if math.hypot(dest[0]-pos[0],dest[1]-pos[1])>1e-8:
+                root.rotation_euler.z=math.atan2(dest[0]-pos[0],-(dest[1]-pos[1]));root.keyframe_insert(data_path='rotation_euler',index=2,frame=start)
     for f in range(start,end+1,steps//4):
         t=(f-start)*2*math.pi/steps;key(c['torso'],f,rot=(.12,0,.025*math.sin(t)));key(c['bounce'],f,loc=(0,0,.045*(1-math.cos(2*t))))
         for side,sign in [('L',1),('R',-1)]:
@@ -154,8 +189,8 @@ def anim_shock_jump(c,start):
     set_expression(c,start,'shock')
 
 def anim_panic_headgrab(c,start,end):
-    for side,sgn in [('L',-1),('R',1)]:key(c['arm_'+side],start,rot=(0,-sgn*2.94,0));key(c['elbow_'+side],start,rot=(0,-sgn*2.01,0))
-    for side,sgn in [('L',-1),('R',1)]:key(c['arm_'+side],end,rot=(0,-sgn*2.94,0));key(c['elbow_'+side],end,rot=(0,-sgn*2.01,0))
+    for side,sgn in [('L',-1),('R',1)]:key(c['arm_'+side],start,rot=(0,-sgn*2.65,0));key(c['elbow_'+side],start,rot=(0,-sgn*1.45,0))
+    for side,sgn in [('L',-1),('R',1)]:key(c['arm_'+side],end,rot=(0,-sgn*2.65,0));key(c['elbow_'+side],end,rot=(0,-sgn*1.45,0))
     for f in range(start,end+1,3):key(c['head'],f,rot=(0,.07*math.sin(f*2),.08*math.sin(f*2)))
     set_expression(c,start,'panic')
 
