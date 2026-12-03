@@ -9,7 +9,7 @@ on:
         type: choice
         options: [preview, animatic, full, motion_test]
       scene:
-        description: Animatic scene (full mode stays on Sunnybrook)
+        description: Scene to render
         required: true
         default: pricetown
         type: choice
@@ -131,6 +131,8 @@ jobs:
           mkdir -p build
           if [ "$MODE" = preview ] && [ "$SCENE" = pricetown ]; then
             /tmp/blender/blender -b -t 4 --python-exit-code 1 -P pricetown_scene.py -- --mode preview --chunk "$CHUNK" --output-dir build
+          elif [ "$MODE" = full ] && [ "$SCENE" = pricetown ]; then
+            /tmp/blender/blender -b -t 4 --python-exit-code 1 -P render_pricetown_full.py -- --mode full --chunk "$CHUNK" --output-dir build
           elif [ "$MODE" = motion_test ]; then
             /tmp/blender/blender -b -t 4 --python-exit-code 1 -P test_anim_engine.py -- --chunk "$CHUNK" --output-dir build
           elif [ "$MODE" = animatic ] && [ "$SCENE" = proof ]; then
@@ -175,6 +177,9 @@ jobs:
         run: |
           if [ "$MODE" = preview ] && [ "$SCENE" = pricetown ]; then
             python3 make_pricetown_storyboard.py
+          elif [ "$MODE" = full ] && [ "$SCENE" = pricetown ]; then
+            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
+            python3 encode_pricetown_full.py --frames build --output build/final_short.mp4 "${args[@]}"
           elif [ "$MODE" = animatic ]; then
             args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
             python3 encode_animatic.py --scene "$SCENE" --frames build "${args[@]}"
