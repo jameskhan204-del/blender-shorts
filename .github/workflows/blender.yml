@@ -15,9 +15,9 @@ on:
         type: choice
         options: [pricetown, proof, sunnybrook]
       force_cpu:
-        description: Skip Kaggle and use 20 CPU runners
+        description: Skip Modal and use 20 CPU runners
         required: true
-        default: true
+        default: false
         type: boolean
       skip_audio:
         description: Produce silent video without story audio or captions
@@ -98,9 +98,48 @@ jobs:
       - name: Remove Kaggle credentials
         if: always()
         run: rm -f "$HOME/.kaggle/kaggle.json"
+  render_modal:
+    if: ${{ !inputs.force_cpu && (inputs.mode == 'preview' || inputs.mode == 'full') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # A failed GPU attempt should not mark the entire run failed if CPU succeeds.
+    continue-on-error: true
+    outputs:
+      gpu_success: ${{ steps.modal_upload.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Modal and output tools
+        run: python3 -m pip install --disable-pip-version-check 'modal==1.7.0' Pillow
+      - name: Install FFmpeg for full encoding
+        if: inputs.mode == 'full'
+        run: |
+          mkdir -p /tmp/ffmpeg
+          curl -fsSL --retry 3 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
+          tar -xf /tmp/ffmpeg.tar.xz -C /tmp/ffmpeg --strip-components=1
+          echo /tmp/ffmpeg >> "$GITHUB_PATH"
+      - name: Render on Modal T4
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          MODE: ${{ inputs.mode }}
+          SCENE: ${{ inputs.scene }}
+          SKIP_AUDIO: ${{ inputs.skip_audio }}
+        run: |
+          test -n "$MODAL_TOKEN_ID" && test -n "$MODAL_TOKEN_SECRET"
+          args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
+          python3 -m modal run modal_render.py --mode "$MODE" --scene "$SCENE" "${args[@]}"
+      - name: Upload verified Modal output
+        id: modal_upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-output
+          path: |
+            build/preview_sheet.jpg
+            build/final_short.mp4
+          if-no-files-found: error
   cpu_fallback_matrix:
-    needs: kaggle_gpu
-    if: ${{ always() && needs.kaggle_gpu.outputs.gpu_success != 'true' }}
+    needs: render_modal
+    if: ${{ always() && (inputs.force_cpu == true || needs.render_modal.result != 'success' || needs.render_modal.outputs.gpu_success != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
@@ -159,8 +198,8 @@ jobs:
             build/preview_times.json
           if-no-files-found: error
   cpu_merge:
-    needs: [kaggle_gpu, cpu_fallback_matrix]
-    if: ${{ always() && needs.kaggle_gpu.outputs.gpu_success != 'true' && needs.cpu_fallback_matrix.result == 'success' }}
+    needs: [render_modal, cpu_fallback_matrix]
+    if: ${{ always() && needs.cpu_fallback_matrix.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

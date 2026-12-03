@@ -8,4 +8,4 @@
 
 4. **ENFORCE IN CODE, NOT PROMISES:** Every shot isolates its props in per-shot collections so nothing leaks into later scenes. Before pushing to GitHub, run a fast no-render headless check verifying: (a) every scripted hero prop exists and enters camera view on its assigned frames, (b) every shot passes motion and `>= 2.0m` character-spacing assertions, and (c) Blender raycasts confirm zero blocked or black camera angles.
 
-5. **LOCKED RENDER SPEED:** Keep `mode=preview` (18-panel sheet) fast with cached Blender and `mode=full` at `720x1280`, `24 fps`, `4` denoised Cycles samples with automatic in-job `-t 4 || -t 2` fallback so a single chunk segfault never triggers a 27-minute double run.
+5. **LOCKED RENDER SPEED:** Use cached Modal T4 GPUs as the primary backend: `mode=preview` renders an 18-panel sheet at 8 samples across 1–4 T4 GPUs; `mode=full` renders at `720x1280`, `24 fps`, 24 denoised Cycles samples across 8 parallel T4 GPUs. If Modal fails or CPU is explicitly forced, automatically fall back to the existing cached 20-runner GitHub CPU workflow at 4 denoised Cycles samples with in-job `-t 4 || -t 2` retry; successful chunks stay intact.

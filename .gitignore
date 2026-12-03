@@ -4,3 +4,6 @@ kaggle.json
 *.key
 .private/
 .tools/
+
+modal_creds.json
+.env
