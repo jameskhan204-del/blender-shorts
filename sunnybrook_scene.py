@@ -198,6 +198,8 @@ key(ghost,round(7.25*24),scale=(.001,)*3);key(ghost,round(7.25*24)+8,scale=(1,)*
 for i in range(7):sph('white POOF cloud',(-8+(i%3)*.25,-1+(i//3)*.2,1.1+i*.11),(.35,.28,.3),white)
 key(mayor['torso'],round(14.1*24),rot=(.28,0,.20),easing='BACK');key(mayor['torso'],round(15.7*24),rot=(0,0,0),easing='EXPO');set_expression(sheriff,round(15.4*24),'angry')
 key(cast['TOWN_1']['root'],round(27*24),loc=(-8,-3,0));key(cast['TOWN_1']['root'],round(27*24)+8,loc=(-2,-2.7,0),easing='EXPO')
+# Clear the Hero's later run while preserving the earlier ticket shot.
+key(cast['TOWN_1']['root'],790,loc=(-2,-2.7,0));key(cast['TOWN_1']['root'],810,loc=(-6,-2.7,0),easing='EXPO')
 # Each rendered camera is checked against the evaluated meshes of walls,
 # truck body, canopy, and enlarged broccoli (which caused the black panels).
 # Ray/box testing in object coordinates respects rotation and animated scaling.
