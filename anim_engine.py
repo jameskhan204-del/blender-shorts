@@ -367,10 +367,10 @@ def set_camera_preset(preset, target_rig, frame_start, frame_end, punch_in=0.0, 
     user-provided obstacles are mesh objects.
     """
     config={
-      'CLOSE_FACE':(50,1.8,35,1.8,'head'),
+      'CLOSE_FACE':(45,2.3,0,2.15,'head'),
       'MED_3_4':(35,3.2,35,1.25,'chest'),
       'OTS_LEFT':(35,3.1,165,1.8,'head'),
-      'LOW_HERO':(28,3.5,35,.75,'head'),
+      'LOW_HERO':(28,3.4,0,.85,'head'),
       'WIDE_ESTAB':(28,7.5,35,1.9,'chest')}
     if preset not in config:raise ValueError('Unknown camera preset '+str(preset))
     lens,distance,angle,height,which=config[preset]

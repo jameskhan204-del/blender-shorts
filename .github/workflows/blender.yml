@@ -7,13 +7,13 @@ on:
         required: true
         default: animatic
         type: choice
-        options: [animatic, full, motion_test]
+        options: [preview, animatic, full, motion_test]
       scene:
         description: Animatic scene (full mode stays on Sunnybrook)
         required: true
-        default: proof
+        default: pricetown
         type: choice
-        options: [proof, sunnybrook]
+        options: [pricetown, proof, sunnybrook]
       force_cpu:
         description: Skip Kaggle and use 20 CPU runners
         required: true
@@ -129,7 +129,9 @@ jobs:
           SCENE: ${{ inputs.scene }}
         run: |
           mkdir -p build
-          if [ "$MODE" = motion_test ]; then
+          if [ "$MODE" = preview ] && [ "$SCENE" = pricetown ]; then
+            /tmp/blender/blender -b -t 4 --python-exit-code 1 -P pricetown_scene.py -- --mode preview --chunk "$CHUNK" --output-dir build
+          elif [ "$MODE" = motion_test ]; then
             /tmp/blender/blender -b -t 4 --python-exit-code 1 -P test_anim_engine.py -- --chunk "$CHUNK" --output-dir build
           elif [ "$MODE" = animatic ] && [ "$SCENE" = proof ]; then
             /tmp/blender/blender -b -t 4 --python-exit-code 1 -P proof_scene.py -- --mode animatic --chunk "$CHUNK" --output-dir build
@@ -171,7 +173,9 @@ jobs:
           SCENE: ${{ inputs.scene }}
           SKIP_AUDIO: ${{ inputs.skip_audio }}
         run: |
-          if [ "$MODE" = animatic ]; then
+          if [ "$MODE" = preview ] && [ "$SCENE" = pricetown ]; then
+            python3 make_pricetown_storyboard.py
+          elif [ "$MODE" = animatic ]; then
             args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
             python3 encode_animatic.py --scene "$SCENE" --frames build "${args[@]}"
           elif [ "$MODE" = motion_test ]; then
@@ -186,6 +190,7 @@ jobs:
         with:
           name: render-output
           path: |
+            build/preview_sheet.jpg
             build/proof_test_v2.mp4
             build/animatic.mp4
             build/proof_test.mp4

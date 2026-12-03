@@ -1,0 +1,774 @@
+{
+  "source": "Roblox.mp3",
+  "model": "faster-whisper small",
+  "duration": 45.9635,
+  "words": [
+    {
+      "word": "In",
+      "start": 0.0,
+      "end": 0.22,
+      "probability": 0.7813022136688232
+    },
+    {
+      "word": "Pricetown,",
+      "start": 0.22,
+      "end": 0.76,
+      "probability": 0.8414043933153152
+    },
+    {
+      "word": "a",
+      "start": 1.04,
+      "end": 1.16,
+      "probability": 0.9780763983726501
+    },
+    {
+      "word": "glowing",
+      "start": 1.16,
+      "end": 1.44,
+      "probability": 0.9975087642669678
+    },
+    {
+      "word": "green",
+      "start": 1.44,
+      "end": 1.78,
+      "probability": 0.9629272222518921
+    },
+    {
+      "word": "price",
+      "start": 1.78,
+      "end": 2.1,
+      "probability": 0.9619836211204529
+    },
+    {
+      "word": "tag",
+      "start": 2.1,
+      "end": 2.4,
+      "probability": 0.9982526898384094
+    },
+    {
+      "word": "floats",
+      "start": 2.4,
+      "end": 2.68,
+      "probability": 0.989966630935669
+    },
+    {
+      "word": "over",
+      "start": 2.68,
+      "end": 3.0,
+      "probability": 0.9963996410369873
+    },
+    {
+      "word": "everything,",
+      "start": 3.0,
+      "end": 3.5,
+      "probability": 0.9907783269882202
+    },
+    {
+      "word": "even",
+      "start": 3.82,
+      "end": 4.1,
+      "probability": 0.9936506152153015
+    },
+    {
+      "word": "people.",
+      "start": 4.1,
+      "end": 4.44,
+      "probability": 0.9934462904930115
+    },
+    {
+      "word": "With",
+      "start": 4.86,
+      "end": 5.04,
+      "probability": 0.9898853302001953
+    },
+    {
+      "word": "enough",
+      "start": 5.04,
+      "end": 5.26,
+      "probability": 0.9988563060760498
+    },
+    {
+      "word": "cash,",
+      "start": 5.26,
+      "end": 5.62,
+      "probability": 0.9976615905761719
+    },
+    {
+      "word": "you",
+      "start": 5.92,
+      "end": 6.0,
+      "probability": 0.9963047504425049
+    },
+    {
+      "word": "can",
+      "start": 6.0,
+      "end": 6.14,
+      "probability": 0.9985179305076599
+    },
+    {
+      "word": "legally",
+      "start": 6.14,
+      "end": 6.48,
+      "probability": 0.9974023103713989
+    },
+    {
+      "word": "buy",
+      "start": 6.48,
+      "end": 6.84,
+      "probability": 0.9958088397979736
+    },
+    {
+      "word": "anyone.",
+      "start": 6.84,
+      "end": 7.32,
+      "probability": 0.76289963722229
+    },
+    {
+      "word": "On",
+      "start": 8.02,
+      "end": 8.2,
+      "probability": 0.9569374918937683
+    },
+    {
+      "word": "the",
+      "start": 8.2,
+      "end": 8.32,
+      "probability": 0.9931052327156067
+    },
+    {
+      "word": "spot,",
+      "start": 8.32,
+      "end": 8.66,
+      "probability": 0.9813153147697449
+    },
+    {
+      "word": "the",
+      "start": 9.16,
+      "end": 9.28,
+      "probability": 0.9535738229751587
+    },
+    {
+      "word": "rich",
+      "start": 9.28,
+      "end": 9.52,
+      "probability": 0.9641181826591492
+    },
+    {
+      "word": "bully",
+      "start": 9.52,
+      "end": 9.86,
+      "probability": 0.9875487089157104
+    },
+    {
+      "word": "flexed",
+      "start": 9.86,
+      "end": 10.32,
+      "probability": 0.9860260784626007
+    },
+    {
+      "word": "a",
+      "start": 10.32,
+      "end": 10.4,
+      "probability": 0.9719960689544678
+    },
+    {
+      "word": "million",
+      "start": 10.4,
+      "end": 10.7,
+      "probability": 0.9653466939926147
+    },
+    {
+      "word": "dollar",
+      "start": 10.7,
+      "end": 11.02,
+      "probability": 0.7532309889793396
+    },
+    {
+      "word": "tag",
+      "start": 11.02,
+      "end": 11.42,
+      "probability": 0.9988321661949158
+    },
+    {
+      "word": "and",
+      "start": 11.42,
+      "end": 11.72,
+      "probability": 0.9050785899162292
+    },
+    {
+      "word": "bought",
+      "start": 11.72,
+      "end": 11.94,
+      "probability": 0.9946597218513489
+    },
+    {
+      "word": "my",
+      "start": 11.94,
+      "end": 12.12,
+      "probability": 0.9973561763763428
+    },
+    {
+      "word": "five",
+      "start": 12.12,
+      "end": 12.46,
+      "probability": 0.6604939699172974
+    },
+    {
+      "word": "dollar",
+      "start": 12.46,
+      "end": 12.74,
+      "probability": 0.9199492931365967
+    },
+    {
+      "word": "lunchbox",
+      "start": 12.74,
+      "end": 13.3,
+      "probability": 0.8415889739990234
+    },
+    {
+      "word": "and",
+      "start": 13.3,
+      "end": 13.48,
+      "probability": 0.9066636562347412
+    },
+    {
+      "word": "scooter.",
+      "start": 13.48,
+      "end": 13.8,
+      "probability": 0.9914741516113281
+    },
+    {
+      "word": "Nice",
+      "start": 14.36,
+      "end": 14.74,
+      "probability": 0.4247261881828308
+    },
+    {
+      "word": "lunch,",
+      "start": 14.74,
+      "end": 15.16,
+      "probability": 0.9894914627075195
+    },
+    {
+      "word": "broke",
+      "start": 15.3,
+      "end": 15.54,
+      "probability": 0.6440590620040894
+    },
+    {
+      "word": "boy!",
+      "start": 15.54,
+      "end": 15.98,
+      "probability": 0.943827748298645
+    },
+    {
+      "word": "He",
+      "start": 16.3,
+      "end": 16.48,
+      "probability": 0.43865591287612915
+    },
+    {
+      "word": "laughed.",
+      "start": 16.48,
+      "end": 17.4,
+      "probability": 0.984339714050293
+    },
+    {
+      "word": "Suddenly,",
+      "start": 17.86,
+      "end": 18.3,
+      "probability": 0.9960054755210876
+    },
+    {
+      "word": "a",
+      "start": 18.6,
+      "end": 18.7,
+      "probability": 0.9971581697463989
+    },
+    {
+      "word": "bird",
+      "start": 18.7,
+      "end": 18.98,
+      "probability": 0.9962336421012878
+    },
+    {
+      "word": "splattered",
+      "start": 18.98,
+      "end": 19.56,
+      "probability": 0.8327262103557587
+    },
+    {
+      "word": "his",
+      "start": 19.56,
+      "end": 19.78,
+      "probability": 0.9951047897338867
+    },
+    {
+      "word": "suit,",
+      "start": 19.78,
+      "end": 20.1,
+      "probability": 0.9977599382400513
+    },
+    {
+      "word": "crashing",
+      "start": 20.36,
+      "end": 20.68,
+      "probability": 0.9957024455070496
+    },
+    {
+      "word": "his",
+      "start": 20.68,
+      "end": 20.92,
+      "probability": 0.9962539672851562
+    },
+    {
+      "word": "tag",
+      "start": 20.92,
+      "end": 21.24,
+      "probability": 0.9985199570655823
+    },
+    {
+      "word": "to",
+      "start": 21.24,
+      "end": 21.42,
+      "probability": 0.9948925971984863
+    },
+    {
+      "word": "one",
+      "start": 21.42,
+      "end": 21.78,
+      "probability": 0.854560375213623
+    },
+    {
+      "word": "dollar.",
+      "start": 21.78,
+      "end": 22.32,
+      "probability": 0.9851096868515015
+    },
+    {
+      "word": "Three",
+      "start": 22.86,
+      "end": 23.08,
+      "probability": 0.9472364783287048
+    },
+    {
+      "word": "rules",
+      "start": 23.08,
+      "end": 23.32,
+      "probability": 0.9875444173812866
+    },
+    {
+      "word": "run",
+      "start": 23.32,
+      "end": 23.58,
+      "probability": 0.9739769101142883
+    },
+    {
+      "word": "Pricetown.",
+      "start": 23.58,
+      "end": 24.14,
+      "probability": 0.932007223367691
+    },
+    {
+      "word": "Rule",
+      "start": 24.54,
+      "end": 24.76,
+      "probability": 0.9935033917427063
+    },
+    {
+      "word": "one,",
+      "start": 24.76,
+      "end": 25.04,
+      "probability": 0.7395109534263611
+    },
+    {
+      "word": "slap",
+      "start": 25.44,
+      "end": 25.58,
+      "probability": 0.9929614663124084
+    },
+    {
+      "word": "a",
+      "start": 25.58,
+      "end": 25.8,
+      "probability": 0.9979946613311768
+    },
+    {
+      "word": "red",
+      "start": 25.8,
+      "end": 25.98,
+      "probability": 0.7780963778495789
+    },
+    {
+      "word": "-sold",
+      "start": 25.98,
+      "end": 26.22,
+      "probability": 0.7483575344085693
+    },
+    {
+      "word": "sticker",
+      "start": 26.22,
+      "end": 26.54,
+      "probability": 0.9829955697059631
+    },
+    {
+      "word": "on",
+      "start": 26.54,
+      "end": 26.74,
+      "probability": 0.9985378980636597
+    },
+    {
+      "word": "someone",
+      "start": 26.74,
+      "end": 27.06,
+      "probability": 0.9972150325775146
+    },
+    {
+      "word": "and",
+      "start": 27.06,
+      "end": 27.44,
+      "probability": 0.6043434739112854
+    },
+    {
+      "word": "they",
+      "start": 27.44,
+      "end": 27.58,
+      "probability": 0.9989683628082275
+    },
+    {
+      "word": "obey",
+      "start": 27.58,
+      "end": 27.8,
+      "probability": 0.9548495411872864
+    },
+    {
+      "word": "you",
+      "start": 27.8,
+      "end": 28.1,
+      "probability": 0.9991870522499084
+    },
+    {
+      "word": "all",
+      "start": 28.1,
+      "end": 28.4,
+      "probability": 0.9902025461196899
+    },
+    {
+      "word": "day.",
+      "start": 28.4,
+      "end": 28.7,
+      "probability": 0.9963292479515076
+    },
+    {
+      "word": "Rule",
+      "start": 28.7,
+      "end": 29.46,
+      "probability": 0.1317504495382309
+    },
+    {
+      "word": "2.",
+      "start": 29.46,
+      "end": 29.78,
+      "probability": 0.6061278581619263
+    },
+    {
+      "word": "Stains",
+      "start": 30.12,
+      "end": 30.56,
+      "probability": 0.8021768033504486
+    },
+    {
+      "word": "cut",
+      "start": 30.56,
+      "end": 30.78,
+      "probability": 0.8881746530532837
+    },
+    {
+      "word": "your",
+      "start": 30.78,
+      "end": 30.94,
+      "probability": 0.9903506636619568
+    },
+    {
+      "word": "price",
+      "start": 30.94,
+      "end": 31.2,
+      "probability": 0.9734109044075012
+    },
+    {
+      "word": "tag",
+      "start": 31.2,
+      "end": 31.44,
+      "probability": 0.9963525533676147
+    },
+    {
+      "word": "in",
+      "start": 31.44,
+      "end": 31.6,
+      "probability": 0.9983876943588257
+    },
+    {
+      "word": "half.",
+      "start": 31.6,
+      "end": 31.9,
+      "probability": 0.9937804341316223
+    },
+    {
+      "word": "Rule",
+      "start": 32.48,
+      "end": 32.68,
+      "probability": 0.9955223798751831
+    },
+    {
+      "word": "3.",
+      "start": 32.68,
+      "end": 33.02,
+      "probability": 0.9869181513786316
+    },
+    {
+      "word": "Hiding",
+      "start": 33.44,
+      "end": 33.7,
+      "probability": 0.9796534776687622
+    },
+    {
+      "word": "your",
+      "start": 33.7,
+      "end": 33.86,
+      "probability": 0.9910157918930054
+    },
+    {
+      "word": "tag",
+      "start": 33.86,
+      "end": 34.16,
+      "probability": 0.9962245225906372
+    },
+    {
+      "word": "doubles",
+      "start": 34.16,
+      "end": 34.56,
+      "probability": 0.9476048946380615
+    },
+    {
+      "word": "the",
+      "start": 34.56,
+      "end": 34.78,
+      "probability": 0.9966243505477905
+    },
+    {
+      "word": "fine.",
+      "start": 34.78,
+      "end": 35.08,
+      "probability": 0.9756761789321899
+    },
+    {
+      "word": "The",
+      "start": 35.6,
+      "end": 35.72,
+      "probability": 0.9875245094299316
+    },
+    {
+      "word": "bully",
+      "start": 35.72,
+      "end": 35.94,
+      "probability": 0.9891402721405029
+    },
+    {
+      "word": "hid",
+      "start": 35.94,
+      "end": 36.18,
+      "probability": 0.9982950091362
+    },
+    {
+      "word": "behind",
+      "start": 36.18,
+      "end": 36.42,
+      "probability": 0.9986993074417114
+    },
+    {
+      "word": "a",
+      "start": 36.42,
+      "end": 36.56,
+      "probability": 0.9934885501861572
+    },
+    {
+      "word": "dumpster",
+      "start": 36.56,
+      "end": 36.98,
+      "probability": 0.998016893863678
+    },
+    {
+      "word": "scrubbing",
+      "start": 36.98,
+      "end": 37.42,
+      "probability": 0.9511094093322754
+    },
+    {
+      "word": "his",
+      "start": 37.42,
+      "end": 37.56,
+      "probability": 0.9984084963798523
+    },
+    {
+      "word": "suit.",
+      "start": 37.56,
+      "end": 37.84,
+      "probability": 0.997122585773468
+    },
+    {
+      "word": "I",
+      "start": 38.28,
+      "end": 38.42,
+      "probability": 0.9937594532966614
+    },
+    {
+      "word": "walked",
+      "start": 38.42,
+      "end": 38.66,
+      "probability": 0.9957789182662964
+    },
+    {
+      "word": "up",
+      "start": 38.66,
+      "end": 38.82,
+      "probability": 0.9964472651481628
+    },
+    {
+      "word": "with",
+      "start": 38.82,
+      "end": 38.98,
+      "probability": 0.9948045611381531
+    },
+    {
+      "word": "$1,",
+      "start": 38.98,
+      "end": 39.38,
+      "probability": 0.7889098823070526
+    },
+    {
+      "word": "slapped,",
+      "start": 39.78,
+      "end": 40.08,
+      "probability": 0.9603445529937744
+    },
+    {
+      "word": "sold",
+      "start": 40.3,
+      "end": 40.48,
+      "probability": 0.9378491640090942
+    },
+    {
+      "word": "on",
+      "start": 40.48,
+      "end": 40.7,
+      "probability": 0.9769489169120789
+    },
+    {
+      "word": "his",
+      "start": 40.7,
+      "end": 40.82,
+      "probability": 0.9970592260360718
+    },
+    {
+      "word": "forehead,",
+      "start": 40.82,
+      "end": 41.12,
+      "probability": 0.9875020980834961
+    },
+    {
+      "word": "and",
+      "start": 41.54,
+      "end": 41.6,
+      "probability": 0.9910350441932678
+    },
+    {
+      "word": "yelled,",
+      "start": 41.6,
+      "end": 41.82,
+      "probability": 0.9910011887550354
+    },
+    {
+      "word": "Start",
+      "start": 42.08,
+      "end": 42.38,
+      "probability": 0.09978817403316498
+    },
+    {
+      "word": "hauling",
+      "start": 42.38,
+      "end": 42.8,
+      "probability": 0.9296659827232361
+    },
+    {
+      "word": "trash!",
+      "start": 42.8,
+      "end": 43.1,
+      "probability": 0.9635663032531738
+    },
+    {
+      "word": "Now",
+      "start": 43.78,
+      "end": 44.02,
+      "probability": 0.989890456199646
+    },
+    {
+      "word": "he",
+      "start": 44.02,
+      "end": 44.16,
+      "probability": 0.9523653388023376
+    },
+    {
+      "word": "cleans",
+      "start": 44.16,
+      "end": 44.4,
+      "probability": 0.9959807395935059
+    },
+    {
+      "word": "the",
+      "start": 44.4,
+      "end": 44.58,
+      "probability": 0.9966983199119568
+    },
+    {
+      "word": "whole",
+      "start": 44.58,
+      "end": 44.82,
+      "probability": 0.9956943988800049
+    },
+    {
+      "word": "town",
+      "start": 44.82,
+      "end": 45.16,
+      "probability": 0.9970699548721313
+    },
+    {
+      "word": "for",
+      "start": 45.16,
+      "end": 45.42,
+      "probability": 0.9980393052101135
+    },
+    {
+      "word": "me!",
+      "start": 45.42,
+      "end": 45.6,
+      "probability": 0.9994475245475769
+    }
+  ],
+  "source_md5": "d1f487e37d9bd210ba531b8472eef982",
+  "duration_ffprobe": 45.97551,
+  "frame_end": 1103,
+  "dialogue_windows": {
+    "BULLY_RIG": {
+      "start": 14.36,
+      "end": 15.98,
+      "start_frame": 345,
+      "end_frame": 384
+    },
+    "HERO_RIG": {
+      "start": 42.08,
+      "end": 43.1,
+      "start_frame": 1010,
+      "end_frame": 1035
+    }
+  }
+}
