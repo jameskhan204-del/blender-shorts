@@ -207,8 +207,8 @@ for i,(a,b) in enumerate([((198,5,8),(199,5,6.3)),((199,5,6.3),(198.5,5,5.4)),((
 lamp_area((0,-4,8),1000,(1,.7,.4),8);lamp_area((100,-1,6),450,(1,.6,.22),5);lamp_area((200,-4,10),2500,(.5,.7,1),8)
 def area_aim(name,loc,target,power,color,size):
  bpy.ops.object.light_add(type='AREA',location=loc);o=bpy.context.object;o.name=name;o.data.energy=power;o.data.color=color;o.data.size=size;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler();return o
-area_aim('bus headlight bounce',(177,11,2.4),(177,7,1.0),1200,(1,.87,.58),4)
-area_aim('cool lightning rim',(177,4,5),(177,7,1),1200,(.35,.7,1),5)
+area_aim('bus headlight bounce',(177,11,2.4),(177,7,1.0),380,(1,.87,.58),4)
+area_aim('cool lightning rim',(177,4,5),(177,7,1),500,(.35,.7,1),5)
 bpy.ops.object.light_add(type='SUN',location=(0,0,12));sun=bpy.context.object;sun.rotation_euler=(.45,-.4,-.3);sun.data.energy=1.4;sun.data.color=(1,.72,.5)
 
 # Cast in distinct sets; separate rig instances never cross sets.
@@ -264,8 +264,8 @@ shots=[
 (12.2,(1.3,.55,1.44),(-3,-1.5,.30),58),(14.1,(1.3,.55,1.44),(-2.3,2.3,.30),58),
 (16.2,(99.6,.45,1.05),(4.5,-3,1.9),29),(18.2,(100,.55,1.05),(-4,-3,1.9),42),
 (20.4,(191,3,4),(0,-21,9),27),(22.4,(191,3,4),(16,-16,8),29),(24.3,(180,0,1.5),(0,-18,3),32),(26.2,(183,0,1.5),(8,-14,2),32),
-(28,(177,7,1.0),(0,7,1.4),40),(29.6,(190.5,-4,.6),(-3,2,1.0),42),(31.3,(191.1,-4,.25),(-1.9,1.2,1.3),45),(32.9,(200,0,.5),(-9,-20,8),28),
-(34.4,(190.5,-4,1.05),(3.5,-3,.6),48),(36.1,(197.5,0,1.3),(-10,-18,-.3),24),(38.0,(206,0,1.4),(-10,-12,3),30),(39.8,(214,0,1.4),(7,-16,3),30)]
+(28,(177,7,1.0),(0,7,1.4),40),(29.6,(190.5,-4,.6),(-3,2,1.0),42),(31.3,(191.1,-4,.25),(.4,1.6,1.65),37),(32.9,(200,0,.5),(-9,-20,8),28),
+(34.4,(190.5,-4,1.05),(3.5,-3,.6),48),(36.1,(195.3,0,1.3),(-10,-18,-.3),22),(38.0,(206,0,1.4),(-10,-12,3),30),(39.8,(214,0,1.4),(7,-16,3),30)]
 for i,(t,target,offset,lens) in enumerate(shots):
  bpy.ops.object.camera_add();cam=bpy.context.object;cam.name='Shot_%02d'%i;cam.location=Vector(target)+Vector(offset);cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=lens
  start=max(1,round(t*FPS)+1);stop=round(shots[i+1][0]*FPS) if i+1<len(shots) else END
