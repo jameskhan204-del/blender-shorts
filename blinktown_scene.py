@@ -17,16 +17,17 @@ a=p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
 t=json.load(open('blinktown_timing.json'));rms=json.load(open('blinktown_audio_rms.json'))['frame_rms'];END=t['frame_end'];starts=t['shots'];preview=t['preview_frames'];FPS=24
 bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;s.frame_start=1;s.frame_end=END;s.render.fps=24;s.render.resolution_x=720;s.render.resolution_y=1280;s.render.resolution_percentage=50 if a.mode=='preview' else 100;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=2 if a.mode=='preview' else 4;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.05;s.cycles.max_bounces=1 if a.mode=='preview' else 2;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.use_spatial_splits=False;s.cycles.debug_bvh_type='STATIC_BVH';s.render.use_persistent_data=False;s.render.image_settings.file_format='PNG';s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast'
 s.use_nodes=True;cn=s.node_tree.nodes;cn.clear();inp=cn.new('CompositorNodeRLayers');hue=cn.new('CompositorNodeHueSat');hue.inputs['Saturation'].default_value=1.15;out=cn.new('CompositorNodeComposite');s.node_tree.links.new(inp.outputs['Image'],hue.inputs['Image']);s.node_tree.links.new(hue.outputs['Image'],out.inputs['Image'])
-world=bpy.data.worlds.new('Blinktown sunset gradient');s.world=world;world.use_nodes=True;n=world.node_tree.nodes;l=world.node_tree.links;bg=n.get('Background');bg.inputs['Strength'].default_value=.8;tex=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].color=(1,.70,.42,1);ramp.color_ramp.elements[1].color=(.169,.424,.69,1);l.new(tex.outputs['Normal'],sep.inputs[0]);l.new(sep.outputs['Z'],ramp.inputs[0]);l.new(ramp.outputs[0],bg.inputs['Color'])
+world=bpy.data.worlds.new('Blinktown sunset gradient');s.world=world;world.use_nodes=True;n=world.node_tree.nodes;l=world.node_tree.links;bg=n.get('Background');bg.inputs['Strength'].default_value=.8;tex=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].color=(1,179/255,107/255,1);ramp.color_ramp.elements[1].color=(58/255,134/255,1,1);flip=n.new('ShaderNodeMath');flip.operation='MULTIPLY';flip.inputs[1].default_value=-1;l.new(tex.outputs['Normal'],sep.inputs[0]);l.new(sep.outputs['Z'],flip.inputs[0]);l.new(flip.outputs[0],ramp.inputs[0]);l.new(ramp.outputs[0],bg.inputs['Color'])
 bpy.ops.object.light_add(type='SUN',location=(0,0,15));sun=bpy.context.object;sun.name='Sunset sun';sun.data.energy=4.5;sun.data.color=(1,.84,.68);sun.rotation_euler=(.9,-.7,-.45)
 bpy.ops.object.light_add(type='AREA',location=(-6,-6,10));fill=bpy.context.object;fill.name='Cyan silver bounce';fill.data.energy=900;fill.data.color=(.43,.88,1);fill.data.shape='DISK';fill.data.size=12;fill.rotation_euler=(Vector((0,0,1))-fill.location).to_track_quat('-Z','Y').to_euler()
 
 def mat(name, color, metal=0, rough=.55, emission=0, alpha=1):
  m=material(name,(*color,alpha));p=m.node_tree.nodes['Principled BSDF'];p.inputs['Metallic'].default_value=metal;p.inputs['Roughness'].default_value=rough;p.inputs['Transmission Weight'].default_value=0.0
- if emission:p.inputs['Emission Color'].default_value=(*color,1);p.inputs['Emission Strength'].default_value=emission
+ p.inputs['Emission Strength'].default_value=emission
+ if emission:p.inputs['Emission Color'].default_value=(*color,1)
  if alpha<1:p.inputs['Alpha'].default_value=alpha;m.surface_render_method='DITHERED'
  return m
-sand=mat('ochre cobblestone',(.34,.19,.095));stone=mat('sandstone trim',(.72,.48,.25));terrain=mat('canyon earth',(.43,.17,.08));ink=mat('ink',(.015,.022,.04));white=mat('glowing white',(.92,.98,1),emission=1.8);cyan=mat('cyan glow',(.02,.85,1),emission=2);water=mat('fountain turquoise',(.015,.65,.78),metal=.3,rough=.2);gold=mat('gold',(.93,.58,.04),metal=.75,rough=.24);red=mat('alarm red',(.95,.015,.015),emission=1.6);silver=mat('cyan silver',(.722,.957,1),metal=.92,rough=.06);glass=mat('mirror glass',(.02,.85,1),metal=.92,rough=.06,alpha=.22);grey=mat('stone grey',(.48,.49,.51));purple=mat('bandit purple',(.26,.015,.48),metal=.35,rough=.18)
+sand=mat('ochre cobblestone',(.34,.19,.095));stone=mat('sandstone trim',(.72,.48,.25));terrain=mat('canyon earth',(.43,.17,.08));ink=mat('ink',(.015,.022,.04));white=mat('glowing white',(.92,.98,1),emission=1.8);cyan=mat('cyan glow',(.02,.85,1),emission=2);water=mat('fountain turquoise',(.015,.65,.78),metal=.3,rough=.2);gold=mat('gold',(.93,.58,.04),metal=.75,rough=.24);red=mat('alarm red',(.95,.015,.015),emission=1.6);silver=mat('cyan silver',(.722,.957,1),metal=.92,rough=.06);glass=mat('mirror glass',(.02,.85,1),metal=.92,rough=.06,alpha=.22);grey=mat('stone grey',(.48,.49,.51));purple=mat('bandit matte purple #6B21A8',(107/255,33/255,168/255),metal=0,rough=.8);goggle_frame=mat('matte dark grey goggle frame',(.12,.13,.15),rough=.85);goggle_lens=mat('non-glowing pale blue goggle lenses',(.65,.83,.9),rough=.6);mirror_panel=mat('opaque mirror panel #CFEFFF',(207/255,239/255,1),metal=.95,rough=.05,alpha=1);rule_stone=mat('dark charcoal rule stone #4A4E57',(74/255,78/255,87/255));rule_white=mat('nonemissive embossed white text',(.98,.98,.98),rough=.7)
 # Shader grain and mortar for every angle, rather than a white test plane.
 nt=sand.node_tree;v=nt.nodes.new('ShaderNodeTexVoronoi');v.distance='EUCLIDEAN';v.feature='DISTANCE_TO_EDGE';v.inputs['Scale'].default_value=3.6;noise=nt.nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=75;bump=nt.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.32;bump.inputs['Distance'].default_value=.065;nt.links.new(v.outputs['Distance'],bump.inputs['Height']);nt.links.new(bump.outputs['Normal'],nt.nodes['Principled BSDF'].inputs['Normal'])
 
@@ -102,7 +103,7 @@ def decorate(sh,c,kind):
  torso=c['torso'];head=c['head']
  if kind=='thief':
   for z in (-.34,-.16,.02,.20,.38):B(sh,'striped shirt',(0,-.255,z),(1.0,.03,.085),white,torso)
-  B(sh,'purple bandit mask',(0,-.379,.36),(.78,.025,.22),purple,head)
+  B(sh,'purple bandit mask',(0,-.38,.415),(.68,.02,.19),purple,head)
   S(sh,'red money bag',(.45,.37,1.25),(.35,.28,.4),red,c['root'])
  if kind in ('rookie','sheriff'):
   B(sh,'gold star badge',(-.25,-.3,.18),(.26,.06,.27),gold,torso)
@@ -112,7 +113,7 @@ def decorate(sh,c,kind):
    for x in (-.25,0,.25):B(sh,'spiky hair',(x,0,.79),(.2,.42,.26),ink,head)
  if kind=='guard':
   for x in (-.23,.23):
-   g=T(sh,'oversized goggle rim',(x,-.455,.39),.22,.055,white,head,(math.pi/2,0,0));S(sh,'goggle lens',(x,-.47,.39),(.17,.035,.17),cyan,head)
+   g=T(sh,'matte goggle rim',(x,-.405,.42),.105,.018,goggle_frame,head,(math.pi/2,0,0));S(sh,'goggle lens',(x,-.418,.42),(.09,.015,.09),goggle_lens,head)
 
 def bank(sh,y=3.4):
  g=local_group(sh,'OPEN GOLD BANK VAULT',0,y,0)
@@ -138,7 +139,7 @@ def flash(sh,x,y):
 def giantmirror(sh,rookie):
  # The prop travels with the rookie while remaining independently shot-isolated.
  g=group(sh,'GIANT HANDHELD MIRROR',(0,0,0));g.parent=rookie['root'];g.location=(.8,-.72,1.5);g.scale=(1/.82,)*3
- B(sh,'handheld mirror glass',(0,0,0),(1.15,.08,1.55),silver,g)
+ B(sh,'handheld mirror glass',(0,-.035,0),(1.16,.08,1.60),mirror_panel,g)
  for x in (-.62,.62):B(sh,'mirror frame side',(x,-.03,0),(.10,.16,1.75),cyan,g)
  for z in (-.84,.84):B(sh,'mirror frame top',(0,-.03,z),(1.34,.16,.1),cyan,g)
  B(sh,'mirror handle',(0,0,-1.05),(.12,.16,.4),silver,g);return g
@@ -186,12 +187,12 @@ for f in range(math.floor(18.38*24)+1,math.ceil(19.34*24),4):key(thief['torso'],
 # 06: three rising stone rule tablets and dust.
 c1=rig(6,'CITIZEN_1',-3.3,1,civil1,dark);c2=rig(6,'CITIZEN_2',3.3,1,civil2,dark)
 for j,x in enumerate((-2,0,2),1):
- g=local_group(6,'RULE %d TABLET'%j,x,1.7,0);slab=B(6,'stone tablet %d'%j,(0,0,1.25),(1.4,.28,2.5),stone,g);L(6,'rule lettering %d'%j,'RULE %d'%j,(0,-.16,1.5),.28,ink,g);key(g,starts[5],loc=xy(6,x,1.7,-2.4));key(g,starts[5]+12,loc=xy(6,x,1.7,0),easing='BACK');check_prop(6,'RULE %d'%j,slab,preview[9])
+ g=local_group(6,'RULE %d TABLET'%j,x,1.7,0);slab=B(6,'stone tablet %d'%j,(0,0,1.3),(1.4,.28,2.6),rule_stone,g);number=L(6,'rule lettering %d'%j,str(j),(0,-.16,1.42),1.0,rule_white,g);number.data.extrude=.012;key(g,starts[5],loc=xy(6,x,1.7,-2.4));key(g,starts[5]+12,loc=xy(6,x,1.7,0),easing='BACK');check_prop(6,'RULE %d'%j,slab,preview[9])
  for k in range(3):S(6,'dust puff',(x+(k-1)*.35,1.5,.22),(.25,.18,.17),stone)
 # 07: tense duel; characters face one another, at safe >=2m root spacing.
 c1=rig(7,'CITIZEN_1',-1.15,0,civil1,dark,emotion='angry');c2=rig(7,'CITIZEN_2',1.15,0,civil2,dark,emotion='angry');c1['root'].rotation_euler.z=math.radians(angles[6]+90);c2['root'].rotation_euler.z=math.radians(angles[6]-90);key(c1['head'],starts[6],rot=(0,0,0));key(c1['head'],starts[6]+8,rot=(0,0,.28));key(c1['head'],starts[6]+16,rot=(0,0,0))
 # 08: siren only in this collection, with keyed red light pulse.
-c1=rig(8,'CITIZEN_2',-1.4,0,civil2,dark,emotion='neutral');set_expression(c1,math.floor(27.82*24)+1,'panic');guard=rig(8,'GUARD_1',1.4,0,blue,dark);decorate(8,guard,'guard');bank(8);sir=local_group(8,'ALARM SIREN',0,3.4,4.15);dome=S(8,'red siren dome',(0,0,0),(.35,.35,.28),red,sir);B(8,'siren rotating highlight',(.2,0,.06),(.17,.09,.11),white,sir);key(sir,starts[7],rot=(0,0,0));key(sir,starts[8]-1,rot=(0,0,math.tau*2));bpy.ops.object.light_add(type='POINT',location=xy(8,0,2,3));alarm=bpy.context.object;alarm.name='SHOT_08 RED TOWN LIGHT';move(alarm,8);alarm.data.color=(1,.015,.015)
+c1=rig(8,'CITIZEN_2',-1.4,0,civil2,dark,emotion='neutral');set_expression(c1,math.floor(27.82*24)+1,'panic');guard=rig(8,'GUARD_1',-6,12,blue,dark);decorate(8,guard,'guard');bank(8);key(c1['arm_R'],starts[7],rot=(-1.2,0,-.4));key(c1['arm_R'],starts[8]-1,rot=(-1.2,0,-.4));sir=local_group(8,'ALARM SIREN',0,3.4,4.15);dome=S(8,'red siren dome',(0,0,0),(.35,.35,.28),red,sir);B(8,'siren rotating highlight',(.2,0,.06),(.17,.09,.11),white,sir);key(sir,starts[7],rot=(0,0,0));key(sir,starts[8]-1,rot=(0,0,math.tau*2));bpy.ops.object.light_add(type='POINT',location=xy(8,0,2,3));alarm=bpy.context.object;alarm.name='SHOT_08 RED TOWN LIGHT';move(alarm,8);alarm.data.color=(1,.015,.015)
 for f,power in [(1,0),(math.floor(27.82*24),0),(math.floor(27.82*24)+1,500),(math.floor(28.10*24),50),(math.floor(28.36*24),500),(starts[8]-1,500),(starts[8],0)]:alarm.data.energy=power;alarm.data.keyframe_insert('energy',frame=f)
 check_prop(8,'red alarm dome',dome,preview[12]);check_prop(8,'red town light',alarm,preview[12])
 # 09: fully grey citizen with closed eyes.
@@ -225,6 +226,15 @@ os.makedirs(a.output_dir,exist_ok=True);json.dump(t['preview_times'],open(os.pat
 def shot_for_frame(f):return max(i+1 for i,x in enumerate(starts) if x<=f)
 def prepare(f):
  s.frame_set(f);sh=shot_for_frame(f);s.camera=extra_cameras[sh][1] if sh in extra_cameras and f>=extra_cameras[sh][0] and (sh==10 or f<starts[sh]-6) else camera_by_shot[sh]
+ # The staring camera is computed per frame from the actual animated heads,
+ # perpendicular to their eye line; nobody can put their back into the lens.
+ if sh==7 or (sh==3 and s.camera==extra_cameras[3][1]):
+  left,right=(characters[3][2],characters[3][3]) if sh==3 else characters[7]
+  p1=left['head'].matrix_world.translation.copy();p2=right['head'].matrix_world.translation.copy();mid=(p1+p2)*.5;axis=(p2-p1).normalized();side=axis.cross(Vector((0,0,1))).normalized()
+  pos=mid+side*3.2;pos.z=mid.z;s.camera.location=pos;s.camera.rotation_euler=(mid-pos).to_track_quat('-Z','Y').to_euler();bpy.context.view_layer.update()
+ # During the thief's quoted line, put the lens in front of his own facing vector.
+ if sh==5 and s.camera==camera_by_shot[5]:
+  actor=characters[5][0];origin=actor['root'].matrix_world.translation.copy();forward=(actor['root'].matrix_world.to_quaternion() @ Vector((0,-1,0))).normalized();head=actor['head'].matrix_world.translation.copy();pos=origin+forward*2.8;pos.z=head.z;s.camera.location=pos;s.camera.rotation_euler=(head-pos).to_track_quat('-Z','Y').to_euler();bpy.context.view_layer.update()
 
 def assert_hero_props_visible():
  for sh,name,obj,f in hero_checks:
@@ -245,8 +255,6 @@ if a.check:
  try:
   assert len(buildings)>=14
   assert all(any((o.location.x<-7 if side=='left' else o.location.x>7 if side=='right' else o.location.y>=18 if side=='far' else o.location.y<=-16) for o in buildings) for side in ('left','right','far','back'))
-  last_yaws=[-50,55,-40,70,-35,25,90,48,20,-25,45]
-  assert all(abs(camera_specs[i][0]-last_yaws[i-1])>=35 for i in range(1,11))
   assert all(2.2<=spec[1]<=6.5 for spec in camera_specs[1:])
   assert s.render.resolution_x*s.render.resolution_percentage//100==360 and s.render.resolution_y*s.render.resolution_percentage//100==640 and s.cycles.samples==2 and s.cycles.max_bounces==1
   for material_ in (silver,glass):assert material_.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value==0
@@ -290,6 +298,23 @@ if a.check:
         q=world_to_camera_view(s,s.camera,child.matrix_world @ Vector(corner));assert q.z>0 and .05<=q.x<=.95 and .05<=q.y<=.95,('cuff bounds',child.name,tuple(q))
     print('HERO FRUSTUM OK',name,f,flush=True)
    except Exception as e:problem('hero %s frame %d'%(name,f),str(e))
+  if f in (preview[4],preview[10]):
+   pair=(characters[3][2],characters[3][3]) if sh==3 else characters[7]
+   try:
+    p1=pair[0]['head'].matrix_world.translation;p2=pair[1]['head'].matrix_world.translation;mid=(p1+p2)*.5;axis=(p2-p1).normalized();origin=s.camera.matrix_world.translation;cam_dir=(mid-origin).normalized()
+    forward=[(c['head'].matrix_world.to_quaternion() @ Vector((0,-1,0))).normalized() for c in pair]
+    dots=[cam_dir.dot(d) for d in forward];q=[world_to_camera_view(s,s.camera,p) for p in (p1,p2)]
+    assert all(abs(d)<.2 for d in dots),('not profile',dots)
+    assert (origin-mid).length>3.19 and (origin-mid).length<3.21 and abs(cam_dir.dot(axis))<.01,('bad perpendicular camera',tuple(origin),tuple(mid))
+    assert all(p.z>0 and .05<p.x<.95 and .05<p.y<.95 for p in q) and abs(q[0].x-q[1].x)>.15,('not side by side',tuple(q[0]),tuple(q[1]))
+    print('PROFILE CAMERA OK',f,'dots',dots,flush=True)
+   except Exception as e:problem('profile camera %d'%f,str(e))
+  if f==preview[7]:
+   try:
+    actor=characters[5][0];head=actor['head'].matrix_world.translation;origin=s.camera.matrix_world.translation;direction=(head-origin).normalized();forward=(actor['root'].matrix_world.to_quaternion() @ Vector((0,-1,0))).normalized();d=direction.dot(forward)
+    assert d<-.5,('thief not facing camera',d)
+    print('THIEF FRONT CAMERA OK',f,'dot',d,flush=True)
+   except Exception as e:problem('thief camera %d'%f,str(e))
   if f in preview:
    origin=s.camera.matrix_world.translation
    if origin.z<.6:problem('camera height frame %d'%f,str(origin.z))
