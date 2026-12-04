@@ -181,8 +181,11 @@ jobs:
           if [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
             # Blinktown Stage 1: 360x640, 2 samples, 1 bounce.
             blender_with_retry -P blinktown_scene.py -- --mode preview --chunk "$CHUNK" --output-dir build
+          elif [ "$MODE" = full ] && [ "$SCENE" = blinktown ]; then
+            # User-approved 44c35b6 scene; pipeline-only commit keeps its exact content.
+            blender_with_retry -P blinktown_scene.py -- --mode full --chunk "$CHUNK" --output-dir build
           elif [ "$SCENE" = blinktown ]; then
-            echo "Blinktown is preview-only until approved" >&2; exit 1
+            echo "Unsupported Blinktown mode" >&2; exit 1
           elif [ "$MODE" = preview ] && [ "$SCENE" = pricetown ]; then
             blender_with_retry -P pricetown_scene.py -- --mode preview --chunk "$CHUNK" --output-dir build
           elif [ "$MODE" = full ] && [ "$SCENE" = pricetown ]; then
@@ -231,6 +234,9 @@ jobs:
         run: |
           if [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
             python3 make_blinktown_storyboard.py
+          elif [ "$MODE" = full ] && [ "$SCENE" = blinktown ]; then
+            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
+            python3 encode_blinktown_full.py --frames build --output build/final_short.mp4 "${args[@]}"
           elif [ "$MODE" = preview ] && [ "$SCENE" = pricetown ]; then
             python3 make_pricetown_storyboard.py
           elif [ "$MODE" = full ] && [ "$SCENE" = pricetown ]; then
