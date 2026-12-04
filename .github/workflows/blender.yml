@@ -197,6 +197,8 @@ jobs:
             [[ "$SCENE_SCRIPT" =~ ^[A-Za-z0-9_-]+\.py$ ]] && test -f "$SCENE_SCRIPT" || { echo 'Invalid scene_script' >&2; exit 1; }
             if [ "$MODE" = full ] && [ "$SCENE_SCRIPT" = shadow_run_scene.py ]; then
               blender_with_retry -P render_shadow_run_full.py -- --mode full --chunk "$CHUNK" --output-dir build
+            elif [ "$MODE" = full ] && [ "$SCENE_SCRIPT" = liars_hiccups_scene.py ]; then
+              blender_with_retry -P "$SCENE_SCRIPT" -- --mode full --chunk "$CHUNK" --output-dir build
             else
               case "$MODE" in preview|draft) ;; *) echo 'unsupported scene_script mode' >&2; exit 1;; esac
               blender_with_retry -P "$SCENE_SCRIPT" -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
@@ -270,6 +272,9 @@ jobs:
           elif [ "$SCENE_SCRIPT" = shadow_run_scene.py ] && [ "$MODE" = full ]; then
             args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
             python3 encode_shadow_run_full.py "${args[@]}"
+          elif [ "$SCENE_SCRIPT" = liars_hiccups_scene.py ] && [ "$MODE" = full ]; then
+            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
+            python3 encode_liars_hiccups_full.py "${args[@]}"
           elif [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
             python3 make_blinktown_storyboard.py
           elif [ "$MODE" = full ] && [ "$SCENE" = blinktown ]; then

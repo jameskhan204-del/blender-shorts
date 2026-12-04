@@ -1,5 +1,5 @@
 [Script Info]
-Title: Shadow Run captions
+Title: Liars Hiccups captions
 ScriptType: v4.00+
 PlayResX: 720
 PlayResY: 1280
@@ -12,63 +12,74 @@ Style: Default,DejaVu Sans,68,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.00,0:00:00.34,Default,,0,0,0,,IN MY
-Dialogue: 0,0:00:00.34,0:00:00.92,Default,,0,0,0,,TOWN, THERE
-Dialogue: 0,0:00:00.92,0:00:01.36,Default,,0,0,0,,IS ONE
-Dialogue: 0,0:00:01.36,0:00:02.20,Default,,0,0,0,,DEADLY RULE.
-Dialogue: 0,0:00:02.52,0:00:02.74,Default,,0,0,0,,IF YOU
-Dialogue: 0,0:00:02.74,0:00:03.16,Default,,0,0,0,,LOOK DOWN
-Dialogue: 0,0:00:03.16,0:00:03.50,Default,,0,0,0,,AND SEE
-Dialogue: 0,0:00:03.50,0:00:03.82,Default,,0,0,0,,YOUR OWN
-Dialogue: 0,0:00:03.82,0:00:04.14,Default,,0,0,0,,SHADOW,
-Dialogue: 0,0:00:04.46,0:00:04.88,Default,,0,0,0,,YOU MUST
-Dialogue: 0,0:00:04.88,0:00:05.78,Default,,0,0,0,,SPRINT UNTIL
-Dialogue: 0,0:00:05.78,0:00:06.38,Default,,0,0,0,,IT DISAPPEARS
-Dialogue: 0,0:00:06.38,0:00:06.96,Default,,0,0,0,,OR IT
-Dialogue: 0,0:00:06.96,0:00:07.56,Default,,0,0,0,,COMES ALIVE
-Dialogue: 0,0:00:07.56,0:00:08.12,Default,,0,0,0,,AND CHASES
-Dialogue: 0,0:00:08.12,0:00:08.42,Default,,0,0,0,,YOU.
-Dialogue: 0,0:00:08.80,0:00:09.40,Default,,0,0,0,,EVERYONE SPENDS
-Dialogue: 0,0:00:09.40,0:00:10.02,Default,,0,0,0,,ALL DAY
-Dialogue: 0,0:00:10.02,0:00:10.50,Default,,0,0,0,,PANICKING
-Dialogue: 0,0:00:10.50,0:00:11.04,Default,,0,0,0,,AND JUMPING
-Dialogue: 0,0:00:11.04,0:00:11.82,Default,,0,0,0,,BETWEEN TINY
-Dialogue: 0,0:00:11.82,0:00:12.22,Default,,0,0,0,,SHADOWS.
-Dialogue: 0,0:00:12.76,0:00:13.12,Default,,0,0,0,,THEN I
-Dialogue: 0,0:00:13.12,0:00:13.80,Default,,0,0,0,,STEPPED STRAIGHT
-Dialogue: 0,0:00:13.80,0:00:14.40,Default,,0,0,0,,INTO THE
-Dialogue: 0,0:00:14.40,0:00:15.28,Default,,0,0,0,,BRIGHT NOON
-Dialogue: 0,0:00:15.28,0:00:15.78,Default,,0,0,0,,SUN.
-Dialogue: 0,0:00:16.32,0:00:16.86,Default,,0,0,0,,A GIANT
-Dialogue: 0,0:00:16.86,0:00:17.62,Default,,0,0,0,,DARK SHADOW
-Dialogue: 0,0:00:17.62,0:00:18.40,Default,,0,0,0,,STRETCHED ACROSS
-Dialogue: 0,0:00:18.40,0:00:18.82,Default,,0,0,0,,THE DIRT
-Dialogue: 0,0:00:18.82,0:00:19.48,Default,,0,0,0,,RIGHT BEHIND
-Dialogue: 0,0:00:19.48,0:00:19.78,Default,,0,0,0,,ME.
-Dialogue: 0,0:00:20.08,0:00:20.48,Default,,0,0,0,,THE WHOLE
-Dialogue: 0,0:00:20.48,0:00:21.46,Default,,0,0,0,,STREET SCREAMED,
-Dialogue: 0,0:00:21.96,0:00:22.12,Default,,0,0,0,,RUN!
-Dialogue: 0,0:00:23.26,0:00:23.90,Default,,0,0,0,,INSTEAD, I
-Dialogue: 0,0:00:23.90,0:00:24.96,Default,,0,0,0,,STOPPED DEAD.
-Dialogue: 0,0:00:25.40,0:00:25.78,Default,,0,0,0,,IN MY
-Dialogue: 0,0:00:25.78,0:00:26.72,Default,,0,0,0,,TRACKS, CROSSED
-Dialogue: 0,0:00:26.72,0:00:27.26,Default,,0,0,0,,MY ARMS
-Dialogue: 0,0:00:27.26,0:00:27.88,Default,,0,0,0,,AND STARTED
-Dialogue: 0,0:00:27.88,0:00:28.34,Default,,0,0,0,,DOING THE
-Dialogue: 0,0:00:28.34,0:00:29.20,Default,,0,0,0,,GOOFIEST CHICKEN
-Dialogue: 0,0:00:29.20,0:00:29.74,Default,,0,0,0,,DANCE ON
-Dialogue: 0,0:00:29.74,0:00:30.08,Default,,0,0,0,,EARTH.
-Dialogue: 0,0:00:31.14,0:00:31.62,Default,,0,0,0,,MY SHADOW
-Dialogue: 0,0:00:31.62,0:00:32.08,Default,,0,0,0,,FROZE.
-Dialogue: 0,0:00:32.64,0:00:33.08,Default,,0,0,0,,IT TILTED
-Dialogue: 0,0:00:33.08,0:00:33.52,Default,,0,0,0,,ITS HEAD
-Dialogue: 0,0:00:33.52,0:00:34.08,Default,,0,0,0,,IN PURE
-Dialogue: 0,0:00:34.08,0:00:34.72,Default,,0,0,0,,CONFUSION,
-Dialogue: 0,0:00:35.00,0:00:35.76,Default,,0,0,0,,TRIED COPYING
-Dialogue: 0,0:00:35.76,0:00:36.40,Default,,0,0,0,,MY TERRIBLE
-Dialogue: 0,0:00:36.40,0:00:36.90,Default,,0,0,0,,MOVES,
-Dialogue: 0,0:00:37.16,0:00:37.70,Default,,0,0,0,,TRIPPED OVER
-Dialogue: 0,0:00:37.70,0:00:38.22,Default,,0,0,0,,A CACTUS
-Dialogue: 0,0:00:38.22,0:00:39.06,Default,,0,0,0,,AND RAN
-Dialogue: 0,0:00:39.06,0:00:39.58,Default,,0,0,0,,AWAY FROM
-Dialogue: 0,0:00:39.58,0:00:39.80,Default,,0,0,0,,ME.
+Dialogue: 0,0:00:00.00,0:00:00.44,Default,,0,0,0,,AFTER EATING
+Dialogue: 0,0:00:00.44,0:00:00.84,Default,,0,0,0,,A GLOWING
+Dialogue: 0,0:00:00.84,0:00:01.38,Default,,0,0,0,,BLUE DONUT
+Dialogue: 0,0:00:01.38,0:00:01.74,Default,,0,0,0,,BEHIND THE
+Dialogue: 0,0:00:01.74,0:00:02.34,Default,,0,0,0,,BAKERY, I
+Dialogue: 0,0:00:02.34,0:00:02.74,Default,,0,0,0,,GOT CURSED
+Dialogue: 0,0:00:02.74,0:00:03.18,Default,,0,0,0,,WITH TRUTH
+Dialogue: 0,0:00:03.18,0:00:04.10,Default,,0,0,0,,HICCUPS. EVERY
+Dialogue: 0,0:00:04.10,0:00:04.40,Default,,0,0,0,,TIME I
+Dialogue: 0,0:00:04.40,0:00:04.74,Default,,0,0,0,,TELL EVEN
+Dialogue: 0,0:00:04.74,0:00:05.12,Default,,0,0,0,,A TINY
+Dialogue: 0,0:00:05.12,0:00:05.74,Default,,0,0,0,,LIE, I
+Dialogue: 0,0:00:05.74,0:00:06.00,Default,,0,0,0,,LET OUT
+Dialogue: 0,0:00:06.00,0:00:06.50,Default,,0,0,0,,A DEAFENING
+Dialogue: 0,0:00:06.50,0:00:07.00,Default,,0,0,0,,HICCUP THAT
+Dialogue: 0,0:00:07.00,0:00:07.46,Default,,0,0,0,,BLOWS MY
+Dialogue: 0,0:00:07.46,0:00:07.98,Default,,0,0,0,,HAIR STRAIGHT
+Dialogue: 0,0:00:07.98,0:00:08.72,Default,,0,0,0,,UP. AT
+Dialogue: 0,0:00:08.72,0:00:09.40,Default,,0,0,0,,SCHOOL, MY
+Dialogue: 0,0:00:09.40,0:00:09.86,Default,,0,0,0,,CRUSH ASKED
+Dialogue: 0,0:00:09.86,0:00:10.14,Default,,0,0,0,,IF I
+Dialogue: 0,0:00:10.14,0:00:10.48,Default,,0,0,0,,LIKED HER
+Dialogue: 0,0:00:10.48,0:00:11.06,Default,,0,0,0,,TERRIBLE NEW
+Dialogue: 0,0:00:11.06,0:00:11.96,Default,,0,0,0,,HAIRCUT. HIC!
+Dialogue: 0,0:00:12.38,0:00:12.88,Default,,0,0,0,,THE PRINCIPAL
+Dialogue: 0,0:00:12.88,0:00:13.32,Default,,0,0,0,,ASKED IF
+Dialogue: 0,0:00:13.32,0:00:13.56,Default,,0,0,0,,I DID
+Dialogue: 0,0:00:13.56,0:00:13.96,Default,,0,0,0,,MY HOMEWORK.
+Dialogue: 0,0:00:14.54,0:00:15.24,Default,,0,0,0,,HIC! BY
+Dialogue: 0,0:00:15.24,0:00:16.06,Default,,0,0,0,,AFTERNOON, I
+Dialogue: 0,0:00:16.06,0:00:16.52,Default,,0,0,0,,WALKED DOWN
+Dialogue: 0,0:00:16.52,0:00:16.96,Default,,0,0,0,,MAIN STREET
+Dialogue: 0,0:00:16.96,0:00:17.40,Default,,0,0,0,,WITH DUCT
+Dialogue: 0,0:00:17.40,0:00:17.80,Default,,0,0,0,,TAPE OVER
+Dialogue: 0,0:00:17.80,0:00:18.22,Default,,0,0,0,,MY MOUTH
+Dialogue: 0,0:00:18.22,0:00:18.66,Default,,0,0,0,,WHILE KIDS
+Dialogue: 0,0:00:18.66,0:00:19.86,Default,,0,0,0,,LAUGHED. THEN
+Dialogue: 0,0:00:19.86,0:00:20.28,Default,,0,0,0,,AT SUNSET,
+Dialogue: 0,0:00:20.56,0:00:20.82,Default,,0,0,0,,THE MAYOR
+Dialogue: 0,0:00:20.82,0:00:21.16,Default,,0,0,0,,HELD A
+Dialogue: 0,0:00:21.16,0:00:21.56,Default,,0,0,0,,RIBBON-CUTTING
+Dialogue: 0,0:00:21.56,0:00:22.50,Default,,0,0,0,,CEREMONY, CLAIMING
+Dialogue: 0,0:00:22.50,0:00:22.90,Default,,0,0,0,,HE BUILT
+Dialogue: 0,0:00:22.90,0:00:23.40,Default,,0,0,0,,THE NEWTOWN
+Dialogue: 0,0:00:23.40,0:00:23.90,Default,,0,0,0,,BRIDGE WITH
+Dialogue: 0,0:00:23.90,0:00:24.32,Default,,0,0,0,,HIS OWN
+Dialogue: 0,0:00:24.32,0:00:25.14,Default,,0,0,0,,BARE HANDS.
+Dialogue: 0,0:00:25.58,0:00:25.94,Default,,0,0,0,,I RIPPED
+Dialogue: 0,0:00:25.94,0:00:26.24,Default,,0,0,0,,OFF THE
+Dialogue: 0,0:00:26.24,0:00:26.62,Default,,0,0,0,,TAPE AND
+Dialogue: 0,0:00:26.62,0:00:26.90,Default,,0,0,0,,LET OUT
+Dialogue: 0,0:00:26.90,0:00:27.34,Default,,0,0,0,,A HICCUP.
+Dialogue: 0,0:00:27.34,0:00:28.44,Default,,0,0,0,,SO LOUD,
+Dialogue: 0,0:00:28.60,0:00:28.88,Default,,0,0,0,,IT BLEW
+Dialogue: 0,0:00:28.88,0:00:29.44,Default,,0,0,0,,HIS TOUPEE
+Dialogue: 0,0:00:29.44,0:00:30.06,Default,,0,0,0,,RIGHT OFF,
+Dialogue: 0,0:00:30.46,0:00:30.80,Default,,0,0,0,,REVEALING THE
+Dialogue: 0,0:00:30.80,0:00:31.20,Default,,0,0,0,,BRIDGE WAS
+Dialogue: 0,0:00:31.20,0:00:31.78,Default,,0,0,0,,HELD TOGETHER
+Dialogue: 0,0:00:31.78,0:00:32.72,Default,,0,0,0,,WITH CARDBOARD
+Dialogue: 0,0:00:32.72,0:00:33.48,Default,,0,0,0,,AND TAPE.
+Dialogue: 0,0:00:34.02,0:00:34.26,Default,,0,0,0,,AS THE
+Dialogue: 0,0:00:34.26,0:00:34.94,Default,,0,0,0,,ANGRY CROWD
+Dialogue: 0,0:00:34.94,0:00:35.44,Default,,0,0,0,,CHASED THE
+Dialogue: 0,0:00:35.44,0:00:35.82,Default,,0,0,0,,MAYOR OUT
+Dialogue: 0,0:00:35.82,0:00:36.18,Default,,0,0,0,,OF TOWN,
+Dialogue: 0,0:00:36.50,0:00:36.78,Default,,0,0,0,,I TOOK
+Dialogue: 0,0:00:36.78,0:00:37.34,Default,,0,0,0,,ONE SIP
+Dialogue: 0,0:00:37.34,0:00:37.76,Default,,0,0,0,,OF WATER
+Dialogue: 0,0:00:37.76,0:00:38.32,Default,,0,0,0,,AND CURED
+Dialogue: 0,0:00:38.32,0:00:39.40,Default,,0,0,0,,MYSELF INSTANTLY.
