@@ -71,7 +71,8 @@ def submit():
         (path/'bootstrap.py').write_text(bootstrap)
         start=time.monotonic();p=command(['kaggle','kernels','push','-p',str(path),'--accelerator','NvidiaTeslaT4','-t','900'],90)
         if p.returncode:print('Kaggle push failed (credentials, quota, accelerator or network); CPU fallback.',flush=True);return False
-        print('Kaggle kernel submitted; 180-second continuous QUEUED cutoff; overall timeout 15 minutes.',flush=True)
+        queue_timeout=int(os.environ.get('KAGGLE_QUEUE_TIMEOUT', '60'))
+        print(f'Kaggle kernel submitted; {queue_timeout}-second continuous QUEUED cutoff; overall timeout 15 minutes.',flush=True)
         deadline=start+900;last_status=None;queued_since=None
         while time.monotonic()<deadline:
             r=command(['kaggle','kernels','status',kernel],30)
@@ -81,8 +82,8 @@ def submit():
                 print('Kaggle status:',status or 'unrecognized response',flush=True);last_status=status
             if status=='QUEUED':
                 if queued_since is None:queued_since=time.monotonic()
-                if time.monotonic()-queued_since>=180:
-                    print('Kaggle stayed QUEUED for 180 seconds; starting CPU fallback. The remote queued kernel may still run later.',flush=True);return False
+                if time.monotonic()-queued_since>=queue_timeout:
+                    print(f'Kaggle stayed QUEUED for {queue_timeout} seconds; starting CPU fallback. The remote queued kernel may still run later.',flush=True);return False
             else:queued_since=None
             if status in ('ERROR','FAILED','CANCELLED','CANCELED','CANCELACKNOWLEDGED'):
                 print('Kaggle reached terminal failure:',status,flush=True)
