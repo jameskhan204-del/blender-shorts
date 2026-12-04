@@ -2,7 +2,7 @@
 """GitHub job helper. Never prints or persists credentials in kernel code."""
 import hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
-from encode_short import EXPECTED as EXPECTED_FRAMES
+EXPECTED_FRAMES = 964
 
 def command(args,timeout=60):
     return subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=timeout)
@@ -54,7 +54,7 @@ def valid_output(folder,mode,sha,run_id):
             r=command(['ffprobe','-v','error','-count_frames','-show_entries','stream=codec_type,width,height,nb_read_frames,avg_frame_rate','-of','json',str(p)],180)
             if r.returncode:return False
             streams=json.loads(r.stdout)['streams'];v=next(x for x in streams if x['codec_type']=='video')
-            if (v['width'],v['height'],v.get('nb_read_frames'),v.get('avg_frame_rate'))!=(720,1280,str(EXPECTED_FRAMES),'24/1') or not any(x['codec_type']=='audio' for x in streams):return False
+            if (v['width'],v['height'],v.get('nb_read_frames'),v.get('avg_frame_rate'))!=(720,1280,str(EXPECTED_FRAMES),'24/1') or (os.environ.get('RENDER_SKIP_AUDIO') != 'true' and not any(x['codec_type']=='audio' for x in streams)):return False
         return True
     except (ValueError,KeyError,OSError,StopIteration,subprocess.SubprocessError):return False
 
@@ -67,7 +67,7 @@ def submit():
         metadata={'id':kernel,'title':'blender-shorts-gpu-render','code_file':'bootstrap.py','language':'python','kernel_type':'script','is_private':'true','enable_gpu':'true','enable_internet':'true','machine_shape':'NvidiaTeslaT4','dataset_sources':[],'competition_sources':[],'kernel_sources':[],'model_sources':[]}
         (path/'kernel-metadata.json').write_text(json.dumps(metadata))
         # Bootstrap points to exactly the immutable commit; neither auth token is embedded.
-        bootstrap='import runpy,sys,urllib.request\nurl="https://raw.githubusercontent.com/jameskhan204-del/blender-shorts/'+sha+'/kaggle_runner.py"\npath="/tmp/kaggle_runner.py"\nurllib.request.urlretrieve(url,path)\nsys.argv=[path,"--sha",'+repr(sha)+',"--mode",'+repr(mode)+',"--run-id",'+repr(run_id)+']\nrunpy.run_path(path,run_name="__main__")\n'
+        bootstrap='import runpy,sys,urllib.request\nurl="https://raw.githubusercontent.com/jameskhan204-del/blender-shorts/'+sha+'/kaggle_runner.py"\npath="/tmp/kaggle_runner.py"\nurllib.request.urlretrieve(url,path)\nsys.argv=[path,"--sha",'+repr(sha)+',"--mode",'+repr(mode)+',"--run-id",'+repr(run_id)+']'+(' + ["--skip-audio"]' if os.environ.get('RENDER_SKIP_AUDIO')=='true' else '')+'\nrunpy.run_path(path,run_name="__main__")\n'
         (path/'bootstrap.py').write_text(bootstrap)
         start=time.monotonic();p=command(['kaggle','kernels','push','-p',str(path),'--accelerator','NvidiaTeslaT4','-t','900'],90)
         if p.returncode:print('Kaggle push failed (credentials, quota, accelerator or network); CPU fallback.',flush=True);return False

@@ -96,7 +96,7 @@ def unpack(url,dest):
     shutil.move(str(dirs[-1]),str(dest))
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--sha',required=True);p.add_argument('--mode',required=True,choices=('preview','full'));p.add_argument('--run-id',required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--sha',required=True);p.add_argument('--mode',required=True,choices=('preview','full'));p.add_argument('--run-id',required=True);p.add_argument('--skip-audio',action='store_true');a=p.parse_args()
     if not re.fullmatch('[0-9a-f]{40}',a.sha):raise ValueError('A full commit SHA is required')
     if not re.fullmatch('[0-9]+',a.run_id):raise ValueError('Bad run id')
     repo=Path('/tmp/blender-shorts-source');shutil.rmtree(repo,ignore_errors=True)
@@ -117,16 +117,18 @@ def main():
     except ImportError:run(sys.executable,'-m','pip','install','--no-cache-dir','Pillow')
     frames=Path('/tmp/frames');shutil.rmtree(frames,ignore_errors=True);frames.mkdir()
     working=Path('/kaggle/working');working.mkdir(parents=True,exist_ok=True)
-    run_blender([blender,'-b','-t','1','--python-exit-code','1','--python','blender_studio.py','--','--mode',a.mode,'--device','gpu','--require-gpu','--output-dir',frames])
-    if a.mode=='preview':
-        # Existing storyboard script expects build/; use a local symlink, not copies.
-        build=repo/'build'
-        if build.is_symlink():build.unlink()
-        elif build.exists():shutil.rmtree(build)
-        build.symlink_to(frames,target_is_directory=True)
-        run(sys.executable,'make_storyboard.py');out=working/'preview_sheet.jpg';shutil.copyfile(frames/'preview_sheet.jpg',out)
-    else:
-        out=working/'final_short.mp4';run(sys.executable,'encode_short.py','--frames',frames,'--output',out,'--ffmpeg',ffmpeg,'--ffprobe',ffprobe)
+    # Execute the exact requested Shadow Run scene on the Kaggle GPU.
+    if a.mode != 'full': raise RuntimeError('Kaggle route supports Shadow Run full mode only')
+    os.environ['SHADOW_DEVICE']='GPU';os.environ['SHADOW_ALL_FRAMES']='1'
+    run_blender([blender,'-b','-t','2','--python-exit-code','1','--python','render_shadow_run_full.py','--','--mode','full','--chunk','1','--output-dir',frames])
+    build=repo/'build'
+    if build.is_symlink():build.unlink()
+    elif build.exists():shutil.rmtree(build)
+    build.symlink_to(frames,target_is_directory=True)
+    os.environ['PATH']=str(Path(ffmpeg).parent)+os.pathsep+os.environ.get('PATH','')
+    cmd=[sys.executable,'encode_shadow_run_full.py']
+    if a.skip_audio:cmd.append('--skip-audio')
+    run(*cmd);out=working/'final_short.mp4';shutil.copyfile(frames/'final_short.mp4',out)
     if not out.is_file() or out.stat().st_size==0:raise RuntimeError('Expected output missing')
     manifest={'sha':a.sha,'mode':a.mode,'run_id':a.run_id,'file':out.name,'sha256':hashlib.sha256(out.read_bytes()).hexdigest()}
     (working/'render_manifest.json').write_text(json.dumps(manifest));print('Kaggle output ready:',out,flush=True)

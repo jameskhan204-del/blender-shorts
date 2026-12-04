@@ -36,8 +36,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   kaggle_gpu:
-    # The legacy Kaggle entrypoint targets a previous story; prevent wrong-scene outputs.
-    if: ${{ false }}
+    if: ${{ !inputs.force_cpu && inputs.scene_script == 'shadow_run_scene.py' && inputs.mode == 'full' }}
+    continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 23
     outputs:
@@ -76,6 +76,7 @@ jobs:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           RENDER_MODE: ${{ inputs.mode }}
+          RENDER_SKIP_AUDIO: ${{ inputs.skip_audio }}
         run: python3 kaggle_submit.py
       - name: Upload verified GPU output
         id: upload
@@ -143,8 +144,8 @@ jobs:
             build/final_short.mp4
           if-no-files-found: error
   cpu_fallback_matrix:
-    needs: render_modal
-    if: ${{ always() && (inputs.force_cpu == true || needs.render_modal.result != 'success' || needs.render_modal.outputs.gpu_success != 'true') }}
+    needs: [kaggle_gpu, render_modal]
+    if: ${{ always() && (inputs.force_cpu == true || (needs.kaggle_gpu.outputs.gpu_success != 'true' && needs.render_modal.outputs.gpu_success != 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
@@ -256,7 +257,7 @@ jobs:
           SKIP_AUDIO: ${{ inputs.skip_audio }}
         run: |
           if [ -n "$SCENE_SCRIPT" ] && [ "$MODE" = preview ]; then
-            if [ "$SCENE_SCRIPT" = shadow_run_scene.py ]; then export PREVIEW_THUMB_WIDTH=360 PREVIEW_THUMB_HEIGHT=640 EXPECT_PREVIEW_SHOTS=12; fi
+            if [ "$SCENE_SCRIPT" = shadow_run_scene.py ]; then export PREVIEW_THUMB_WIDTH=360 PREVIEW_THUMB_HEIGHT=640 EXPECT_PREVIEW_SHOTS=16; fi
             python3 merge_engine_v2.py --mode preview
           elif [ -n "$SCENE_SCRIPT" ] && [ "$MODE" = draft ]; then
             args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi

@@ -16,9 +16,24 @@ if a.mode != 'full' or not 1 <= a.chunk <= 20:
     raise RuntimeError('Full mode and chunk 1..20 required')
 assert (s.render.resolution_x, s.render.resolution_y, s.render.fps, s.frame_end) == (720, 1280, 24, 964)
 assert s.cycles.use_denoising and s.cycles.denoiser == 'OPENIMAGEDENOISE'
+if os.environ.get('SHADOW_DEVICE') == 'GPU':
+    prefs = namespace['bpy'].context.preferences.addons['cycles'].preferences
+    for backend in ('OPTIX', 'CUDA'):
+        try:
+            prefs.compute_device_type = backend
+            prefs.get_devices()
+            devices = [d for d in prefs.devices if d.type != 'CPU']
+            if devices:
+                for device in prefs.devices: device.use = device in devices
+                break
+        except Exception:
+            devices = []
+    if not devices: raise RuntimeError('No supported Kaggle GPU available')
+    s.cycles.device = 'GPU'
 n = s.frame_end - s.frame_start + 1
 first = s.frame_start + (a.chunk - 1) * n // 20
 last = s.frame_start + a.chunk * n // 20
+if os.environ.get('SHADOW_ALL_FRAMES') == '1': first, last = s.frame_start, s.frame_end + 1
 for f in range(first, last):
     namespace['set_frame'](f)
     s.render.filepath = os.path.join(os.path.abspath(a.output_dir), f'frame_{f:04d}.png')

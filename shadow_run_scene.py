@@ -17,7 +17,7 @@ def frame(phrase,end=False):return F(P[phrase]['end' if end else 'start'])
 def wordframe(text,which=0):
  z=[v for v in w if v['word'].strip(' ,.!?').lower()==text.lower()];return F(z[which]['start'])
 bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;s.frame_start=1;s.frame_end=T['frame_end'];s.render.fps=24;s.render.resolution_percentage=100
-s.render.resolution_x,s.render.resolution_y=(360,640) if a.mode=='preview' else (720,1280);s.frame_step=1;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=int(os.environ.get('PREVIEW_SAMPLES','6')) if a.mode=='preview' else 24;s.cycles.max_bounces=int(os.environ.get('PREVIEW_MAX_BOUNCES','2')) if a.mode=='preview' else 4;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.render.image_settings.file_format='PNG'
+s.render.resolution_x,s.render.resolution_y=(360,640) if a.mode=='preview' else (720,1280);s.frame_step=1;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=int(os.environ.get('PREVIEW_SAMPLES','6')) if a.mode=='preview' else 8;s.cycles.max_bounces=int(os.environ.get('PREVIEW_MAX_BOUNCES','2')) if a.mode=='preview' else 2;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.08;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=1;s.render.image_settings.file_format='PNG'
 lighting=apply_natural_lighting('sunny_day');sun=lighting['sun'];sun.data.angle=math.radians(1);sun.data.energy=3.3
 az=math.radians(35);el=math.radians(38);direction=Vector((math.cos(el)*math.sin(az),-math.cos(el)*math.cos(az),math.sin(el)));sun.rotation_euler=(-direction).to_track_quat('-Z','Y').to_euler()
 bg=lighting['world'].node_tree.nodes['Background'];bg.inputs['Color'].default_value=(.62,.72,.85,1);bg.inputs['Strength'].default_value=.85
@@ -152,10 +152,10 @@ for x,y,z,sx,sy,sz,tilt in [(-.16,-.03,.395,.10,.13,.13,-.42),(-.08,-.06,.43,.10
  for poly in ob.data.polygons:poly.use_smooth=True
 # Key all facial swaps and acting to actual word/phrase timings.
 for rig in (A,B,C):set_face(rig,'scared',frame('Everyone spends all day panicking'))
-for f,expr in [(1,'smug'),(wordframe('deadly'),'talk_open'),(frame('Then I stepped straight into the'),'smug'),(frame('Instead I stopped dead'),'smug'),(frame('and started doing the goofiest chicken dance on Earth'),'happy_open'),(F(T['nonverbal']['chuckle']['start']),'laugh'),(frame('and ran away from me'),'laugh')]:set_face(hero,expr,f)
+for f,expr in [(1,'smug'),(wordframe('deadly'),'talk_open'),(frame('Then I stepped straight into the'),'smug'),(frame('Instead I stopped dead'),'smug'),(frame('and started doing the goofiest chicken dance on Earth'),'happy_open'),(F(29.8),'laugh'),(frame('and ran away from me'),'laugh')]:set_face(hero,expr,f)
 for f,expr in [(1,'neutral'),(frame('If you look down'),'shock_o'),(frame('Everyone spends all day panicking'),'scared'),(frame('The whole street screamed'),'shock_o')]:set_face(A,expr,f)
 set_face(B,'shock_o',frame('The whole street screamed'))
-for f,expr in [(1,'neutral'),(frame('A giant dark shadow stretched across the dirt'),'neutral'),(frame('right behind me'),'angry'),(frame('My shadow froze'),'shock_o'),(frame('It tilted its head in pure confusion'),'smug'),(frame('tripped over a cactus'),'shock_o')]:set_face(shadow,expr,f)
+for f,expr in [(1,'angry'),(F(15.8),'angry'),(frame('right behind me'),'angry'),(frame('My shadow froze'),'shock_o'),(frame('It tilted its head in pure confusion'),'smug'),(frame('tripped over a cactus'),'shock_o')]:set_face(shadow,expr,f)
 anim_shout_lean(hero,1,frame('If you look down')-1)
 anim_shock_recoil(A,frame('If you look down'),frame('you must sprint')-1)
 anim_sprint_lean(A,(-1.7,-.4,0),(-2.5,4,0),frame('you must sprint'),frame('Everyone spends all day panicking')-1)
@@ -174,29 +174,29 @@ dance=frame('and started doing the goofiest chicken dance on Earth');stop=frame(
 for f in range(dance,stop,3):
  q=((f-dance)//3)%2;key(hero['bounce'],f,loc=(0,0,.10 if q else 0));key(hero['head'],f,rot=(.16 if q else -.12,0,.10 if q else -.10))
  for side,sign in [('L',-1),('R',1)]:key(hero['arm_'+side],f,rot=(-.35,sign*(.25 if q else .70),0));key(hero['elbow_'+side],f,rot=(-1.0,0,0));key(hero['knee_'+side],f,rot=(.25 if q else 0,0,0))
-freeze=frame('My shadow froze');tilt=frame('It tilted its head in pure confusion');key(shadow['head'],freeze,rot=(0,0,0));key(shadow['head'],tilt,rot=(0,math.radians(26),0))
+freeze=frame('My shadow froze');tilt=frame('It tilted its head in pure confusion');key(shadow['head'],freeze,rot=(0,0,0));key(shadow['head'],tilt,rot=(0,math.radians(28),0))
 for fc in shadow['head'].animation_data.action.fcurves:
  if fc.data_path=='rotation_euler':
   for pt in list(fc.keyframe_points):
    if tilt < pt.co.x < frame('tried copying my terrible moves'):fc.keyframe_points.remove(pt)
-key(shadow['head'],frame('tried copying my terrible moves')-1,rot=(0,math.radians(26),0))
-copyf=frame('tried copying my terrible moves');trip=frame('tripped over a cactus');run=frame('and ran away from me')
+key(shadow['head'],frame('tried copying my terrible moves')-1,rot=(0,math.radians(28),0))
+copyf=F(34.2);trip=F(36.2);run=F(37.8)
 for f in range(copyf,trip,5):
  q=((f-copyf)//5)%2
  for side,sign in [('L',-1),('R',1)]:key(shadow['arm_'+side],f,rot=(-.45,sign*(.2 if q else .8),0));key(shadow['elbow_'+side],f,rot=(-1,0,0))
-key(shadow['root'],copyf,loc=(1.2,1,0),rot=(0,0,0));key(shadow['root'],trip,loc=(1.0,1.5,0),rot=(0,0,0));impact=wordframe('cactus');key(shadow['root'],impact,loc=(.58,1.76,.12),rot=(0,-.55,-.2),easing='BACK');key(shadow['root'],run-1,loc=(.45,1.85,.12),rot=(0,-.8,-.35));anim_sprint_lean(shadow,(.45,1.85,0),(0,7.8,0),run,s.frame_end)
+key(shadow['root'],copyf,loc=(1.2,1,0),rot=(0,0,0));key(shadow['root'],trip,loc=(1.0,1.5,0),rot=(0,0,0));impact=F(37.5);key(shadow['root'],impact,loc=(.58,1.76,.12),rot=(0,-.55,-.2),easing='BACK');key(shadow['root'],run-1,loc=(.45,1.85,.12),rot=(0,-.8,-.35));anim_sprint_lean(shadow,(.45,1.85,0),(0,7.8,0),run,s.frame_end)
 for side,sign in [('L',-1),('R',1)]:
  key(shadow['arm_'+side],impact,rot=(-1.5,sign*.55,0),easing='BACK');key(shadow['elbow_'+side],impact,rot=(-1.0,0,0))
 anim_cheer_jump(hero,run,s.frame_end)
 # Staging the screamed crowd around the nearer porch post while it stays in shot.
-for rig,x in ((A,-.55),(B,.35)):
+for rig,x in ((A,-.65),(B,.65)):
  key(rig['root'],frame('The whole street screamed'),loc=(x,-5,0),rot=(0,0,0));key(rig['root'],frame('Instead I stopped dead')-1,loc=(x,-5,0),rot=(0,0,0))
 # No reaction post: keep the crowd camera unobstructed.
 # Prevent movement interpolating through other shots and blocking a lens.
 key(A['root'],1,rot=(0,0,0));key(A['root'],frame('you must sprint')-1,rot=(0,0,0))
 for rig,offx in ((A,-4.8),(B,4.8),(C,5.2)):
  t=frame('Then I stepped straight into the');key(rig['root'],t,loc=(offx,-11,0));key(rig['root'],frame('The whole street screamed')-1,loc=(offx,-11,0))
-for rig,x in ((A,-.55),(B,.35)):
+for rig,x in ((A,-.65),(B,.65)):
  t=frame('The whole street screamed');end=frame('Instead I stopped dead')
  for f,dy in ((t,0),(t+4,.10),(t+8,.16),(end-1,.16)):key(rig['root'],f,loc=(x,-5+dy,0),rot=(0,0,0))
  key(rig['root'],end,loc=(-4.8 if rig is A else 4.8,-11,0))
@@ -249,7 +249,42 @@ CROWD2=camera('Crowd reaction angle',(.8,-6.7,1.43),(-.1,-5,1.38),27)
 DUO=camera('Hero and cactus stumble',(2.8,-5.0,1.95),(.55,1.05,1.16),28)
 for f,pos in ((trip-1,(0,0,0)),(trip,(1,0,0)),(run-1,(1,0,0)),(run,(0,0,0))):key(cactus_group,f,loc=pos,easing='CONSTANT')
 ESC=camera('Shadow escape',(2.6,3.0,1.65),(.3,4.15,1.10),26)
-cuts=[(1,H1,'intro'),(frame('If you look down'),CA,'rule'),(frame('you must sprint'),CAM,'sprint'),(frame('or it comes alive'),H2,'chase'),(frame('Everyone spends all day panicking'),ST,'panic'),(frame('and jumping between tiny shadows'),CB,'hop'),(frame('Then I stepped straight into the'),H2,'step'),(frame('bright noon sun'),H1,'sun'),(frame('A giant dark shadow stretched across the dirt'),SH,'stretch'),(frame('right behind me'),SF,'upright'),(frame('The whole street screamed'),CROWD,'crowd'),(wordframe('run'),CROWD2,'run'),(frame('Instead I stopped dead'),H1,'stopped'),(frame('In my tracks crossed my arms'),H2,'crossed'),(frame('and started doing the goofiest chicken dance on Earth'),DANCE,'dance'),(wordframe('chicken'),DANCE,'chicken'),(frame('My shadow froze'),SF,'freeze'),(frame('It tilted its head in pure confusion'),SF,'confusion'),(frame('tried copying my terrible moves'),SF,'copy'),(frame('tripped over a cactus'),DUO,'trip'),(frame('and ran away from me'),ESC,'escape'),(F(39.0),H1,'laugh')]
+# Explicit cinematic action cameras and time-bounded animation overrides.
+RULECAM=camera('Rule and lateral sprint 3.8m',(-.25,-4.15,1.65),(0,-.4,1.0),26)
+HOPCAM=camera('Street hops 5.8m',(0,-5.8,2.15),(0,0,1.05),23)
+ESC2=camera('Unobstructed downstreet escape',(2.3,-3.8,1.7),(0,4.5,1.05),24)
+def clear_motion(ob,first,last,paths=('location','rotation_euler')):
+ if ob.animation_data and ob.animation_data.action:
+  for fc in ob.animation_data.action.fcurves:
+   if fc.data_path in paths:
+    for point in list(fc.keyframe_points):
+     if first<=point.co.x<=last:fc.keyframe_points.remove(point)
+# Look at the ground, then run across the camera rather than toward it.
+start=frame('If you look down');sprint=frame('you must sprint');hop=frame('Everyone spends all day panicking');sunbeat=frame('Then I stepped straight into the')
+clear_motion(A['root'],start,hop-1);key(A['root'],start,loc=(-1.45,-.4,0),rot=(0,0,0));key(A['root'],sprint,loc=(-1.45,-.4,0),rot=(0,0,0));key(A['root'],hop-1,loc=(1.45,-.4,0),rot=(0,0,0))
+clear_motion(A['head'],start,sprint-1,('rotation_euler',));key(A['head'],start,rot=(math.radians(35),0,0));key(A['head'],sprint-1,rot=(math.radians(35),0,0))
+chase.location=(-.75,0,.02)
+for i,rig in enumerate((A,B,C)):
+ lo=hop;hi=sunbeat-1;clear_motion(rig['root'],lo,hi)
+ x=-1.5+i*1.5
+ key(rig['root'],lo,loc=(x,.65,0),rot=(0,0,0));key(rig['root'],hi,loc=(x+.65,.65,0),rot=(0,0,0))
+ for f in range(lo,hi,12):key(rig['bounce'],f,loc=(0,0,.35 if ((f-lo)//12)%2 else 0))
+# Brake at the Whisper word, then exaggerate the chicken dance on six-frame beats.
+key(hero['root'],frame('The whole street screamed')-1,loc=(0,.75,0));key(hero['root'],wordframe('stopped'),loc=(0,0,0))
+for f in range(dance,stop,6):
+ q=((f-dance)//6)%2;key(hero['bounce'],f,loc=(0,0,.22 if q else 0));key(hero['torso'],f,rot=(.05,0,.22 if q else -.22))
+ for side,sign in [('L',-1),('R',1)]:
+  key(hero['arm_'+side],f,rot=(-.3,sign*(.15 if q else math.radians(65)),0));key(hero['elbow_'+side],f,rot=(-1.1 if q else -.35,0,0));key(hero['knee_'+side],f,rot=(.45 if q else .05,0,0))
+# Early, sustained imitation and a backwards 45-degree cactus impact.
+for f in range(copyf,trip,6):
+ q=((f-copyf)//6)%2
+ for side,sign in [('L',-1),('R',1)]:key(shadow['arm_'+side],f,rot=(-.35,sign*(.2 if q else 1.1),0));key(shadow['elbow_'+side],f,rot=(-1.0 if q else -.25,0,0))
+key(shadow['root'],trip,loc=(1.0,1.45,0),rot=(0,0,0));key(shadow['root'],F(37.5),loc=(.58,1.76,.12),rot=(0,-math.radians(45),0),easing='BACK')
+set_face(shadow,'shock_o',trip);set_face(shadow,'smug',tilt)
+for f,cam,label in []:pass
+cuts=[(1,H1,'intro'),(start,RULECAM,'look'),(sprint,RULECAM,'lateral sprint'),(hop,HOPCAM,'hops'),(sunbeat,H2,'step'),(frame('bright noon sun'),H1,'sun'),(frame('A giant dark shadow stretched across the dirt'),SH,'stretch'),(frame('right behind me'),SF,'upright'),(frame('The whole street screamed'),CROWD,'crowd'),(frame('Instead I stopped dead'),H1,'brake'),(frame('In my tracks crossed my arms'),H2,'cross'),(dance,DANCE,'chicken'),(freeze,SF,'freeze'),(tilt,SF,'confusion'),(copyf,DUO,'copy'),(trip,DUO,'stumble'),(run,ESC2,'escape'),(F(39),H1,'laugh')]
+
+camera_origins={cam.name:cam.location.copy() for _,cam,_ in cuts}
 for f,cam,label in cuts:marker=s.timeline_markers.new(label,frame=f);marker.camera=cam
 s.camera=H1
 # Camera-space popup positions: bound every corner within safe normalized range.
@@ -259,13 +294,32 @@ def safe_popup(name,png,cam,start,end,norm=(.65,.72),size=.32):
  world=cam.matrix_world@Vector((x,y,z));obj=spawn_comic_popup(name,'assets/popups/shadow_'+png+'.png',world,start,end,size);obj.constraints[0].target=cam
  return obj
 popups=[]
-popups.append(safe_popup('Rule exclamation','exclaim',CA,frame('If you look down'),frame('you must sprint')-1,norm=(.81,.76),size=.24))
+popups.append(safe_popup('Rule exclamation','exclaim',RULECAM,frame('If you look down'),frame('you must sprint')-1,norm=(.81,.76),size=.24))
 popups.append(safe_popup('Crowd alert','alert',CROWD,frame('The whole street screamed'),wordframe('run')-1,norm=(.81,.76),size=.24))
 popups.append(safe_popup('Shadow confusion','q_marks',SF,tilt,copyf-1,norm=(.81,.76),size=.24))
 trip_popup=safe_popup('Cactus shock','exclaim',DUO,trip,run-1,norm=(.68,.82),size=.24);popups.append(trip_popup)
 
 def set_frame(f):
  s.frame_set(f);s.camera=next(cam for st,cam,lab in reversed(cuts) if f>=st)
+ if not s.camera.animation_data:s.camera.location=camera_origins[s.camera.name].copy()
+ # Separate side-by-side citizens in X without changing their keyed paths.
+ bpy.context.view_layer.update()
+ citizens=[A,B,C]
+ for i in range(len(citizens)):
+  for j in range(i+1,len(citizens)):
+   r1=citizens[i]['root'];r2=citizens[j]['root'];dx=r2.location.x-r1.location.x
+   if abs(r2.location.y-r1.location.y)<.8 and abs(dx)<1.2:
+    r2.location.x=r1.location.x+(1.2 if dx>=0 else -1.2)
+ bpy.context.view_layer.update()
+ # Camera ray is translated backward by the minimum amount required to leave
+ # each 2.2m exclusion sphere around all character roots and heads.
+ cam=s.camera;direction=cam.matrix_world.to_quaternion()@Vector((0,0,1));direction.normalize()
+ for rig in (hero,A,B,C,shadow):
+  for ob in (rig['root'],rig['head']):
+   center=ob.matrix_world.translation;v=cam.location-center;radius=2.2
+   if v.length<radius:
+    b=v.dot(direction);shift=-b+math.sqrt(max(0,b*b+radius*radius-v.length_squared))+.01;cam.location+=direction*shift
+ bpy.context.view_layer.update()
  for ob in popups:ob.constraints[0].target=s.camera
  bpy.context.view_layer.update()
  if trip<=f<run:
@@ -301,10 +355,10 @@ if a.check:
  top=camera('INSPECT overhead',(0,0,33),(0,0,0),20);set_frame(frame('right behind me'));s.camera=top;mark=next(m for m in s.timeline_markers if m.frame==frame('right behind me'));saved=mark.camera;mark.camera=top;s.render.resolution_x=512;s.render.resolution_y=512;s.render.filepath=os.path.join(a.inspect_dir,'top_down.png');bpy.ops.render.render(write_still=True);mark.camera=saved
  print('SANITY AND DIAGNOSTIC SNAPSHOTS COMPLETE',flush=True);sys.exit(0)
 # First frame from each of the ten user-described beats for preview.
-preview=[1,frame('If you look down'),frame('Everyone spends all day panicking'),frame('bright noon sun'),frame('A giant dark shadow stretched across the dirt'),frame('right behind me'),frame('The whole street screamed'),wordframe('chicken'),frame('It tilted its head in pure confusion'),wordframe('cactus'),frame('and ran away from me'),F(39.0)]
+preview=[frame('If you look down'),F(5.3),hop,F(11.0),frame('A giant dark shadow stretched across the dirt'),F(19.1),frame('The whole street screamed'),F(21.4),frame('Instead I stopped dead'),F(28.8),freeze,F(33.2),copyf,F(37.3),run,F(39.0)]
 if a.mode=='preview':
  for i,f in enumerate(preview):
   if i%20!=a.chunk-1:continue
-  set_frame(min(f+6,s.frame_end));s.render.filepath=os.path.join(os.path.abspath(a.output_dir),'shot_%02d.png'%i);bpy.ops.render.render(write_still=True)
+  set_frame(f);s.render.filepath=os.path.join(os.path.abspath(a.output_dir),'shot_%02d.png'%i);bpy.ops.render.render(write_still=True)
  Path(a.output_dir,'demo_chunk_%02d.txt'%a.chunk).write_text('ok')
 else:raise SystemExit('Full render is blocked until explicit approval')
