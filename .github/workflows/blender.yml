@@ -179,6 +179,7 @@ jobs:
             }
           }
           if [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
+            # Blinktown Stage 1: 360x640, 2 samples, 1 bounce.
             blender_with_retry -P blinktown_scene.py -- --mode preview --chunk "$CHUNK" --output-dir build
           elif [ "$SCENE" = blinktown ]; then
             echo "Blinktown is preview-only until approved" >&2; exit 1

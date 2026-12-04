@@ -4,7 +4,7 @@ Character faces point toward local -Y, Z is up. Use fresh materials supplied by
 caller; animation functions key independent pivot transforms over frame ranges.
 Face schedules are composited so blinking and dialogue never overwrite emotions.
 """
-import bpy, math, random, subprocess, array
+import bpy, bmesh, math, random, subprocess, array
 from mathutils import Vector
 
 EXPRESSIONS=('neutral','happy','smug','shock','panic','angry','crying','blink_closed','talk_open','talk_mid')
@@ -18,42 +18,36 @@ def empty(name,parent=None,loc=(0,0,0)):
     o=bpy.data.objects.new(name,None);bpy.context.collection.objects.link(o);o.parent=parent;o.location=loc;return o
 
 def block(name,parent,loc,dimensions,mat,bevel=.035):
-    bpy.ops.mesh.primitive_cube_add(size=1);o=bpy.context.object;o.name=name;o.dimensions=dimensions
-    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
-    b=o.modifiers.new('applied safe bevel','BEVEL');b.width=bevel;b.segments=1;b.use_clamp_overlap=True
-    bpy.context.view_layer.objects.active=o;bpy.ops.object.modifier_apply(modifier=b.name)
-    o.parent=parent;o.location=loc;o.data.materials.append(mat);return o
+    mesh=bpy.data.meshes.new(name+'_mesh');bm=bmesh.new();bmesh.ops.create_cube(bm,size=1)
+    for v in bm.verts:
+        v.co.x*=dimensions[0];v.co.y*=dimensions[1];v.co.z*=dimensions[2]
+    if bevel:
+        bmesh.ops.bevel(bm,geom=list(bm.edges),offset=min(bevel,min(dimensions)*.49),segments=1,affect='EDGES')
+    bm.to_mesh(mesh);bm.free();o=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(o);o.parent=parent;o.location=loc;mesh.materials.append(mat);return o
 
 def _face_images():
-    """Rasterize simple vector shapes at 1024²; alpha outside marks is transparent."""
+    """Flush Roblox facial marks. Coordinates are metres on the head plane."""
     import numpy as np
     if bpy.data.images.get('R6Face_neutral'):return {n:bpy.data.images['R6Face_'+n] for n in EXPRESSIONS}
-    y,x=np.mgrid[0:1024,0:1024];x=(x-512)/(512*1.8);y=(y-512)/(512*1.8)
+    n=512;y,x=np.mgrid[0:n,0:n];x=(x-n/2)/n*.66;y=(y-n/2)/n*.57
     def ellipse(cx,cy,rx,ry):return ((x-cx)/rx)**2+((y-cy)/ry)**2<=1
     imgs={}
     for name in EXPRESSIONS:
-        rgba=np.zeros((1024,1024,4),dtype=np.float32);black=np.zeros((1024,1024),dtype=bool);white=np.zeros_like(black);blue=np.zeros_like(black);rose=np.zeros_like(black)
-        for cx in (-.43,.43):rose|=ellipse(cx,-.08,.095,.05)
-        for cx in (-.34,.34):
-            if name=='blink_closed':black|=ellipse(cx,.22,.15,.026)
-            else:
-                ry=.24 if name in ('panic','shock') else .17
-                white|=ellipse(cx,.22,.17,ry);black|=ellipse(cx,.22,.19,ry+.025)&~ellipse(cx,.22,.17,ry);black|=ellipse(cx,.20,.092,ry*.72)
-                white|=ellipse(cx-.027,.26,.027,.042)
-                slope = (.25 if cx<0 else -.25) if name=='angry' else (-.16 if cx<0 else .16) if name in ('shock','panic') else 0
-                brow_y = .51 if name in ('shock','panic') else .46
-                black|=(abs(y-(brow_y+slope*(x-cx)))<.048)&(abs(x-cx)<.18)
-                if name=='crying':blue|=ellipse(cx,-.05,.055,.16)
-        if name in ('talk_open','shock','panic'):black|=ellipse(0,-.30,.15,.12)
-        elif name=='talk_mid':black|=ellipse(0,-.30,.16,.055)
-        elif name in ('happy','smug'):
-            black|=(abs(y-(-.24+0.35*x*x))<.028)&(abs(x)<.27)
-        elif name=='crying':black|=(abs(y-(-.33-0.35*x*x))<.026)&(abs(x)<.20)
-        else:black|=ellipse(0,-.30,.16,.025)
-        rgba[rose]=[1,.18,.26,1];rgba[white]=[1,1,1,1];rgba[black]=[.018,.009,.014,1];rgba[blue]=[.03,.48,1,1]
-        if name!='blink_closed':
-            for cx in (-.34,.34):rgba[ellipse(cx-.027,.26,.035,.045)]=[1,1,1,1]
-        image=bpy.data.images.new('R6Face_'+name,width=1024,height=1024,alpha=True);image.pixels.foreach_set(rgba.ravel());image.pack();imgs[name]=image
+        rgba=np.zeros((n,n,4),dtype=np.float32);black=np.zeros((n,n),dtype=bool);shine=np.zeros_like(black)
+        for cx in (-.135,.135):
+            if name=='blink_closed':black|=(abs(y-.065)<.010)&(abs(x-cx)<.052)
+            else:black|=ellipse(cx,.065,.040,.065);shine|=ellipse(cx-.010,.090,.009,.012)
+            tilt=(-.5 if cx<0 else .5) if name=='angry' else 0
+            high=.178 if name in ('shock','panic') else .151
+            if name=='smug' and cx>0:high+=.025
+            black|=(abs(y-(high+tilt*(x-cx)))<.012)&(abs(x-cx)<.062)
+        if name in ('talk_open','shock','panic'):black|=ellipse(0,-.145,.105,.050)&(y<-.110)
+        elif name=='talk_mid':black|=ellipse(0,-.145,.10,.022)
+        elif name in ('angry','crying'):black|=(abs(y-(-.16-.65*x*x))<.011)&(abs(x)<.12)
+        elif name in ('happy','smug'):black|=(abs(y-(-.165+.65*x*x))<.011)&(abs(x)<.14)
+        else:black|=(abs(y+.155)<.010)&(abs(x)<.10)
+        rgba[black]=[.012,.009,.015,1];rgba[shine]=[1,1,1,1]
+        image=bpy.data.images.new('R6Face_'+name,width=n,height=n,alpha=True);image.pixels.foreach_set(rgba.ravel());image.pack();imgs[name]=image
     return imgs
 
 def build_r6_character(name, location=(0,0,0), skin=(.91,.65,.45,1), torso_color=(.08,.4,.65,1), limb_color=(.15,.18,.28,1), hair_color=(.06,.035,.025,1), detail_color=(.82,.82,.72,1)):
@@ -61,7 +55,7 @@ def build_r6_character(name, location=(0,0,0), skin=(.91,.65,.45,1), torso_color
     skinmat=material(name+'_skin',skin);shirt=material(name+'_torso',torso_color);limb=material(name+'_limb',limb_color)
     block(name+'_Torso',torso,(0,0,0),(1, .5, 1),shirt)
     hp=empty(name+'_Head_Pivot',torso,(0,0,.5))
-    bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=.38,depth=.65);head=bpy.context.object;head.name=name+'_Head';be=head.modifiers.new('safe bevel','BEVEL');be.width=.08;be.segments=1;be.use_clamp_overlap=True;bpy.context.view_layer.objects.active=head;bpy.ops.object.modifier_apply(modifier=be.name);head.parent=hp;head.location=(0,0,.325);head.data.materials.append(skinmat)
+    mesh=bpy.data.meshes.new(name+'_Head_mesh');bm=bmesh.new();bmesh.ops.create_cone(bm,cap_ends=True,segments=32,radius1=.38,radius2=.38,depth=.65);bmesh.ops.bevel(bm,geom=list(bm.edges),offset=.06,segments=1,affect='EDGES');bm.to_mesh(mesh);bm.free();head=bpy.data.objects.new(name+'_Head',mesh);bpy.context.collection.objects.link(head);head.parent=hp;head.location=(0,0,.325);head.data.materials.append(skinmat)
     hair=material(name+'_hair',hair_color); detail=material(name+'_clothing_detail',detail_color)
     block(name+'_HairTop',hp,(0,.015,.66),(.82,.79,.20),hair,.05)
     block(name+'_HairBack',hp,(0,.30,.42),(.76,.18,.54),hair,.04)
@@ -70,8 +64,10 @@ def build_r6_character(name, location=(0,0,0), skin=(.91,.65,.45,1), torso_color
         block(name+'_Collar',torso,(side*.21,-.264,.40),(.27,.035,.15),detail,.01)
         block(name+'_Cord',torso,(side*.10,-.268,.20),(.025,.025,.35),detail,.005)
     block(name+'_Zip',torso,(0,-.268,-.12),(.028,.025,.48),detail,.005)
-    # Plane is tangent to the front of cylinder with a 2mm gap, and follows head pivot.
-    bpy.ops.mesh.primitive_plane_add(size=1);face=bpy.context.object;face.name=name+'_Face';face.parent=hp;face.location=(0,-.382,.35);face.rotation_euler=(math.pi/2,0,0);face.scale=(.66,.57,1)
+    # Plane is tangent to the front of cylinder with a 15mm gap, and follows head pivot.
+    mesh=bpy.data.meshes.new(name+'_Face_mesh');mesh.from_pydata([(-.5,-.5,0),(.5,-.5,0),(.5,.5,0),(-.5,.5,0)],[],[(0,1,2,3)]);mesh.uv_layers.new(name='UVMap');uv=mesh.uv_layers.active.data
+    for loop,coords in zip(uv,[(0,0),(1,0),(1,1),(0,1)]):loop.uv=coords
+    face=bpy.data.objects.new(name+'_Face',mesh);bpy.context.collection.objects.link(face);face.parent=hp;face.location=(0,-.395,.35);face.rotation_euler=(math.pi/2,0,0);face.scale=(.66,.57,1)
     images=_face_images(); faces={}
     for exp,image in images.items():
         m=bpy.data.materials.new(name+'_Face_'+exp);m.use_nodes=True;p=m.node_tree.nodes.get('Principled BSDF');tex=m.node_tree.nodes.new('ShaderNodeTexImage');tex.image=image;m.node_tree.links.new(tex.outputs['Color'],p.inputs['Base Color']);m.node_tree.links.new(tex.outputs['Alpha'],p.inputs['Alpha']);m.surface_render_method='DITHERED';faces[exp]=m
@@ -91,7 +87,6 @@ def build_r6_character(name, location=(0,0,0), skin=(.91,.65,.45,1), torso_color
     return joints
 
 def assert_no_character_overlap(chars,min_dist=1.35):
-    bpy.context.view_layer.update()
     for i,a in enumerate(chars):
         for b in chars[i+1:]:
             if (a['root'].matrix_world.translation-b['root'].matrix_world.translation).length < min_dist:raise ValueError('Characters too close: '+a['root'].name+' / '+b['root'].name)
@@ -238,9 +233,10 @@ def isolate_shot_collections(scene, shots):
         coll['shot_first']=int(first);coll['shot_last']=int(last);ranges.append(coll)
         for obj in list(coll.all_objects):
             for frame, hidden in ((1,first>1),(max(1,first-1),first>1),(first,False),(last,False),(last+1,True)):
-                obj.hide_render=hidden;obj.keyframe_insert(data_path='hide_render',frame=frame)
+                for prop in ('hide_render','hide_viewport'):
+                    setattr(obj,prop,hidden);obj.keyframe_insert(data_path=prop,frame=frame)
             for fc in obj.animation_data.action.fcurves:
-                if fc.data_path=='hide_render':
+                if fc.data_path in ('hide_render','hide_viewport'):
                     for kp in fc.keyframe_points:kp.interpolation='CONSTANT'
     def switch(scene, depsgraph=None):
         for coll in ranges:coll.hide_render=not (coll['shot_first']<=scene.frame_current<=coll['shot_last'])
