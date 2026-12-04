@@ -34,7 +34,7 @@ def sidewalk_tiles(name):
     m,p=base(name,(.78,.77,.75)); n=m.node_tree.nodes.new('ShaderNodeTexBrick'); n.offset=0; n.inputs['Scale'].default_value=7; n.inputs['Mortar Size'].default_value=.025; n.inputs['Brick Width'].default_value=.5; n.inputs['Row Height'].default_value=.5; n.inputs['Color1'].default_value=(.78,.77,.75,1); n.inputs['Color2'].default_value=(.75,.74,.72,1); n.inputs['Mortar'].default_value=(.46,.45,.43,1); l=m.node_tree.links; l.new(n.outputs['Color'],p.inputs['Base Color']); b=m.node_tree.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value=.15; b.inputs['Distance'].default_value=.015; l.new(n.outputs['Fac'],b.inputs['Height']); l.new(b.outputs[0],p.inputs['Normal']); return m
 
 def asphalt(name,wet=False):
-    m,p=base(name,(.18,.19,.21),.22 if wet else .85); noise_bump(m,p,220,.18,.02); return m
+    m,p=base(name,(.26,.28,.32),.22 if wet else .58); noise_bump(m,p,220,.18,.02); return m
 
 def grass(name):
     m,p=base(name,(.11,.58,.14)); n=noise_bump(m,p,65,.18,.03); ramp=m.node_tree.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].color=(.05,.32,.08,1); ramp.color_ramp.elements[1].color=(.32,.77,.12,1); m.node_tree.links.new(n.outputs['Fac'],ramp.inputs[0]); m.node_tree.links.new(ramp.outputs[0],p.inputs['Base Color']); return m

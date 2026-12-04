@@ -16,12 +16,13 @@ def validate_scene(scene,cam,rigs,check_frames):
             uv=world_to_camera_view(scene,cam,head)
             if uv.z<=0 or not (.03<=uv.x<=.97 and .25<=uv.y<=.97):warnings.append(f'frame {f}: {name} head outside safe zone ({uv.x:.2f},{uv.y:.2f})')
             pos=root.matrix_world.translation.copy();pel=r['pelvis'].matrix_world.translation.copy()
-            if abs(pos.z)>.05 and not r.get('jumping',False):warnings.append(f'frame {f}: {name} root z={pos.z:.3f}')
+            ground=r.get('ground_z',0.0)
+            if abs(pos.z-ground)>.05 and not r.get('jumping',False):warnings.append(f'frame {f}: {name} root z={pos.z:.3f}, ground={ground:.3f}')
             for leg in r['legs']:
                 sole=next((o for o in leg.children if o.name.startswith('Sole')),None)
                 if sole:
                     bottom=min((sole.matrix_world @ Vector(corner)).z for corner in sole.bound_box)
-                    if bottom < -.05 or (bottom > .05 and not (r.get('_travel') or r.get('jumping'))):warnings.append(f'frame {f}: {name} foot z={bottom:.3f}')
+                    if bottom < ground-.05 or (bottom > ground+.05 and not (r.get('_travel') or r.get('jumping'))):warnings.append(f'frame {f}: {name} foot z={bottom:.3f}, ground={ground:.3f}')
             state=(pos,pel,tuple(r['arms'][0].rotation_euler),tuple(r['head'].rotation_euler))
             if name in last and (state[0]-last[name][0]).length+(state[1]-last[name][1]).length+sum(abs(a-b) for a,b in zip(state[2],last[name][2]))>1e-5:moving[name]=True
             last[name]=state
