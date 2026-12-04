@@ -100,6 +100,20 @@ def key(obj,frame,loc=None,rot=None,scale=None,easing='BEZIER'):
                 if abs(p.co.x-frame)<.001:p.interpolation=easing;p.easing='EASE_OUT'
 
 def _compose_face(c):
+    if c.get('engine_version')==2:
+        for patch in c['face_patches'].values():patch.animation_data_clear()
+        aliases={'happy':'happy_open','shock':'shock_o','panic':'scared','crying':'sad_tired','blink_closed':'eyes_closed','talk_mid':'talk_open'}
+        last=None
+        for f in range(1,bpy.context.scene.frame_end+1):
+            emotion='neutral'
+            for start,expr in sorted(c['emotion_keys']):
+                if start<=f:emotion=expr
+            talking=next((w for w in c['dialogue'] if w[0]<=f<=w[1]),None)
+            if talking:emotion=talking[2].get(f,'neutral')
+            if f in c['blink'] and emotion not in ('panic','angry','blink_closed','shock'):emotion='eyes_closed'
+            emotion=aliases.get(emotion,emotion)
+            if emotion!=last:set_face(c,emotion,f);last=emotion
+        return
     face=c['face'];face.data.animation_data_clear();end=bpy.context.scene.frame_end;last=None
     for f in range(1,end+1):
         emotion='neutral'
@@ -116,7 +130,8 @@ def _compose_face(c):
             for p in fc.keyframe_points:p.interpolation='CONSTANT'
 
 def set_expression(c,frame,expression):
-    if expression not in EXPRESSIONS:raise ValueError(expression)
+    valid=globals().get('V2_FACE_NAMES',())+EXPRESSIONS if c.get('engine_version')==2 else EXPRESSIONS
+    if expression not in valid:raise ValueError(expression)
     c['emotion_keys']=[e for e in c['emotion_keys'] if e[0]!=frame]+[(frame,expression)];_compose_face(c)
 
 def apply_auto_blink(c,start=1,end=None,seed=0):
@@ -232,7 +247,14 @@ def isolate_shot_collections(scene, shots):
         if first<1 or last<first: raise ValueError('Invalid shot range')
         coll['shot_first']=int(first);coll['shot_last']=int(last);ranges.append(coll)
         for obj in list(coll.all_objects):
-            for frame, hidden in ((1,first>1),(max(1,first-1),first>1),(first,False),(last,False),(last+1,True)):
+            if obj.get('v2_face_patch'):
+                # Preserve expression switches inside the shot, combine with shot hiding.
+                fc=next((f for f in obj.animation_data.action.fcurves if f.data_path=='hide_render'),None) if obj.animation_data and obj.animation_data.action else None
+                at_first=bool(round(fc.evaluate(first))) if fc else obj.hide_render
+                at_last=bool(round(fc.evaluate(last))) if fc else obj.hide_render
+                schedule=((1,True),(max(1,first-1),True),(first,at_first),(last,at_last),(last+1,True)) if first>1 else ((first,at_first),(last,at_last),(last+1,True))
+            else:schedule=((1,first>1),(max(1,first-1),first>1),(first,False),(last,False),(last+1,True))
+            for frame, hidden in schedule:
                 for prop in ('hide_render','hide_viewport'):
                     setattr(obj,prop,hidden);obj.keyframe_insert(data_path=prop,frame=frame)
             for fc in obj.animation_data.action.fcurves:
@@ -397,3 +419,154 @@ def setup_roblox_daylight(scene):
     links.new(tex.outputs['Normal'],sep.inputs[0]);links.new(sep.outputs['Z'],r.inputs[0]);links.new(r.outputs[0],bg.inputs['Color'])
     scene.use_nodes=True;nodes=scene.node_tree.nodes;nodes.clear();layers=nodes.new('CompositorNodeRLayers');sat=nodes.new('CompositorNodeHueSat');sat.inputs['Saturation'].default_value=1.15
     bc=nodes.new('CompositorNodeBrightContrast');bc.inputs['Bright'].default_value=.015;bc.inputs['Contrast'].default_value=.04;out=nodes.new('CompositorNodeComposite');links=scene.node_tree.links;links.new(layers.outputs['Image'],sat.inputs['Image']);links.new(sat.outputs['Image'],bc.inputs['Image']);links.new(bc.outputs['Image'],out.inputs['Image'])
+
+# Engine V2.  No set geometry or town templates are imposed here.
+from pathlib import Path
+V2_FACE_NAMES=('neutral','happy_open','smug','angry','shock_o','scared','sad_tired','eyes_closed','talk_open','laugh')
+_legacy_build_r6_character=build_r6_character
+
+def _v2_mesh(name,verts,faces,parent,ma=None):
+    mesh=bpy.data.meshes.new(name+'_mesh');mesh.from_pydata(verts,[],faces);mesh.update()
+    ob=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(ob);ob.parent=parent
+    if ma:mesh.materials.append(ma)
+    return ob
+
+def _v2_matte(name,rgba,roughness=.84):
+    m=material(name,rgba);p=m.node_tree.nodes['Principled BSDF'];p.inputs['Roughness'].default_value=roughness;p.inputs['Specular IOR Level'].default_value=.2;p.inputs['Emission Strength'].default_value=0
+    return m
+
+def _v2_head(name,parent,ma):
+    mesh=bpy.data.meshes.new(name+'_mesh');bm=bmesh.new();bmesh.ops.create_cone(bm,cap_ends=True,segments=32,radius1=.23,radius2=.23,depth=.42)
+    ring=[e for e in bm.edges if abs(e.verts[0].co.z-e.verts[1].co.z)<1e-5]
+    bmesh.ops.bevel(bm,geom=ring,offset=.06,segments=3,affect='EDGES')
+    bm.to_mesh(mesh);bm.free();mesh.update()
+    for p in mesh.polygons:p.use_smooth=abs(p.normal.z)<.999
+    ob=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(ob);ob.parent=parent;ob.location.z=.21;mesh.materials.append(ma);return ob
+
+def _v2_patch(name,parent,png):
+    path=Path(png).resolve()
+    if not path.is_file():raise FileNotFoundError('Missing face texture: '+str(path))
+    segments=24;verts=[]
+    for i in range(segments+1):
+        angle=math.radians(-57+114*i/segments)
+        for z in (.035,.395):verts.append((.234*math.sin(angle),-.234*math.cos(angle),z))
+    faces=[(2*i,2*i+2,2*i+3,2*i+1) for i in range(segments)]
+    obj=_v2_mesh(name,verts,faces,parent);uv=obj.data.uv_layers.new(name='UVMap')
+    for poly in obj.data.polygons:
+        for li in poly.loop_indices:
+            vi=obj.data.loops[li].vertex_index;uv.data[li].uv=(vi//2/segments,vi%2)
+        poly.use_smooth=True
+    m=bpy.data.materials.new(name+'_mat');m.use_nodes=True;n=m.node_tree.nodes;l=m.node_tree.links;p=n.get('Principled BSDF');tex=n.new('ShaderNodeTexImage');tex.image=bpy.data.images.load(str(path),check_existing=True);tex.extension='CLIP';l.new(tex.outputs['Color'],p.inputs['Base Color']);l.new(tex.outputs['Alpha'],p.inputs['Alpha']);p.inputs['Roughness'].default_value=.55;p.inputs['Specular IOR Level'].default_value=.15;m.surface_render_method='DITHERED';obj.data.materials.append(m);obj.visible_shadow=False;obj['v2_face_patch']=True
+    return obj
+
+def build_r6_character(name, location=(0,0,0), skin=(.91,.65,.45,1), torso_color=(.08,.4,.65,1), limb_color=(.15,.18,.28,1), hair_color=(.06,.035,.025,1), detail_color=(.82,.82,.72,1), version=1):
+    """Build a compact articulated R6 rig. version=1 retains the legacy rig."""
+    if version==1:return _legacy_build_r6_character(name,location,skin,torso_color,limb_color,hair_color,detail_color)
+    root=empty(name+'_Root',loc=location);bounce=empty(name+'_Root_Bounce',root);torso=empty(name+'_Torso_Pivot',bounce,(0,0,1.03));hp=empty(name+'_Head_Pivot',torso,(0,0,.36))
+    sk=_v2_matte(name+'_skin',skin);shirt=_v2_matte(name+'_torso',torso_color);limb=_v2_matte(name+'_limb',limb_color);hair=_v2_matte(name+'_hair',hair_color,.9);detail=_v2_matte(name+'_detail',detail_color)
+    block(name+'_Torso',torso,(0,0,0),(.74,.38,.72),shirt,.015);headmesh=_v2_head(name+'_Head',hp,sk)
+    # Nested, smoothly contoured, matte hair cap, not a flat brick.
+    rings=[(.0,.225),(.04,.246),(.10,.25),(.15,.215),(.19,.12)]
+    verts=[]
+    for z,r in rings:
+        for i in range(32):
+            a=math.tau*i/32;verts.append((r*math.cos(a),r*math.sin(a),.36+z))
+    fs=[]
+    for j in range(len(rings)-1):
+        for i in range(32):fs.append((j*32+i,j*32+(i+1)%32,(j+1)*32+(i+1)%32,(j+1)*32+i))
+    fs.append(tuple((len(rings)-1)*32+i for i in range(32)));cap=_v2_mesh(name+'_HairCap',verts,fs,hp,hair)
+    for p in cap.data.polygons:p.use_smooth=True
+    rig={'root':root,'bounce':bounce,'torso':torso,'head':hp,'head_mesh':headmesh,'face_patches':{},'emotion_keys':[(1,'neutral')],'dialogue':[],'blink':set(),'engine_version':2}
+    for exp in V2_FACE_NAMES:
+        patch=_v2_patch(name+'_Face_'+exp,hp,Path('assets/faces')/(exp+'.png'));rig['face_patches'][exp]=patch
+    rig['face']=rig['face_patches']['neutral']
+    for side,sign in [('L',-1),('R',1)]:
+        arm=empty(name+'_Arm_'+side,torso,(sign*.53,0,.30));block(name+'_UpperArm_'+side,arm,(0,0,-.18),(.30,.36,.36),shirt,.015)
+        elbow=empty(name+'_Elbow_'+side,arm,(0,0,-.36));block(name+'_LowerArm_'+side,elbow,(0,0,-.18),(.30,.36,.36),sk,.015)
+        leg=empty(name+'_Leg_'+side,bounce,(sign*.19,0,.67));block(name+'_UpperLeg_'+side,leg,(0,0,-.167),(.34,.36,.334),limb,.015)
+        knee=empty(name+'_Knee_'+side,leg,(0,0,-.334));block(name+'_LowerLeg_'+side,knee,(0,0,-.167),(.34,.36,.334),limb,.015);block(name+'_Sole_'+side,knee,(0,-.02,-.32),(.35,.39,.05),detail,.015)
+        rig.update({'arm_'+side:arm,'elbow_'+side:elbow,'leg_'+side:leg,'knee_'+side:knee})
+    set_face(rig,'neutral',1);return rig
+
+def set_face(rig,expr_name,frame):
+    if expr_name not in V2_FACE_NAMES:raise ValueError('Unknown V2 face: '+str(expr_name))
+    for name,obj in rig['face_patches'].items():
+        hidden=(name!=expr_name)
+        for prop in ('hide_render','hide_viewport'):
+            setattr(obj,prop,hidden);obj.keyframe_insert(data_path=prop,frame=int(frame))
+        for fc in obj.animation_data.action.fcurves:
+            if fc.data_path in ('hide_render','hide_viewport'):
+                for kp in fc.keyframe_points:kp.interpolation='CONSTANT'
+
+def _v2_key(obj,frame,loc=None,rot=None,scale=None,easing='QUAD'):
+    key(obj,frame,loc=loc,rot=rot,scale=scale,easing=easing)
+
+def apply_alive_idle(rig,start_f,end_f):
+    for f in range(start_f,end_f+1,8):
+        q=(f-start_f)*math.tau/48;_v2_key(rig['bounce'],f,loc=(0,0,.012*(1+math.sin(q))));_v2_key(rig['torso'],f,rot=(.02*math.sin(q),0,.035*math.sin(q*.7)));_v2_key(rig['head'],f,rot=(.012*math.sin(q),0,.07*math.sin(q*.6)))
+        for side,sign in [('L',-1),('R',1)]:_v2_key(rig['arm_'+side],f,rot=(.035*math.sin(q),-sign*math.radians(10),sign*.025*math.sin(q)))
+
+def _v2_move(rig,start_pos,end_pos,start_f,end_f,step,lean,amplitude,bounce):
+    start=Vector(start_pos);end=Vector(end_pos);delta=end-start;heading=math.atan2(delta.x,-delta.y) if delta.xy.length>1e-5 else rig['root'].rotation_euler.z
+    _v2_key(rig['root'],start_f,loc=start,rot=(0,0,heading));_v2_key(rig['root'],end_f,loc=end,rot=(0,0,heading))
+    for f in range(start_f,end_f+1,max(1,step//4)):
+        q=math.tau*(f-start_f)/step;_v2_key(rig['bounce'],f,loc=(0,0,bounce*(1-math.cos(2*q))));_v2_key(rig['torso'],f,rot=(lean,0,.07*math.sin(q)))
+        for side,sign in [('L',-1),('R',1)]:
+            _v2_key(rig['leg_'+side],f,rot=(sign*amplitude*math.sin(q),0,0));_v2_key(rig['arm_'+side],f,rot=(-sign*amplitude*math.sin(q),-sign*.17,0));_v2_key(rig['knee_'+side],f,rot=(max(0,sign*math.sin(q))*.5,0,0));_v2_key(rig['elbow_'+side],f,rot=(-.35,0,0))
+
+def anim_walk_bouncy(rig,start_pos,end_pos,start_f,end_f):_v2_move(rig,start_pos,end_pos,start_f,end_f,20,math.radians(5),.55,.04)
+def anim_sprint_lean(rig,start_pos,end_pos,start_f,end_f):_v2_move(rig,start_pos,end_pos,start_f,end_f,10,math.radians(22),1.0,.075)
+def anim_stomp_heavy(rig,start_pos,end_pos,start_f,end_f):_v2_move(rig,start_pos,end_pos,start_f,end_f,30,math.radians(8),.38,.065)
+
+def anim_point_dramatic(rig,target_vec,start_f,end_f):
+    dx,dy=target_vec[0],target_vec[1];yaw=math.atan2(dx,-dy)
+    _v2_key(rig['root'],start_f,rot=(0,0,yaw));_v2_key(rig['torso'],start_f,rot=(0,0,0));_v2_key(rig['torso'],start_f+6,rot=(.16,0,-.18),easing='BACK');_v2_key(rig['arm_R'],start_f,rot=(0,-.17,0));_v2_key(rig['arm_R'],min(end_f,start_f+6),rot=(-1.42,-.1,0),easing='BACK');_v2_key(rig['elbow_R'],min(end_f,start_f+6),rot=(0,0,0));_v2_key(rig['arm_R'],end_f,rot=(-1.42,-.1,0))
+
+def anim_shock_recoil(rig,start_f,end_f):
+    origin=rig['root'].location.copy()
+    for f,dy,z,lean in [(start_f,0,0,0),(start_f+4,.16,.10,-.25),(start_f+8,.28,.04,-.32),(end_f,.28,0,-.18)]:
+        _v2_key(rig['root'],f,loc=origin+Vector((0,dy,0)),easing='BACK' if f==start_f+4 else 'QUAD');_v2_key(rig['bounce'],f,loc=(0,0,z));_v2_key(rig['torso'],f,rot=(lean,0,0))
+    for side,sign in [('L',-1),('R',1)]:_v2_key(rig['arm_'+side],start_f+5,rot=(-1.25,sign*.25,0),easing='BACK');_v2_key(rig['elbow_'+side],start_f+5,rot=(-1.1,0,0))
+
+def anim_shout_lean(rig,start_f,end_f):
+    for f in range(start_f,end_f+1,6):
+        phase=(f-start_f)//6;_v2_key(rig['torso'],f,rot=(.28,0,.08 if phase%2 else -.08));_v2_key(rig['head'],f,rot=(.1 if phase%2 else -.08,0,0))
+        for side,sign in [('L',-1),('R',1)]:_v2_key(rig['arm_'+side],f,rot=(-.8 if phase%2 else -1.1,-sign*.25,0));_v2_key(rig['elbow_'+side],f,rot=(-.8,0,0))
+
+def anim_cheer_jump(rig,start_f,end_f):
+    for f,z in [(start_f,0),(start_f+4,-.12),(start_f+10,.4),(start_f+16,.25),(end_f,0)]:_v2_key(rig['bounce'],f,loc=(0,0,z),easing='BACK' if f==start_f+10 else 'QUAD')
+    for side,sign in [('L',-1),('R',1)]:_v2_key(rig['arm_'+side],start_f+10,rot=(-2.2,sign*.25,0),easing='BACK')
+
+def anim_slump_sad(rig,start_f,end_f):
+    for f,k in ((start_f,0),(min(end_f,start_f+8),1),(end_f,1)):
+        _v2_key(rig['torso'],f,rot=(.24*k,0,0));_v2_key(rig['head'],f,rot=(.3*k,0,0))
+        for side,sign in [('L',-1),('R',1)]:_v2_key(rig['arm_'+side],f,rot=(.2*k,-sign*.16,0))
+
+def spawn_comic_popup(name,png_path,world_pos,start_f,end_f,scale=.65):
+    path=Path(png_path).resolve()
+    if not path.is_file():raise FileNotFoundError(str(path))
+    camera=bpy.context.scene.camera
+    if camera is None:raise ValueError('Set active camera before spawning a popup')
+    ob=_v2_mesh(name,[(-.5,0,-.5),(.5,0,-.5),(.5,0,.5),(-.5,0,.5)],[(0,1,2,3)],None);ob.location=world_pos;uv=ob.data.uv_layers.new(name='UVMap')
+    for loop,coord in zip(uv.data,[(0,0),(1,0),(1,1),(0,1)]):loop.uv=coord
+    mat=bpy.data.materials.new(name+'_unlit');mat.use_nodes=True;n=mat.node_tree.nodes;n.clear();l=mat.node_tree.links;out=n.new('ShaderNodeOutputMaterial');tex=n.new('ShaderNodeTexImage');tex.image=bpy.data.images.load(str(path),check_existing=True);em=n.new('ShaderNodeEmission');em.inputs['Strength'].default_value=1;transparent=n.new('ShaderNodeBsdfTransparent');mix=n.new('ShaderNodeMixShader');l.new(tex.outputs['Color'],em.inputs['Color']);l.new(tex.outputs['Alpha'],mix.inputs[0]);l.new(transparent.outputs[0],mix.inputs[1]);l.new(em.outputs[0],mix.inputs[2]);l.new(mix.outputs[0],out.inputs['Surface']);mat.surface_render_method='DITHERED';ob.data.materials.append(mat);ob.visible_shadow=False
+    con=ob.constraints.new('TRACK_TO');con.target=camera;con.track_axis='TRACK_NEGATIVE_Y';con.up_axis='UP_Z'
+    def follow_active_camera(scene,depsgraph=None):
+        if ob.name in bpy.data.objects and scene.camera:con.target=scene.camera
+    bpy.app.handlers.frame_change_pre.append(follow_active_camera)
+    for f,k in [(start_f,0),(start_f+3,1.15),(start_f+6,1),(end_f,1)]:_v2_key(ob,f,scale=(scale*k,)*3,easing='BACK' if f==start_f+3 else 'QUAD')
+    for f,hidden in [(1,start_f>1),(max(1,start_f-1),start_f>1),(start_f,False),(end_f,False),(end_f+1,True)]:
+        for prop in ('hide_render','hide_viewport'):setattr(ob,prop,hidden);ob.keyframe_insert(prop,frame=f)
+    for fc in ob.animation_data.action.fcurves:
+        if fc.data_path in ('hide_render','hide_viewport'):
+            for kp in fc.keyframe_points:kp.interpolation='CONSTANT'
+    return ob
+
+def apply_natural_lighting(preset='sunny_day'):
+    settings={'sunny_day':((.65,.8,1),4.0,(1,.93,.81)), 'golden_hour':((.95,.64,.4),3.2,(1,.65,.35)), 'twilight':((.18,.22,.48),2.0,(.55,.65,1)), 'indoor_dramatic':((.16,.18,.24),1.2,(1,.85,.65))}
+    if preset not in settings:raise ValueError('Unknown lighting preset '+preset)
+    sky,power,sun_color=settings[preset];s=bpy.context.scene
+    world=bpy.data.worlds.new('Natural '+preset);world.use_nodes=True;world.node_tree.nodes['Background'].inputs['Color'].default_value=(*sky,1);world.node_tree.nodes['Background'].inputs['Strength'].default_value=.55;s.world=world
+    light=bpy.data.lights.new('Natural sunlight','SUN');light.energy=power;light.color=sun_color;light.angle=math.radians(1.5);ob=bpy.data.objects.new('Natural sunlight',light);bpy.context.collection.objects.link(ob);ob.rotation_euler=(math.radians(28),math.radians(-35),math.radians(-25));s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast'
+    ground=_v2_matte('Natural matte ground preset',(.32,.34,.32,1),.9);ground['ground_preset']=True
+    return {'sun':ob,'world':world,'ground_material':ground}

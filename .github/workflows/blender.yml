@@ -7,13 +7,18 @@ on:
         required: true
         default: animatic
         type: choice
-        options: [preview, animatic, full, motion_test]
+        options: [preview, animatic, full, motion_test, draft]
       scene:
         description: Scene to render
         required: true
         default: pricetown
         type: choice
         options: [blinktown, pricetown, proof, sunnybrook]
+      scene_script:
+        description: Optional repository scene script (required for draft)
+        required: false
+        default: ''
+        type: string
       force_cpu:
         description: Skip Modal and use 20 CPU runners
         required: true
@@ -99,7 +104,7 @@ jobs:
         if: always()
         run: rm -f "$HOME/.kaggle/kaggle.json"
   render_modal:
-    if: ${{ !inputs.force_cpu && (inputs.mode == 'preview' || inputs.mode == 'full') }}
+    if: ${{ !inputs.force_cpu && inputs.scene_script == '' && (inputs.mode == 'preview' || inputs.mode == 'full') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # A failed GPU attempt should not mark the entire run failed if CPU succeeds.
@@ -166,6 +171,7 @@ jobs:
           MODE: ${{ inputs.mode }}
           CHUNK: ${{ matrix.chunk }}
           SCENE: ${{ inputs.scene }}
+          SCENE_SCRIPT: ${{ inputs.scene_script }}
         run: |
           mkdir -p build
           # Retry only this matrix job; other chunks and their artifacts remain intact.
@@ -174,11 +180,18 @@ jobs:
               status=$?
               echo "Chunk $CHUNK failed with status $status at -t 4; retrying at -t 2."
               # Discard partial output from this job before rendering the chunk again.
-              rm -f build/frame_*.png build/shot_*.png build/preview_times.json
+              rm -f build/frame_*.png build/shot_*.png build/draft_*.png build/draft_meta.json build/demo_chunk_*.txt build/preview_times.json
               /tmp/blender/blender -b -t 2 --python-exit-code 1 "$@"
             }
           }
-          if [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
+          if [ -n "$SCENE_SCRIPT" ]; then
+            # Only repository-root Python scene files; no shell expansion or traversal.
+            [[ "$SCENE_SCRIPT" =~ ^[A-Za-z0-9_-]+\.py$ ]] && test -f "$SCENE_SCRIPT" || { echo 'Invalid scene_script' >&2; exit 1; }
+            case "$MODE" in preview|draft) ;; *) echo 'scene_script supports preview or draft only' >&2; exit 1;; esac
+            blender_with_retry -P "$SCENE_SCRIPT" -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
+          elif [ "$MODE" = draft ]; then
+            echo 'draft requires scene_script' >&2; exit 1
+          elif [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
             # Blinktown Stage 1: 360x640, 2 samples, 1 bounce.
             blender_with_retry -P blinktown_scene.py -- --mode preview --chunk "$CHUNK" --output-dir build
           elif [ "$MODE" = full ] && [ "$SCENE" = blinktown ]; then
@@ -204,6 +217,9 @@ jobs:
             build/frame_*.png
             build/shot_*.png
             build/preview_times.json
+            build/draft_*.png
+            build/draft_meta.json
+            build/demo_chunk_*.txt
           if-no-files-found: error
   cpu_merge:
     needs: [render_modal, cpu_fallback_matrix]
@@ -220,7 +236,7 @@ jobs:
       - name: Install output tools
         run: python3 -m pip install --disable-pip-version-check Pillow
       - name: Install FFmpeg for full encoding
-        if: inputs.mode == 'full' || inputs.mode == 'motion_test' || inputs.mode == 'animatic'
+        if: inputs.mode == 'full' || inputs.mode == 'motion_test' || inputs.mode == 'animatic' || inputs.mode == 'draft'
         run: |
           mkdir -p /tmp/ffmpeg
           curl -fsSL --retry 3 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
@@ -230,9 +246,15 @@ jobs:
         env:
           MODE: ${{ inputs.mode }}
           SCENE: ${{ inputs.scene }}
+          SCENE_SCRIPT: ${{ inputs.scene_script }}
           SKIP_AUDIO: ${{ inputs.skip_audio }}
         run: |
-          if [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
+          if [ -n "$SCENE_SCRIPT" ] && [ "$MODE" = preview ]; then
+            python3 merge_engine_v2.py --mode preview
+          elif [ -n "$SCENE_SCRIPT" ] && [ "$MODE" = draft ]; then
+            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
+            python3 merge_engine_v2.py --mode draft "${args[@]}"
+          elif [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
             python3 make_blinktown_storyboard.py
           elif [ "$MODE" = full ] && [ "$SCENE" = blinktown ]; then
             args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
@@ -263,4 +285,5 @@ jobs:
             build/proof_test.mp4
             build/final_short.mp4
             build/test_motion.mp4
+            build/motion_draft.mp4
           if-no-files-found: error
