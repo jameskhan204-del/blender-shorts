@@ -1,0 +1,747 @@
+{
+  "source": "audio/shadow_run.mp3",
+  "duration_ffprobe": 40.150204,
+  "fps": 24,
+  "frame_end": 964,
+  "whisper_model": "faster-whisper small.en, CPU int8, word_timestamps",
+  "note": "Whisper timestamps are model estimates; nonverbal chuckle onset uses RMS detection, not a Whisper word.",
+  "phrases": {
+    "In my town": {
+      "start": 0.0,
+      "end": 0.6
+    },
+    "If you look down": {
+      "start": 2.52,
+      "end": 3.16
+    },
+    "you must sprint": {
+      "start": 4.46,
+      "end": 5.42
+    },
+    "or it comes alive": {
+      "start": 6.38,
+      "end": 7.56
+    },
+    "Everyone spends all day panicking": {
+      "start": 8.8,
+      "end": 10.5
+    },
+    "and jumping between tiny shadows": {
+      "start": 10.5,
+      "end": 12.22
+    },
+    "Then I stepped straight into the": {
+      "start": 12.76,
+      "end": 14.4
+    },
+    "bright noon sun": {
+      "start": 14.4,
+      "end": 15.78
+    },
+    "A giant dark shadow stretched across the dirt": {
+      "start": 16.32,
+      "end": 18.82
+    },
+    "right behind me": {
+      "start": 18.82,
+      "end": 19.78
+    },
+    "The whole street screamed": {
+      "start": 20.08,
+      "end": 21.46
+    },
+    "run": {
+      "start": 21.96,
+      "end": 22.12
+    },
+    "Instead I stopped dead": {
+      "start": 23.26,
+      "end": 24.96
+    },
+    "In my tracks crossed my arms": {
+      "start": 25.4,
+      "end": 27.26
+    },
+    "and started doing the goofiest chicken dance on Earth": {
+      "start": 27.26,
+      "end": 30.08
+    },
+    "My shadow froze": {
+      "start": 31.14,
+      "end": 32.08
+    },
+    "It tilted its head in pure confusion": {
+      "start": 32.64,
+      "end": 34.72
+    },
+    "tried copying my terrible moves": {
+      "start": 35.0,
+      "end": 36.9
+    },
+    "tripped over a cactus": {
+      "start": 37.16,
+      "end": 38.22
+    },
+    "and ran away from me": {
+      "start": 38.22,
+      "end": 39.8
+    }
+  },
+  "words": [
+    {
+      "start": 0.0,
+      "end": 0.18,
+      "word": " In",
+      "probability": 0.6820487380027771
+    },
+    {
+      "start": 0.18,
+      "end": 0.34,
+      "word": " my",
+      "probability": 0.9963525533676147
+    },
+    {
+      "start": 0.34,
+      "end": 0.6,
+      "word": " town,",
+      "probability": 0.9963400363922119
+    },
+    {
+      "start": 0.8,
+      "end": 0.92,
+      "word": " there",
+      "probability": 0.994759738445282
+    },
+    {
+      "start": 0.92,
+      "end": 1.04,
+      "word": " is",
+      "probability": 0.9607727527618408
+    },
+    {
+      "start": 1.04,
+      "end": 1.36,
+      "word": " one",
+      "probability": 0.9921701550483704
+    },
+    {
+      "start": 1.36,
+      "end": 1.8,
+      "word": " deadly",
+      "probability": 0.975426197052002
+    },
+    {
+      "start": 1.8,
+      "end": 2.2,
+      "word": " rule.",
+      "probability": 0.9975243210792542
+    },
+    {
+      "start": 2.52,
+      "end": 2.6,
+      "word": " If",
+      "probability": 0.9670189619064331
+    },
+    {
+      "start": 2.6,
+      "end": 2.74,
+      "word": " you",
+      "probability": 0.9991764426231384
+    },
+    {
+      "start": 2.74,
+      "end": 2.92,
+      "word": " look",
+      "probability": 0.9970741271972656
+    },
+    {
+      "start": 2.92,
+      "end": 3.16,
+      "word": " down",
+      "probability": 0.9980986714363098
+    },
+    {
+      "start": 3.16,
+      "end": 3.34,
+      "word": " and",
+      "probability": 0.988937258720398
+    },
+    {
+      "start": 3.34,
+      "end": 3.5,
+      "word": " see",
+      "probability": 0.997780978679657
+    },
+    {
+      "start": 3.5,
+      "end": 3.64,
+      "word": " your",
+      "probability": 0.9957717061042786
+    },
+    {
+      "start": 3.64,
+      "end": 3.82,
+      "word": " own",
+      "probability": 0.9962886571884155
+    },
+    {
+      "start": 3.82,
+      "end": 4.14,
+      "word": " shadow,",
+      "probability": 0.9926556348800659
+    },
+    {
+      "start": 4.46,
+      "end": 4.56,
+      "word": " you",
+      "probability": 0.9701337814331055
+    },
+    {
+      "start": 4.56,
+      "end": 4.88,
+      "word": " must",
+      "probability": 0.9244416356086731
+    },
+    {
+      "start": 4.88,
+      "end": 5.42,
+      "word": " sprint",
+      "probability": 0.9749924540519714
+    },
+    {
+      "start": 5.42,
+      "end": 5.78,
+      "word": " until",
+      "probability": 0.9824330806732178
+    },
+    {
+      "start": 5.78,
+      "end": 5.92,
+      "word": " it",
+      "probability": 0.9961863160133362
+    },
+    {
+      "start": 5.92,
+      "end": 6.38,
+      "word": " disappears",
+      "probability": 0.9987807869911194
+    },
+    {
+      "start": 6.38,
+      "end": 6.82,
+      "word": " or",
+      "probability": 0.566258430480957
+    },
+    {
+      "start": 6.82,
+      "end": 6.96,
+      "word": " it",
+      "probability": 0.981438398361206
+    },
+    {
+      "start": 6.96,
+      "end": 7.18,
+      "word": " comes",
+      "probability": 0.9978604912757874
+    },
+    {
+      "start": 7.18,
+      "end": 7.56,
+      "word": " alive",
+      "probability": 0.9995250701904297
+    },
+    {
+      "start": 7.56,
+      "end": 7.74,
+      "word": " and",
+      "probability": 0.9974657297134399
+    },
+    {
+      "start": 7.74,
+      "end": 8.12,
+      "word": " chases",
+      "probability": 0.9993687868118286
+    },
+    {
+      "start": 8.12,
+      "end": 8.42,
+      "word": " you.",
+      "probability": 0.9989160299301147
+    },
+    {
+      "start": 8.8,
+      "end": 9.1,
+      "word": " Everyone",
+      "probability": 0.9911646246910095
+    },
+    {
+      "start": 9.1,
+      "end": 9.4,
+      "word": " spends",
+      "probability": 0.9986138343811035
+    },
+    {
+      "start": 9.4,
+      "end": 9.76,
+      "word": " all",
+      "probability": 0.9985936284065247
+    },
+    {
+      "start": 9.76,
+      "end": 10.02,
+      "word": " day",
+      "probability": 0.9991588592529297
+    },
+    {
+      "start": 10.02,
+      "end": 10.5,
+      "word": " panicking",
+      "probability": 0.9963200688362122
+    },
+    {
+      "start": 10.5,
+      "end": 10.72,
+      "word": " and",
+      "probability": 0.9942033886909485
+    },
+    {
+      "start": 10.72,
+      "end": 11.04,
+      "word": " jumping",
+      "probability": 0.9995338916778564
+    },
+    {
+      "start": 11.04,
+      "end": 11.38,
+      "word": " between",
+      "probability": 0.9994055032730103
+    },
+    {
+      "start": 11.38,
+      "end": 11.82,
+      "word": " tiny",
+      "probability": 0.9964518547058105
+    },
+    {
+      "start": 11.82,
+      "end": 12.22,
+      "word": " shadows.",
+      "probability": 0.9975220561027527
+    },
+    {
+      "start": 12.76,
+      "end": 12.96,
+      "word": " Then",
+      "probability": 0.9970631003379822
+    },
+    {
+      "start": 12.96,
+      "end": 13.12,
+      "word": " I",
+      "probability": 0.9307833909988403
+    },
+    {
+      "start": 13.12,
+      "end": 13.36,
+      "word": " stepped",
+      "probability": 0.636123776435852
+    },
+    {
+      "start": 13.36,
+      "end": 13.8,
+      "word": " straight",
+      "probability": 0.9964118599891663
+    },
+    {
+      "start": 13.8,
+      "end": 14.04,
+      "word": " into",
+      "probability": 0.9954250454902649
+    },
+    {
+      "start": 14.04,
+      "end": 14.4,
+      "word": " the",
+      "probability": 0.9913250207901001
+    },
+    {
+      "start": 14.4,
+      "end": 14.86,
+      "word": " bright",
+      "probability": 0.7566057443618774
+    },
+    {
+      "start": 14.86,
+      "end": 15.28,
+      "word": " noon",
+      "probability": 0.9682647585868835
+    },
+    {
+      "start": 15.28,
+      "end": 15.78,
+      "word": " sun.",
+      "probability": 0.9838781356811523
+    },
+    {
+      "start": 16.32,
+      "end": 16.46,
+      "word": " A",
+      "probability": 0.9974313378334045
+    },
+    {
+      "start": 16.46,
+      "end": 16.86,
+      "word": " giant",
+      "probability": 0.9974627494812012
+    },
+    {
+      "start": 16.86,
+      "end": 17.18,
+      "word": " dark",
+      "probability": 0.9152993559837341
+    },
+    {
+      "start": 17.18,
+      "end": 17.62,
+      "word": " shadow",
+      "probability": 0.9908932447433472
+    },
+    {
+      "start": 17.62,
+      "end": 18.04,
+      "word": " stretched",
+      "probability": 0.9954760670661926
+    },
+    {
+      "start": 18.04,
+      "end": 18.4,
+      "word": " across",
+      "probability": 0.999254047870636
+    },
+    {
+      "start": 18.4,
+      "end": 18.62,
+      "word": " the",
+      "probability": 0.9990994930267334
+    },
+    {
+      "start": 18.62,
+      "end": 18.82,
+      "word": " dirt",
+      "probability": 0.9996111989021301
+    },
+    {
+      "start": 18.82,
+      "end": 19.14,
+      "word": " right",
+      "probability": 0.9685002565383911
+    },
+    {
+      "start": 19.14,
+      "end": 19.48,
+      "word": " behind",
+      "probability": 0.9995075464248657
+    },
+    {
+      "start": 19.48,
+      "end": 19.78,
+      "word": " me.",
+      "probability": 0.9990087151527405
+    },
+    {
+      "start": 20.08,
+      "end": 20.24,
+      "word": " The",
+      "probability": 0.9968054294586182
+    },
+    {
+      "start": 20.24,
+      "end": 20.48,
+      "word": " whole",
+      "probability": 0.9994661211967468
+    },
+    {
+      "start": 20.48,
+      "end": 20.88,
+      "word": " street",
+      "probability": 0.9822168350219727
+    },
+    {
+      "start": 20.88,
+      "end": 21.46,
+      "word": " screamed,",
+      "probability": 0.9983062744140625
+    },
+    {
+      "start": 21.96,
+      "end": 22.12,
+      "word": " run!",
+      "probability": 0.11839956045150757
+    },
+    {
+      "start": 23.26,
+      "end": 23.3,
+      "word": " Instead,",
+      "probability": 0.9978423118591309
+    },
+    {
+      "start": 23.58,
+      "end": 23.9,
+      "word": " I",
+      "probability": 0.999206006526947
+    },
+    {
+      "start": 23.9,
+      "end": 24.4,
+      "word": " stopped",
+      "probability": 0.9980422258377075
+    },
+    {
+      "start": 24.4,
+      "end": 24.96,
+      "word": " dead.",
+      "probability": 0.9891104102134705
+    },
+    {
+      "start": 25.4,
+      "end": 25.62,
+      "word": " In",
+      "probability": 0.997448205947876
+    },
+    {
+      "start": 25.62,
+      "end": 25.78,
+      "word": " my",
+      "probability": 0.9994671940803528
+    },
+    {
+      "start": 25.78,
+      "end": 26.14,
+      "word": " tracks,",
+      "probability": 0.998207688331604
+    },
+    {
+      "start": 26.4,
+      "end": 26.72,
+      "word": " crossed",
+      "probability": 0.9832221865653992
+    },
+    {
+      "start": 26.72,
+      "end": 26.98,
+      "word": " my",
+      "probability": 0.999240517616272
+    },
+    {
+      "start": 26.98,
+      "end": 27.26,
+      "word": " arms",
+      "probability": 0.9991233944892883
+    },
+    {
+      "start": 27.26,
+      "end": 27.62,
+      "word": " and",
+      "probability": 0.7409193515777588
+    },
+    {
+      "start": 27.62,
+      "end": 27.88,
+      "word": " started",
+      "probability": 0.9943767786026001
+    },
+    {
+      "start": 27.88,
+      "end": 28.18,
+      "word": " doing",
+      "probability": 0.9975941777229309
+    },
+    {
+      "start": 28.18,
+      "end": 28.34,
+      "word": " the",
+      "probability": 0.9914633631706238
+    },
+    {
+      "start": 28.34,
+      "end": 28.92,
+      "word": " goofiest",
+      "probability": 0.9838866293430328
+    },
+    {
+      "start": 28.92,
+      "end": 29.2,
+      "word": " chicken",
+      "probability": 0.9776107668876648
+    },
+    {
+      "start": 29.2,
+      "end": 29.52,
+      "word": " dance",
+      "probability": 0.9983123540878296
+    },
+    {
+      "start": 29.52,
+      "end": 29.74,
+      "word": " on",
+      "probability": 0.9986691474914551
+    },
+    {
+      "start": 29.74,
+      "end": 30.08,
+      "word": " Earth.",
+      "probability": 0.5802052617073059
+    },
+    {
+      "start": 31.14,
+      "end": 31.22,
+      "word": " My",
+      "probability": 0.5921667814254761
+    },
+    {
+      "start": 31.22,
+      "end": 31.62,
+      "word": " shadow",
+      "probability": 0.9932292699813843
+    },
+    {
+      "start": 31.62,
+      "end": 32.08,
+      "word": " froze.",
+      "probability": 0.9980782270431519
+    },
+    {
+      "start": 32.64,
+      "end": 32.8,
+      "word": " It",
+      "probability": 0.9960057139396667
+    },
+    {
+      "start": 32.8,
+      "end": 33.08,
+      "word": " tilted",
+      "probability": 0.9946434497833252
+    },
+    {
+      "start": 33.08,
+      "end": 33.32,
+      "word": " its",
+      "probability": 0.9781978726387024
+    },
+    {
+      "start": 33.32,
+      "end": 33.52,
+      "word": " head",
+      "probability": 0.9988768696784973
+    },
+    {
+      "start": 33.52,
+      "end": 33.74,
+      "word": " in",
+      "probability": 0.997134804725647
+    },
+    {
+      "start": 33.74,
+      "end": 34.08,
+      "word": " pure",
+      "probability": 0.9990768432617188
+    },
+    {
+      "start": 34.08,
+      "end": 34.72,
+      "word": " confusion,",
+      "probability": 0.9991840720176697
+    },
+    {
+      "start": 35.0,
+      "end": 35.34,
+      "word": " tried",
+      "probability": 0.9951342940330505
+    },
+    {
+      "start": 35.34,
+      "end": 35.76,
+      "word": " copying",
+      "probability": 0.9970874190330505
+    },
+    {
+      "start": 35.76,
+      "end": 36.04,
+      "word": " my",
+      "probability": 0.9993628859519958
+    },
+    {
+      "start": 36.04,
+      "end": 36.4,
+      "word": " terrible",
+      "probability": 0.9987002611160278
+    },
+    {
+      "start": 36.4,
+      "end": 36.9,
+      "word": " moves,",
+      "probability": 0.9994531273841858
+    },
+    {
+      "start": 37.16,
+      "end": 37.5,
+      "word": " tripped",
+      "probability": 0.9987169802188873
+    },
+    {
+      "start": 37.5,
+      "end": 37.7,
+      "word": " over",
+      "probability": 0.999431312084198
+    },
+    {
+      "start": 37.7,
+      "end": 37.86,
+      "word": " a",
+      "probability": 0.9974790215492249
+    },
+    {
+      "start": 37.86,
+      "end": 38.22,
+      "word": " cactus",
+      "probability": 0.9945049583911896
+    },
+    {
+      "start": 38.22,
+      "end": 38.74,
+      "word": " and",
+      "probability": 0.2537851631641388
+    },
+    {
+      "start": 38.74,
+      "end": 39.06,
+      "word": " ran",
+      "probability": 0.9982181191444397
+    },
+    {
+      "start": 39.06,
+      "end": 39.36,
+      "word": " away",
+      "probability": 0.9995903372764587
+    },
+    {
+      "start": 39.36,
+      "end": 39.58,
+      "word": " from",
+      "probability": 0.9995900988578796
+    },
+    {
+      "start": 39.58,
+      "end": 39.8,
+      "word": " me.",
+      "probability": 0.9995843768119812
+    }
+  ],
+  "nonverbal": {
+    "chuckle": {
+      "start": 30.5,
+      "end": 31.05,
+      "method": "RMS activity in 50 ms windows after Earth and before next phrase"
+    }
+  }
+}

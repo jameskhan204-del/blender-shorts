@@ -1,4 +1,5 @@
 [Script Info]
+Title: Shadow Run captions
 ScriptType: v4.00+
 PlayResX: 720
 PlayResY: 1280
@@ -7,125 +8,67 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Word,DejaVu Sans,55,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,4,0,5,20,20,0,1
+Style: Default,DejaVu Sans,68,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,0,2,72,72,245,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.00,0:00:00.22,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}IN
-Dialogue: 0,0:00:00.22,0:00:00.66,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}BLINKTOWN
-Dialogue: 0,0:00:00.94,0:00:01.00,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}THE
-Dialogue: 0,0:00:01.00,0:00:01.32,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}EXACT
-Dialogue: 0,0:00:01.32,0:00:01.66,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}SECOND
-Dialogue: 0,0:00:01.66,0:00:01.96,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}NOBODY
-Dialogue: 0,0:00:01.96,0:00:02.20,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}IS
-Dialogue: 0,0:00:02.20,0:00:02.34,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}LOOKING
-Dialogue: 0,0:00:02.34,0:00:02.54,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}AT
-Dialogue: 0,0:00:02.54,0:00:02.76,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}YOU
-Dialogue: 0,0:00:02.92,0:00:03.04,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}YOU
-Dialogue: 0,0:00:03.04,0:00:03.44,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}INSTANTLY
-Dialogue: 0,0:00:03.44,0:00:03.88,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}TELEPORT
-Dialogue: 0,0:00:04.42,0:00:04.72,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}WHEREVER
-Dialogue: 0,0:00:04.72,0:00:04.84,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}YOU
-Dialogue: 0,0:00:04.84,0:00:04.96,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}ARE
-Dialogue: 0,0:00:04.96,0:00:05.26,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}POINTING
-Dialogue: 0,0:00:05.82,0:00:05.94,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}BANK
-Dialogue: 0,0:00:05.94,0:00:06.20,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}GUARDS
-Dialogue: 0,0:00:06.20,0:00:06.42,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}WEAR
-Dialogue: 0,0:00:06.42,0:00:06.80,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}GIANT
-Dialogue: 0,0:00:06.80,0:00:07.12,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}GOGGLES
-Dialogue: 0,0:00:07.48,0:00:07.60,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}AND
-Dialogue: 0,0:00:07.60,0:00:07.94,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}STARING
-Dialogue: 0,0:00:07.94,0:00:08.42,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}CONTESTS
-Dialogue: 0,0:00:08.42,0:00:08.80,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}SETTLE
-Dialogue: 0,0:00:08.80,0:00:09.20,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}EVERY
-Dialogue: 0,0:00:09.20,0:00:09.62,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}ARGUMENT
-Dialogue: 0,0:00:10.30,0:00:10.54,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}THEN
-Dialogue: 0,0:00:10.76,0:00:10.90,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}A
-Dialogue: 0,0:00:10.90,0:00:11.20,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}SNEAKY
-Dialogue: 0,0:00:11.20,0:00:11.58,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}THIEF
-Dialogue: 0,0:00:11.58,0:00:11.88,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}TRAPPED
-Dialogue: 0,0:00:11.88,0:00:12.12,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}THE
-Dialogue: 0,0:00:12.12,0:00:12.36,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}SHERIFF
-Dialogue: 0,0:00:12.36,0:00:12.68,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}INSIDE
-Dialogue: 0,0:00:12.68,0:00:12.84,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}A
-Dialogue: 0,0:00:12.84,0:00:13.14,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}SPINNING
-Dialogue: 0,0:00:13.14,0:00:13.42,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}MIRROR
-Dialogue: 0,0:00:13.42,0:00:13.76,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}BOX
-Dialogue: 0,0:00:13.76,0:00:14.14,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}AND
-Dialogue: 0,0:00:14.14,0:00:14.68,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}SPRINTED
-Dialogue: 0,0:00:14.68,0:00:14.80,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}TOWARD
-Dialogue: 0,0:00:14.80,0:00:14.98,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}THE
-Dialogue: 0,0:00:14.98,0:00:15.28,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}OPEN
-Dialogue: 0,0:00:15.28,0:00:15.56,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}GOLD
-Dialogue: 0,0:00:15.56,0:00:15.88,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}VAULT
-Dialogue: 0,0:00:16.50,0:00:16.78,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}WATCH
-Dialogue: 0,0:00:16.78,0:00:17.04,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}ME
-Dialogue: 0,0:00:17.04,0:00:17.48,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}VANISH
-Dialogue: 0,0:00:17.64,0:00:17.88,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}ROOKIE
-Dialogue: 0,0:00:18.38,0:00:18.98,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}HE
-Dialogue: 0,0:00:18.98,0:00:19.34,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}LAUGHED
-Dialogue: 0,0:00:20.02,0:00:20.20,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}THREE
-Dialogue: 0,0:00:20.20,0:00:20.48,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}RULES
-Dialogue: 0,0:00:20.48,0:00:20.74,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}RUN
-Dialogue: 0,0:00:20.74,0:00:21.26,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}BLINKTOWN
-Dialogue: 0,0:00:21.78,0:00:21.86,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}RULE
-Dialogue: 0,0:00:21.86,0:00:22.18,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}ONE
-Dialogue: 0,0:00:22.62,0:00:22.88,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}NEVER
-Dialogue: 0,0:00:22.88,0:00:23.18,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}BLINK
-Dialogue: 0,0:00:23.18,0:00:23.58,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}FIRST
-Dialogue: 0,0:00:24.10,0:00:24.22,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}IN
-Dialogue: 0,0:00:24.22,0:00:24.34,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}A
-Dialogue: 0,0:00:24.34,0:00:24.68,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}STARING
-Dialogue: 0,0:00:24.68,0:00:24.96,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}DUEL
-Dialogue: 0,0:00:25.58,0:00:25.68,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}RULE
-Dialogue: 0,0:00:25.68,0:00:26.04,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}TWO
-Dialogue: 0,0:00:26.42,0:00:26.66,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}POINTING
-Dialogue: 0,0:00:26.66,0:00:26.86,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}AT
-Dialogue: 0,0:00:26.86,0:00:26.96,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}A
-Dialogue: 0,0:00:26.96,0:00:27.14,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}VAULT
-Dialogue: 0,0:00:27.14,0:00:27.40,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}WITHOUT
-Dialogue: 0,0:00:27.40,0:00:27.56,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}A
-Dialogue: 0,0:00:27.56,0:00:27.82,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}PERMIT
-Dialogue: 0,0:00:27.82,0:00:28.14,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}TRIGGERS
-Dialogue: 0,0:00:28.14,0:00:28.36,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}AN
-Dialogue: 0,0:00:28.36,0:00:28.70,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}ALARM
-Dialogue: 0,0:00:28.70,0:00:29.42,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}RULE
-Dialogue: 0,0:00:29.42,0:00:29.82,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}THREE
-Dialogue: 0,0:00:30.34,0:00:30.52,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}CLOSING
-Dialogue: 0,0:00:30.52,0:00:30.74,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}YOUR
-Dialogue: 0,0:00:30.74,0:00:30.90,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}EYES
-Dialogue: 0,0:00:30.90,0:00:31.08,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}IN
-Dialogue: 0,0:00:31.08,0:00:31.38,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}PUBLIC
-Dialogue: 0,0:00:31.38,0:00:31.78,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}FREEZES
-Dialogue: 0,0:00:31.78,0:00:32.06,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}YOU
-Dialogue: 0,0:00:32.06,0:00:32.18,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}IN
-Dialogue: 0,0:00:32.18,0:00:32.56,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}STONE
-Dialogue: 0,0:00:33.12,0:00:33.26,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}THE
-Dialogue: 0,0:00:33.26,0:00:33.52,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}THIEF
-Dialogue: 0,0:00:33.52,0:00:33.82,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}POINTED
-Dialogue: 0,0:00:33.82,0:00:34.00,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}AT
-Dialogue: 0,0:00:34.00,0:00:34.12,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}THE
-Dialogue: 0,0:00:34.12,0:00:34.34,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}GOLD
-Dialogue: 0,0:00:34.34,0:00:34.54,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}TO
-Dialogue: 0,0:00:34.54,0:00:34.80,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}BLINK
-Dialogue: 0,0:00:35.00,0:00:35.26,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}SO
-Dialogue: 0,0:00:35.26,0:00:35.42,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}I
-Dialogue: 0,0:00:35.42,0:00:35.64,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}SHOVED
-Dialogue: 0,0:00:35.64,0:00:35.84,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}A
-Dialogue: 0,0:00:35.84,0:00:36.16,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}GIANT
-Dialogue: 0,0:00:36.16,0:00:36.44,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}MIRROR
-Dialogue: 0,0:00:36.44,0:00:36.64,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}IN
-Dialogue: 0,0:00:36.64,0:00:36.76,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}HIS
-Dialogue: 0,0:00:36.76,0:00:36.96,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}FACE
-Dialogue: 0,0:00:36.96,0:00:37.16,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}AND
-Dialogue: 0,0:00:37.16,0:00:37.38,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}YELLED
-Dialogue: 0,0:00:37.80,0:00:37.94,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}KEEP
-Dialogue: 0,0:00:37.94,0:00:38.50,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}STARING
-Dialogue: 0,0:00:38.98,0:00:39.18,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}THE
-Dialogue: 0,0:00:39.18,0:00:39.40,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}SHERIFF
-Dialogue: 0,0:00:39.40,0:00:39.70,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}WALKED
-Dialogue: 0,0:00:39.70,0:00:40.00,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}RIGHT
-Dialogue: 0,0:00:40.00,0:00:40.32,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}BEHIND
-Dialogue: 0,0:00:40.32,0:00:40.48,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}HIM
-Dialogue: 0,0:00:40.48,0:00:40.62,Word,,0,0,0,,{\pos(360,1050)\c&HFFFFFF&}WITH
-Dialogue: 0,0:00:40.62,0:00:41.00,Word,,0,0,0,,{\pos(360,1050)\c&HFFE422&}HANDCUFFS
+Dialogue: 0,0:00:00.00,0:00:00.34,Default,,0,0,0,,IN MY
+Dialogue: 0,0:00:00.34,0:00:00.92,Default,,0,0,0,,TOWN, THERE
+Dialogue: 0,0:00:00.92,0:00:01.36,Default,,0,0,0,,IS ONE
+Dialogue: 0,0:00:01.36,0:00:02.20,Default,,0,0,0,,DEADLY RULE.
+Dialogue: 0,0:00:02.52,0:00:02.74,Default,,0,0,0,,IF YOU
+Dialogue: 0,0:00:02.74,0:00:03.16,Default,,0,0,0,,LOOK DOWN
+Dialogue: 0,0:00:03.16,0:00:03.50,Default,,0,0,0,,AND SEE
+Dialogue: 0,0:00:03.50,0:00:03.82,Default,,0,0,0,,YOUR OWN
+Dialogue: 0,0:00:03.82,0:00:04.14,Default,,0,0,0,,SHADOW,
+Dialogue: 0,0:00:04.46,0:00:04.88,Default,,0,0,0,,YOU MUST
+Dialogue: 0,0:00:04.88,0:00:05.78,Default,,0,0,0,,SPRINT UNTIL
+Dialogue: 0,0:00:05.78,0:00:06.38,Default,,0,0,0,,IT DISAPPEARS
+Dialogue: 0,0:00:06.38,0:00:06.96,Default,,0,0,0,,OR IT
+Dialogue: 0,0:00:06.96,0:00:07.56,Default,,0,0,0,,COMES ALIVE
+Dialogue: 0,0:00:07.56,0:00:08.12,Default,,0,0,0,,AND CHASES
+Dialogue: 0,0:00:08.12,0:00:08.42,Default,,0,0,0,,YOU.
+Dialogue: 0,0:00:08.80,0:00:09.40,Default,,0,0,0,,EVERYONE SPENDS
+Dialogue: 0,0:00:09.40,0:00:10.02,Default,,0,0,0,,ALL DAY
+Dialogue: 0,0:00:10.02,0:00:10.50,Default,,0,0,0,,PANICKING
+Dialogue: 0,0:00:10.50,0:00:11.04,Default,,0,0,0,,AND JUMPING
+Dialogue: 0,0:00:11.04,0:00:11.82,Default,,0,0,0,,BETWEEN TINY
+Dialogue: 0,0:00:11.82,0:00:12.22,Default,,0,0,0,,SHADOWS.
+Dialogue: 0,0:00:12.76,0:00:13.12,Default,,0,0,0,,THEN I
+Dialogue: 0,0:00:13.12,0:00:13.80,Default,,0,0,0,,STEPPED STRAIGHT
+Dialogue: 0,0:00:13.80,0:00:14.40,Default,,0,0,0,,INTO THE
+Dialogue: 0,0:00:14.40,0:00:15.28,Default,,0,0,0,,BRIGHT NOON
+Dialogue: 0,0:00:15.28,0:00:15.78,Default,,0,0,0,,SUN.
+Dialogue: 0,0:00:16.32,0:00:16.86,Default,,0,0,0,,A GIANT
+Dialogue: 0,0:00:16.86,0:00:17.62,Default,,0,0,0,,DARK SHADOW
+Dialogue: 0,0:00:17.62,0:00:18.40,Default,,0,0,0,,STRETCHED ACROSS
+Dialogue: 0,0:00:18.40,0:00:18.82,Default,,0,0,0,,THE DIRT
+Dialogue: 0,0:00:18.82,0:00:19.48,Default,,0,0,0,,RIGHT BEHIND
+Dialogue: 0,0:00:19.48,0:00:19.78,Default,,0,0,0,,ME.
+Dialogue: 0,0:00:20.08,0:00:20.48,Default,,0,0,0,,THE WHOLE
+Dialogue: 0,0:00:20.48,0:00:21.46,Default,,0,0,0,,STREET SCREAMED,
+Dialogue: 0,0:00:21.96,0:00:22.12,Default,,0,0,0,,RUN!
+Dialogue: 0,0:00:23.26,0:00:23.90,Default,,0,0,0,,INSTEAD, I
+Dialogue: 0,0:00:23.90,0:00:24.96,Default,,0,0,0,,STOPPED DEAD.
+Dialogue: 0,0:00:25.40,0:00:25.78,Default,,0,0,0,,IN MY
+Dialogue: 0,0:00:25.78,0:00:26.72,Default,,0,0,0,,TRACKS, CROSSED
+Dialogue: 0,0:00:26.72,0:00:27.26,Default,,0,0,0,,MY ARMS
+Dialogue: 0,0:00:27.26,0:00:27.88,Default,,0,0,0,,AND STARTED
+Dialogue: 0,0:00:27.88,0:00:28.34,Default,,0,0,0,,DOING THE
+Dialogue: 0,0:00:28.34,0:00:29.20,Default,,0,0,0,,GOOFIEST CHICKEN
+Dialogue: 0,0:00:29.20,0:00:29.74,Default,,0,0,0,,DANCE ON
+Dialogue: 0,0:00:29.74,0:00:30.08,Default,,0,0,0,,EARTH.
+Dialogue: 0,0:00:31.14,0:00:31.62,Default,,0,0,0,,MY SHADOW
+Dialogue: 0,0:00:31.62,0:00:32.08,Default,,0,0,0,,FROZE.
+Dialogue: 0,0:00:32.64,0:00:33.08,Default,,0,0,0,,IT TILTED
+Dialogue: 0,0:00:33.08,0:00:33.52,Default,,0,0,0,,ITS HEAD
+Dialogue: 0,0:00:33.52,0:00:34.08,Default,,0,0,0,,IN PURE
+Dialogue: 0,0:00:34.08,0:00:34.72,Default,,0,0,0,,CONFUSION,
+Dialogue: 0,0:00:35.00,0:00:35.76,Default,,0,0,0,,TRIED COPYING
+Dialogue: 0,0:00:35.76,0:00:36.40,Default,,0,0,0,,MY TERRIBLE
+Dialogue: 0,0:00:36.40,0:00:36.90,Default,,0,0,0,,MOVES,
+Dialogue: 0,0:00:37.16,0:00:37.70,Default,,0,0,0,,TRIPPED OVER
+Dialogue: 0,0:00:37.70,0:00:38.22,Default,,0,0,0,,A CACTUS
+Dialogue: 0,0:00:38.22,0:00:39.06,Default,,0,0,0,,AND RAN
+Dialogue: 0,0:00:39.06,0:00:39.58,Default,,0,0,0,,AWAY FROM
+Dialogue: 0,0:00:39.58,0:00:39.80,Default,,0,0,0,,ME.

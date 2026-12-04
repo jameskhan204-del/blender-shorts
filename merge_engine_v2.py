@@ -15,9 +15,9 @@ else:
     m=json.loads((folder/'draft_meta.json').read_text());n=int(m['frames']);fps=int(m['fps']);assert fps==12
     assert sorted(p.name for p in folder.glob('draft_*.png'))==[f'draft_{i:04d}.png' for i in range(n)],'missing or duplicate draft frames'
     cmd=['ffmpeg','-v','error','-y','-framerate',str(fps),'-start_number','0','-i',str(folder/'draft_%04d.png')]
-    audio=Path('Roblox.mp3');captions=Path('captions.ass')
+    audio=Path(m.get('audio','Roblox.mp3'));captions=Path(m.get('captions','captions.ass'))
     if not a.skip_audio and audio.is_file():cmd+=['-i',str(audio)]
-    if not a.skip_audio and captions.is_file():cmd+=['-vf','ass=captions.ass']
+    if not a.skip_audio and captions.is_file():cmd+=['-vf','ass='+str(captions)]
     cmd+=['-frames:v',str(n),'-c:v','libx264','-preset','ultrafast','-crf','25','-pix_fmt','yuv420p']
     if not a.skip_audio and audio.is_file():cmd+=['-c:a','aac','-shortest']
     cmd+=['-movflags','+faststart',str(folder/'motion_draft.mp4')];subprocess.run(cmd,check=True)
