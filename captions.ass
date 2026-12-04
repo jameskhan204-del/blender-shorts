@@ -1,5 +1,5 @@
 [Script Info]
-Title: Liars Hiccups captions
+Title: Liars Hiccups word highlight (estimated Whisper timing)
 ScriptType: v4.00+
 PlayResX: 720
 PlayResY: 1280
@@ -8,78 +8,149 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,DejaVu Sans,68,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,0,2,72,72,245,1
+Style: Default,DejaVu Sans,59,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,1,2,60,60,345,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.00,0:00:00.44,Default,,0,0,0,,AFTER EATING
-Dialogue: 0,0:00:00.44,0:00:00.84,Default,,0,0,0,,A GLOWING
-Dialogue: 0,0:00:00.84,0:00:01.38,Default,,0,0,0,,BLUE DONUT
-Dialogue: 0,0:00:01.38,0:00:01.74,Default,,0,0,0,,BEHIND THE
-Dialogue: 0,0:00:01.74,0:00:02.34,Default,,0,0,0,,BAKERY, I
-Dialogue: 0,0:00:02.34,0:00:02.74,Default,,0,0,0,,GOT CURSED
-Dialogue: 0,0:00:02.74,0:00:03.18,Default,,0,0,0,,WITH TRUTH
-Dialogue: 0,0:00:03.18,0:00:04.10,Default,,0,0,0,,HICCUPS. EVERY
-Dialogue: 0,0:00:04.10,0:00:04.40,Default,,0,0,0,,TIME I
-Dialogue: 0,0:00:04.40,0:00:04.74,Default,,0,0,0,,TELL EVEN
-Dialogue: 0,0:00:04.74,0:00:05.12,Default,,0,0,0,,A TINY
-Dialogue: 0,0:00:05.12,0:00:05.74,Default,,0,0,0,,LIE, I
-Dialogue: 0,0:00:05.74,0:00:06.00,Default,,0,0,0,,LET OUT
-Dialogue: 0,0:00:06.00,0:00:06.50,Default,,0,0,0,,A DEAFENING
-Dialogue: 0,0:00:06.50,0:00:07.00,Default,,0,0,0,,HICCUP THAT
-Dialogue: 0,0:00:07.00,0:00:07.46,Default,,0,0,0,,BLOWS MY
-Dialogue: 0,0:00:07.46,0:00:07.98,Default,,0,0,0,,HAIR STRAIGHT
-Dialogue: 0,0:00:07.98,0:00:08.72,Default,,0,0,0,,UP. AT
-Dialogue: 0,0:00:08.72,0:00:09.40,Default,,0,0,0,,SCHOOL, MY
-Dialogue: 0,0:00:09.40,0:00:09.86,Default,,0,0,0,,CRUSH ASKED
-Dialogue: 0,0:00:09.86,0:00:10.14,Default,,0,0,0,,IF I
-Dialogue: 0,0:00:10.14,0:00:10.48,Default,,0,0,0,,LIKED HER
-Dialogue: 0,0:00:10.48,0:00:11.06,Default,,0,0,0,,TERRIBLE NEW
-Dialogue: 0,0:00:11.06,0:00:11.96,Default,,0,0,0,,HAIRCUT. HIC!
-Dialogue: 0,0:00:12.38,0:00:12.88,Default,,0,0,0,,THE PRINCIPAL
-Dialogue: 0,0:00:12.88,0:00:13.32,Default,,0,0,0,,ASKED IF
-Dialogue: 0,0:00:13.32,0:00:13.56,Default,,0,0,0,,I DID
-Dialogue: 0,0:00:13.56,0:00:13.96,Default,,0,0,0,,MY HOMEWORK.
-Dialogue: 0,0:00:14.54,0:00:15.24,Default,,0,0,0,,HIC! BY
-Dialogue: 0,0:00:15.24,0:00:16.06,Default,,0,0,0,,AFTERNOON, I
-Dialogue: 0,0:00:16.06,0:00:16.52,Default,,0,0,0,,WALKED DOWN
-Dialogue: 0,0:00:16.52,0:00:16.96,Default,,0,0,0,,MAIN STREET
-Dialogue: 0,0:00:16.96,0:00:17.40,Default,,0,0,0,,WITH DUCT
-Dialogue: 0,0:00:17.40,0:00:17.80,Default,,0,0,0,,TAPE OVER
-Dialogue: 0,0:00:17.80,0:00:18.22,Default,,0,0,0,,MY MOUTH
-Dialogue: 0,0:00:18.22,0:00:18.66,Default,,0,0,0,,WHILE KIDS
-Dialogue: 0,0:00:18.66,0:00:19.86,Default,,0,0,0,,LAUGHED. THEN
-Dialogue: 0,0:00:19.86,0:00:20.28,Default,,0,0,0,,AT SUNSET,
-Dialogue: 0,0:00:20.56,0:00:20.82,Default,,0,0,0,,THE MAYOR
-Dialogue: 0,0:00:20.82,0:00:21.16,Default,,0,0,0,,HELD A
-Dialogue: 0,0:00:21.16,0:00:21.56,Default,,0,0,0,,RIBBON-CUTTING
-Dialogue: 0,0:00:21.56,0:00:22.50,Default,,0,0,0,,CEREMONY, CLAIMING
-Dialogue: 0,0:00:22.50,0:00:22.90,Default,,0,0,0,,HE BUILT
-Dialogue: 0,0:00:22.90,0:00:23.40,Default,,0,0,0,,THE NEWTOWN
-Dialogue: 0,0:00:23.40,0:00:23.90,Default,,0,0,0,,BRIDGE WITH
-Dialogue: 0,0:00:23.90,0:00:24.32,Default,,0,0,0,,HIS OWN
-Dialogue: 0,0:00:24.32,0:00:25.14,Default,,0,0,0,,BARE HANDS.
-Dialogue: 0,0:00:25.58,0:00:25.94,Default,,0,0,0,,I RIPPED
-Dialogue: 0,0:00:25.94,0:00:26.24,Default,,0,0,0,,OFF THE
-Dialogue: 0,0:00:26.24,0:00:26.62,Default,,0,0,0,,TAPE AND
-Dialogue: 0,0:00:26.62,0:00:26.90,Default,,0,0,0,,LET OUT
-Dialogue: 0,0:00:26.90,0:00:27.34,Default,,0,0,0,,A HICCUP.
-Dialogue: 0,0:00:27.34,0:00:28.44,Default,,0,0,0,,SO LOUD,
-Dialogue: 0,0:00:28.60,0:00:28.88,Default,,0,0,0,,IT BLEW
-Dialogue: 0,0:00:28.88,0:00:29.44,Default,,0,0,0,,HIS TOUPEE
-Dialogue: 0,0:00:29.44,0:00:30.06,Default,,0,0,0,,RIGHT OFF,
-Dialogue: 0,0:00:30.46,0:00:30.80,Default,,0,0,0,,REVEALING THE
-Dialogue: 0,0:00:30.80,0:00:31.20,Default,,0,0,0,,BRIDGE WAS
-Dialogue: 0,0:00:31.20,0:00:31.78,Default,,0,0,0,,HELD TOGETHER
-Dialogue: 0,0:00:31.78,0:00:32.72,Default,,0,0,0,,WITH CARDBOARD
-Dialogue: 0,0:00:32.72,0:00:33.48,Default,,0,0,0,,AND TAPE.
-Dialogue: 0,0:00:34.02,0:00:34.26,Default,,0,0,0,,AS THE
-Dialogue: 0,0:00:34.26,0:00:34.94,Default,,0,0,0,,ANGRY CROWD
-Dialogue: 0,0:00:34.94,0:00:35.44,Default,,0,0,0,,CHASED THE
-Dialogue: 0,0:00:35.44,0:00:35.82,Default,,0,0,0,,MAYOR OUT
-Dialogue: 0,0:00:35.82,0:00:36.18,Default,,0,0,0,,OF TOWN,
-Dialogue: 0,0:00:36.50,0:00:36.78,Default,,0,0,0,,I TOOK
-Dialogue: 0,0:00:36.78,0:00:37.34,Default,,0,0,0,,ONE SIP
-Dialogue: 0,0:00:37.34,0:00:37.76,Default,,0,0,0,,OF WATER
-Dialogue: 0,0:00:37.76,0:00:38.32,Default,,0,0,0,,AND CURED
-Dialogue: 0,0:00:38.32,0:00:39.40,Default,,0,0,0,,MYSELF INSTANTLY.
+Dialogue: 0,0:00:00.00,0:00:00.26,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}AFTER{\r} EATING A
+Dialogue: 0,0:00:00.26,0:00:00.44,Default,,0,0,0,,AFTER {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}EATING{\r} A
+Dialogue: 0,0:00:00.44,0:00:00.62,Default,,0,0,0,,AFTER EATING {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}A{\r}
+Dialogue: 0,0:00:00.62,0:00:00.84,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}GLOWING{\r} BLUE DONUT
+Dialogue: 0,0:00:00.84,0:00:01.10,Default,,0,0,0,,GLOWING {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}BLUE{\r} DONUT
+Dialogue: 0,0:00:01.10,0:00:01.38,Default,,0,0,0,,GLOWING BLUE {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}DONUT{\r}
+Dialogue: 0,0:00:01.38,0:00:01.62,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}BEHIND{\r} THE BAKERY,
+Dialogue: 0,0:00:01.62,0:00:01.74,Default,,0,0,0,,BEHIND {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}THE{\r} BAKERY,
+Dialogue: 0,0:00:01.74,0:00:02.00,Default,,0,0,0,,BEHIND THE {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}BAKERY,{\r}
+Dialogue: 0,0:00:02.26,0:00:02.34,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}I{\r} GOT CURSED
+Dialogue: 0,0:00:02.34,0:00:02.48,Default,,0,0,0,,I {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}GOT{\r} CURSED
+Dialogue: 0,0:00:02.48,0:00:02.74,Default,,0,0,0,,I GOT {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}CURSED{\r}
+Dialogue: 0,0:00:02.74,0:00:02.98,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}WITH{\r} TRUTH HICCUPS.
+Dialogue: 0,0:00:02.98,0:00:03.18,Default,,0,0,0,,WITH {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}TRUTH{\r} HICCUPS.
+Dialogue: 0,0:00:03.18,0:00:03.56,Default,,0,0,0,,WITH TRUTH {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HICCUPS.{\r}
+Dialogue: 0,0:00:03.96,0:00:04.10,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}EVERY{\r} TIME I
+Dialogue: 0,0:00:04.10,0:00:04.26,Default,,0,0,0,,EVERY {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}TIME{\r} I
+Dialogue: 0,0:00:04.26,0:00:04.40,Default,,0,0,0,,EVERY TIME {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}I{\r}
+Dialogue: 0,0:00:04.40,0:00:04.52,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}TELL{\r} EVEN A
+Dialogue: 0,0:00:04.52,0:00:04.74,Default,,0,0,0,,TELL {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}EVEN{\r} A
+Dialogue: 0,0:00:04.74,0:00:04.88,Default,,0,0,0,,TELL EVEN {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}A{\r}
+Dialogue: 0,0:00:04.88,0:00:05.12,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}TINY{\r} LIE, I
+Dialogue: 0,0:00:05.12,0:00:05.40,Default,,0,0,0,,TINY {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}LIE,{\r} I
+Dialogue: 0,0:00:05.66,0:00:05.74,Default,,0,0,0,,TINY LIE, {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}I{\r}
+Dialogue: 0,0:00:05.74,0:00:05.86,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}LET{\r} OUT A
+Dialogue: 0,0:00:05.86,0:00:06.00,Default,,0,0,0,,LET {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}OUT{\r} A
+Dialogue: 0,0:00:06.00,0:00:06.12,Default,,0,0,0,,LET OUT {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}A{\r}
+Dialogue: 0,0:00:06.12,0:00:06.50,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}DEAFENING{\r} HICCUP THAT
+Dialogue: 0,0:00:06.50,0:00:06.82,Default,,0,0,0,,DEAFENING {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HICCUP{\r} THAT
+Dialogue: 0,0:00:06.82,0:00:07.00,Default,,0,0,0,,DEAFENING HICCUP {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}THAT{\r}
+Dialogue: 0,0:00:07.00,0:00:07.24,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}BLOWS{\r} MY HAIR
+Dialogue: 0,0:00:07.24,0:00:07.46,Default,,0,0,0,,BLOWS {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}MY{\r} HAIR
+Dialogue: 0,0:00:07.46,0:00:07.68,Default,,0,0,0,,BLOWS MY {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HAIR{\r}
+Dialogue: 0,0:00:07.68,0:00:07.98,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}STRAIGHT{\r} UP. AT
+Dialogue: 0,0:00:07.98,0:00:08.26,Default,,0,0,0,,STRAIGHT {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}UP.{\r} AT
+Dialogue: 0,0:00:08.58,0:00:08.72,Default,,0,0,0,,STRAIGHT UP. {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}AT{\r}
+Dialogue: 0,0:00:08.72,0:00:09.02,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}SCHOOL,{\r} MY CRUSH
+Dialogue: 0,0:00:09.26,0:00:09.40,Default,,0,0,0,,SCHOOL, {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}MY{\r} CRUSH
+Dialogue: 0,0:00:09.40,0:00:09.62,Default,,0,0,0,,SCHOOL, MY {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}CRUSH{\r}
+Dialogue: 0,0:00:09.62,0:00:09.86,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}ASKED{\r} IF I
+Dialogue: 0,0:00:09.86,0:00:10.02,Default,,0,0,0,,ASKED {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}IF{\r} I
+Dialogue: 0,0:00:10.02,0:00:10.14,Default,,0,0,0,,ASKED IF {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}I{\r}
+Dialogue: 0,0:00:10.14,0:00:10.32,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}LIKED{\r} HER TERRIBLE
+Dialogue: 0,0:00:10.32,0:00:10.48,Default,,0,0,0,,LIKED {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HER{\r} TERRIBLE
+Dialogue: 0,0:00:10.48,0:00:10.84,Default,,0,0,0,,LIKED HER {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}TERRIBLE{\r}
+Dialogue: 0,0:00:10.84,0:00:11.06,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}NEW{\r} HAIRCUT. HIC!
+Dialogue: 0,0:00:11.06,0:00:11.44,Default,,0,0,0,,NEW {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HAIRCUT.{\r} HIC!
+Dialogue: 0,0:00:11.86,0:00:11.96,Default,,0,0,0,,NEW HAIRCUT. {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HIC!{\r}
+Dialogue: 0,0:00:12.38,0:00:12.70,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}THE{\r} PRINCIPAL ASKED
+Dialogue: 0,0:00:12.70,0:00:12.88,Default,,0,0,0,,THE {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}PRINCIPAL{\r} ASKED
+Dialogue: 0,0:00:12.88,0:00:13.18,Default,,0,0,0,,THE PRINCIPAL {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}ASKED{\r}
+Dialogue: 0,0:00:13.18,0:00:13.32,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}IF{\r} I DID
+Dialogue: 0,0:00:13.32,0:00:13.44,Default,,0,0,0,,IF {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}I{\r} DID
+Dialogue: 0,0:00:13.44,0:00:13.56,Default,,0,0,0,,IF I {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}DID{\r}
+Dialogue: 0,0:00:13.56,0:00:13.70,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}MY{\r} HOMEWORK. HIC!
+Dialogue: 0,0:00:13.70,0:00:13.96,Default,,0,0,0,,MY {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HOMEWORK.{\r} HIC!
+Dialogue: 0,0:00:14.54,0:00:14.60,Default,,0,0,0,,MY HOMEWORK. {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HIC!{\r}
+Dialogue: 0,0:00:15.00,0:00:15.24,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}BY{\r} AFTERNOON, I
+Dialogue: 0,0:00:15.24,0:00:15.64,Default,,0,0,0,,BY {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}AFTERNOON,{\r} I
+Dialogue: 0,0:00:15.94,0:00:16.06,Default,,0,0,0,,BY AFTERNOON, {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}I{\r}
+Dialogue: 0,0:00:16.06,0:00:16.26,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}WALKED{\r} DOWN MAIN
+Dialogue: 0,0:00:16.26,0:00:16.52,Default,,0,0,0,,WALKED {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}DOWN{\r} MAIN
+Dialogue: 0,0:00:16.52,0:00:16.70,Default,,0,0,0,,WALKED DOWN {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}MAIN{\r}
+Dialogue: 0,0:00:16.70,0:00:16.96,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}STREET{\r} WITH DUCT
+Dialogue: 0,0:00:16.96,0:00:17.14,Default,,0,0,0,,STREET {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}WITH{\r} DUCT
+Dialogue: 0,0:00:17.14,0:00:17.40,Default,,0,0,0,,STREET WITH {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}DUCT{\r}
+Dialogue: 0,0:00:17.40,0:00:17.60,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}TAPE{\r} OVER MY
+Dialogue: 0,0:00:17.60,0:00:17.80,Default,,0,0,0,,TAPE {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}OVER{\r} MY
+Dialogue: 0,0:00:17.80,0:00:17.96,Default,,0,0,0,,TAPE OVER {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}MY{\r}
+Dialogue: 0,0:00:17.96,0:00:18.22,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}MOUTH{\r} WHILE KIDS
+Dialogue: 0,0:00:18.22,0:00:18.42,Default,,0,0,0,,MOUTH {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}WHILE{\r} KIDS
+Dialogue: 0,0:00:18.42,0:00:18.66,Default,,0,0,0,,MOUTH WHILE {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}KIDS{\r}
+Dialogue: 0,0:00:18.66,0:00:19.08,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}LAUGHED.{\r} THEN AT
+Dialogue: 0,0:00:19.74,0:00:19.86,Default,,0,0,0,,LAUGHED. {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}THEN{\r} AT
+Dialogue: 0,0:00:19.86,0:00:20.00,Default,,0,0,0,,LAUGHED. THEN {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}AT{\r}
+Dialogue: 0,0:00:20.00,0:00:20.28,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}SUNSET,{\r} THE MAYOR
+Dialogue: 0,0:00:20.56,0:00:20.66,Default,,0,0,0,,SUNSET, {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}THE{\r} MAYOR
+Dialogue: 0,0:00:20.66,0:00:20.82,Default,,0,0,0,,SUNSET, THE {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}MAYOR{\r}
+Dialogue: 0,0:00:20.82,0:00:21.02,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HELD{\r} A RIBBON
+Dialogue: 0,0:00:21.02,0:00:21.16,Default,,0,0,0,,HELD {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}A{\r} RIBBON
+Dialogue: 0,0:00:21.16,0:00:21.36,Default,,0,0,0,,HELD A {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}RIBBON{\r}
+Dialogue: 0,0:00:21.36,0:00:21.56,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}-CUTTING{\r} CEREMONY, CLAIMING
+Dialogue: 0,0:00:21.56,0:00:22.10,Default,,0,0,0,,-CUTTING {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}CEREMONY,{\r} CLAIMING
+Dialogue: 0,0:00:22.32,0:00:22.50,Default,,0,0,0,,-CUTTING CEREMONY, {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}CLAIMING{\r}
+Dialogue: 0,0:00:22.50,0:00:22.72,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HE{\r} BUILT THE
+Dialogue: 0,0:00:22.72,0:00:22.90,Default,,0,0,0,,HE {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}BUILT{\r} THE
+Dialogue: 0,0:00:22.90,0:00:23.06,Default,,0,0,0,,HE BUILT {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}THE{\r}
+Dialogue: 0,0:00:23.06,0:00:23.40,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}NEWTOWN{\r} BRIDGE WITH
+Dialogue: 0,0:00:23.40,0:00:23.72,Default,,0,0,0,,NEWTOWN {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}BRIDGE{\r} WITH
+Dialogue: 0,0:00:23.72,0:00:23.90,Default,,0,0,0,,NEWTOWN BRIDGE {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}WITH{\r}
+Dialogue: 0,0:00:23.90,0:00:24.06,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HIS{\r} OWN BARE
+Dialogue: 0,0:00:24.06,0:00:24.32,Default,,0,0,0,,HIS {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}OWN{\r} BARE
+Dialogue: 0,0:00:24.32,0:00:24.72,Default,,0,0,0,,HIS OWN {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}BARE{\r}
+Dialogue: 0,0:00:24.72,0:00:25.14,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HANDS.{\r} I RIPPED
+Dialogue: 0,0:00:25.58,0:00:25.72,Default,,0,0,0,,HANDS. {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}I{\r} RIPPED
+Dialogue: 0,0:00:25.72,0:00:25.94,Default,,0,0,0,,HANDS. I {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}RIPPED{\r}
+Dialogue: 0,0:00:25.94,0:00:26.10,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}OFF{\r} THE TAPE
+Dialogue: 0,0:00:26.10,0:00:26.24,Default,,0,0,0,,OFF {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}THE{\r} TAPE
+Dialogue: 0,0:00:26.24,0:00:26.42,Default,,0,0,0,,OFF THE {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}TAPE{\r}
+Dialogue: 0,0:00:26.42,0:00:26.62,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}AND{\r} LET OUT
+Dialogue: 0,0:00:26.62,0:00:26.76,Default,,0,0,0,,AND {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}LET{\r} OUT
+Dialogue: 0,0:00:26.76,0:00:26.90,Default,,0,0,0,,AND LET {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}OUT{\r}
+Dialogue: 0,0:00:26.90,0:00:27.00,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}A{\r} HICCUP. SO
+Dialogue: 0,0:00:27.00,0:00:27.34,Default,,0,0,0,,A {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HICCUP.{\r} SO
+Dialogue: 0,0:00:27.34,0:00:28.14,Default,,0,0,0,,A HICCUP. {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}SO{\r}
+Dialogue: 0,0:00:28.14,0:00:28.44,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}LOUD,{\r} IT BLEW
+Dialogue: 0,0:00:28.60,0:00:28.68,Default,,0,0,0,,LOUD, {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}IT{\r} BLEW
+Dialogue: 0,0:00:28.68,0:00:28.88,Default,,0,0,0,,LOUD, IT {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}BLEW{\r}
+Dialogue: 0,0:00:28.88,0:00:29.08,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HIS{\r} TOUPEE RIGHT
+Dialogue: 0,0:00:29.08,0:00:29.44,Default,,0,0,0,,HIS {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}TOUPEE{\r} RIGHT
+Dialogue: 0,0:00:29.44,0:00:29.74,Default,,0,0,0,,HIS TOUPEE {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}RIGHT{\r}
+Dialogue: 0,0:00:29.74,0:00:30.06,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}OFF,{\r} REVEALING THE
+Dialogue: 0,0:00:30.46,0:00:30.54,Default,,0,0,0,,OFF, {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}REVEALING{\r} THE
+Dialogue: 0,0:00:30.54,0:00:30.80,Default,,0,0,0,,OFF, REVEALING {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}THE{\r}
+Dialogue: 0,0:00:30.80,0:00:31.02,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}BRIDGE{\r} WAS HELD
+Dialogue: 0,0:00:31.02,0:00:31.20,Default,,0,0,0,,BRIDGE {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}WAS{\r} HELD
+Dialogue: 0,0:00:31.20,0:00:31.42,Default,,0,0,0,,BRIDGE WAS {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}HELD{\r}
+Dialogue: 0,0:00:31.42,0:00:31.78,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}TOGETHER{\r} WITH CARDBOARD
+Dialogue: 0,0:00:31.78,0:00:32.04,Default,,0,0,0,,TOGETHER {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}WITH{\r} CARDBOARD
+Dialogue: 0,0:00:32.04,0:00:32.72,Default,,0,0,0,,TOGETHER WITH {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}CARDBOARD{\r}
+Dialogue: 0,0:00:32.72,0:00:33.12,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}AND{\r} TAPE. AS
+Dialogue: 0,0:00:33.12,0:00:33.48,Default,,0,0,0,,AND {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}TAPE.{\r} AS
+Dialogue: 0,0:00:34.02,0:00:34.12,Default,,0,0,0,,AND TAPE. {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}AS{\r}
+Dialogue: 0,0:00:34.12,0:00:34.26,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}THE{\r} ANGRY CROWD
+Dialogue: 0,0:00:34.26,0:00:34.58,Default,,0,0,0,,THE {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}ANGRY{\r} CROWD
+Dialogue: 0,0:00:34.58,0:00:34.94,Default,,0,0,0,,THE ANGRY {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}CROWD{\r}
+Dialogue: 0,0:00:34.94,0:00:35.24,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}CHASED{\r} THE MAYOR
+Dialogue: 0,0:00:35.24,0:00:35.44,Default,,0,0,0,,CHASED {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}THE{\r} MAYOR
+Dialogue: 0,0:00:35.44,0:00:35.60,Default,,0,0,0,,CHASED THE {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}MAYOR{\r}
+Dialogue: 0,0:00:35.60,0:00:35.82,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}OUT{\r} OF TOWN,
+Dialogue: 0,0:00:35.82,0:00:35.92,Default,,0,0,0,,OUT {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}OF{\r} TOWN,
+Dialogue: 0,0:00:35.92,0:00:36.18,Default,,0,0,0,,OUT OF {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}TOWN,{\r}
+Dialogue: 0,0:00:36.50,0:00:36.62,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}I{\r} TOOK ONE
+Dialogue: 0,0:00:36.62,0:00:36.78,Default,,0,0,0,,I {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}TOOK{\r} ONE
+Dialogue: 0,0:00:36.78,0:00:37.12,Default,,0,0,0,,I TOOK {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}ONE{\r}
+Dialogue: 0,0:00:37.12,0:00:37.34,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}SIP{\r} OF WATER
+Dialogue: 0,0:00:37.34,0:00:37.50,Default,,0,0,0,,SIP {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}OF{\r} WATER
+Dialogue: 0,0:00:37.50,0:00:37.76,Default,,0,0,0,,SIP OF {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}WATER{\r}
+Dialogue: 0,0:00:37.76,0:00:38.02,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}AND{\r} CURED MYSELF
+Dialogue: 0,0:00:38.02,0:00:38.32,Default,,0,0,0,,AND {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}CURED{\r} MYSELF
+Dialogue: 0,0:00:38.32,0:00:38.82,Default,,0,0,0,,AND CURED {\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}MYSELF{\r}
+Dialogue: 0,0:00:38.82,0:00:39.40,Default,,0,0,0,,{\1c&HFFFF00&\fscx110\fscy110\t(0,120,\fscx100\fscy100)}INSTANTLY.{\r}

@@ -22,3 +22,17 @@ def set_mood(mood):
  return w
 
 def set_dof(cam,focus_dist,fstop=2.8):cam.data.dof.use_dof=True;cam.data.dof.focus_distance=focus_dist;cam.data.dof.aperture_fstop=fstop
+
+def add_rim_light(target,energy=220,size=3):
+ from mathutils import Vector
+ p=target['root'].location if isinstance(target,dict) else Vector(target)
+ light=bpy.data.lights.new('Character rim','AREA');light.energy=energy;light.color=(.65,.78,1);light.shape='DISK';light.size=size
+ obj=bpy.data.objects.new('Character rim',light);bpy.context.collection.objects.link(obj);obj.location=p+Vector((1.5,2.5,3.5));obj.rotation_euler=(p+Vector((0,0,1.2))-obj.location).to_track_quat('-Z','Y').to_euler();return obj
+
+def cinema_compositor(scene):
+ scene.use_nodes=True;n=scene.node_tree.nodes;n.clear();l=scene.node_tree.links
+ render=n.new('CompositorNodeRLayers');glare=n.new('CompositorNodeGlare');glare.glare_type='FOG_GLOW';glare.threshold=1.2;glare.mix=-.65;l.new(render.outputs['Image'],glare.inputs['Image'])
+ ellipse=n.new('CompositorNodeEllipseMask');ellipse.width=.82;ellipse.height=.92
+ blur=n.new('CompositorNodeBlur');blur.filter_type='GAUSS';blur.size_x=180;blur.size_y=180;l.new(ellipse.outputs['Mask'],blur.inputs['Image'])
+ mix=n.new('CompositorNodeMixRGB');mix.blend_type='MULTIPLY';mix.inputs[0].default_value=.12;l.new(glare.outputs['Image'],mix.inputs[1]);l.new(blur.outputs['Image'],mix.inputs[2])
+ output=n.new('CompositorNodeComposite');l.new(mix.outputs['Image'],output.inputs['Image']);return scene

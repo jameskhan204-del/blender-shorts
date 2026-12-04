@@ -86,3 +86,11 @@ def add_hazard_gate(loc,label):
  for x in (-1.1,1.1):box('Gate leg',(.15,.15,2),(x,0,1),iron,r)
  box('Warning bar',(2.5,.2,.55),(0,0,1.4),stripe,r)
  bpy.ops.object.text_add(location=(0,.13,1.4),rotation=(math.pi/2,0,math.pi));o=bpy.context.object;o.parent=r;o.data.body=label;o.data.align_x='CENTER';o.data.align_y='CENTER';o.data.size=.25;o.data.extrude=.01;o.data.materials.append(M.base('Gate label',(.05,.05,.05))[0]);return r
+
+def add_ambient_life(trees,clouds,f0,f1):
+ for j,tree in enumerate(trees):
+  original=tree.rotation_euler.copy();period=85+(j%4)*13
+  for f in range(f0,f1+1,period//4):
+   phase=math.tau*(f-f0)/period+j;tree.rotation_euler=(original.x+.018*math.sin(phase),original.y+.025*math.cos(phase),original.z);tree.keyframe_insert(data_path='rotation_euler',frame=f)
+ for j,cloud in enumerate(clouds):
+  p=cloud.location.copy();cloud.keyframe_insert(data_path='location',frame=f0);cloud.location=p+Vector((.3+(j%3)*.1,0,0));cloud.keyframe_insert(data_path='location',frame=f1)

@@ -11,7 +11,7 @@ folder = Path('build')
 frame_count = 962
 frames = sorted(p.name for p in folder.glob('frame_*.png'))
 assert frames == [f'frame_{i:04d}.png' for i in range(1, frame_count + 1)], 'Incomplete or duplicated frame sequence'
-audio = Path('audio/liars_hiccups.mp3')
+audio = Path('audio/liars_hiccups_mixed.mp3')
 captions = Path('captions_liars_hiccups.ass')
 if not a.skip_audio:
     assert audio.is_file() and captions.is_file(), 'Missing Liars Hiccups narration or captions'

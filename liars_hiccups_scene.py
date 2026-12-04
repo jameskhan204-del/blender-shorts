@@ -14,10 +14,11 @@ from kit import materials as mat
 
 FPS=24
 TOTAL_FRAMES=962
-PREVIEW_FRAMES_16=[20,50,161,290,354,385,449,514,578,652,654,662,712,840,920,952]
+PREVIEW_FRAMES_16=[20,50,161,290,354,385,449,514,578,650,654,712,765,840,920,952]
 def frame(t): return 1+round(t*FPS)
-CUTS=[1,frame(3.96),frame(8.58),frame(12.38),frame(15),frame(19.74),frame(25.58),frame(27.34),frame(34.02),frame(36.50),TOTAL_FRAMES+1]
+CUTS=[1,frame(3.96),frame(8.58),frame(12.38),frame(15),frame(19.74),frame(25.58),frame(27.34),frame(30.50),frame(34.02),frame(36.50),TOTAL_FRAMES+1]
 DEMO=frame(6.50); HIC1=frame(11.86); HIC2=frame(14.54); MEGA=frame(27.00)
+SHOT_RIGS=[]
 
 def shot_at(f):
     return max(i for i in range(10) if CUTS[i] <= f)
@@ -40,7 +41,7 @@ def k(o,prop,f,value):
 def face(r,expr,f):kit.set_face(r,expr,max(1,f))
 
 def hero(loc=(0,0,0)):
-    r=kit.build_character('Red Hoodie',(.66,.02,.035),(.08,.18,.42),(.84,.59,.43),(.045,.028,.025),zipper=True);r['root'].location=loc
+    r=kit.build_character('Red Hoodie',(.66,.02,.035),(.08,.18,.42),(.84,.59,.43),(.045,.028,.025),zipper=True);r['root'].location=loc;SHOT_RIGS.append(r)
     # Parent existing spikes to one head-local pivot without changing their rest pose.
     head=r['head'];pivot=empty('Hic hair pivot',(0,0,.44),head)
     for o in list(head.children):
@@ -49,7 +50,7 @@ def hero(loc=(0,0,0)):
     r['hair_pivot']=pivot;return r
 
 def make_npc(name,loc,col,outfit='collared',hair='short'):
-    r=kit.build_character(name,col,(.15,.19,.27),(.78,.53,.38),(.34,.2,.11) if hair!='elder' else (.58,.60,.62),outfit=outfit,hair=hair);r['root'].location=loc;return r
+    r=kit.build_character(name,col,(.15,.19,.27),(.78,.53,.38),(.34,.2,.11) if hair!='elder' else (.58,.60,.62),outfit=outfit,hair=hair);r['root'].location=loc;SHOT_RIGS.append(r);return r
 
 def pop_text(text,loc,size=.45):
     bpy.ops.object.text_add(location=loc,rotation=(math.pi/2,0,math.pi));o=bpy.context.object;o.data.body=text;o.data.align_x='CENTER';o.data.align_y='CENTER';o.data.size=size;o.data.extrude=.025;o.data.bevel_depth=.008;o.data.materials.append(mat.glow('Comic letters',(1,.85,.15),1.5));return o
@@ -172,70 +173,89 @@ def mayor(loc):
     return r,toupee
 
 def build_shot(i):
-    """Animated performance per shot; common town geometry is shared."""
-    mood=('day','day','day','day','golden','sunset','sunset','sunset','sunset','golden')[i]
-    world=mood_world(mood)
+    """Eleven time-aligned shots. The camera always derives from its subjects."""
+    SHOT_RIGS.clear();f0,f1=CUTS[i],CUTS[i+1]-1
+    mood=('day','day','day','day','golden','sunset','sunset','sunset','sunset','sunset','golden')[i]
+    world=mood_world(mood);speaker=None
     if i==0:
-        r=hero((-25,-2.0,0));facing(r,(-23,1))
-        arm=r['arms'][1];donut=torus('Hand-sized glowing cyan donut',(0,.10,-.54),.11,.04,mat.glow('Cyan donut',(.015,.72,1),5),parent=arm)
-        kit.pose(r,1,arms=((.1,0,0),(2.25,0,.18)));kit.pose(r,frame(1.1),arms=((.1,0,0),(2.48,0,.30)))
-        k(donut,'hide_render',1,False);k(donut,'hide_render',frame(1.38),True)
-        c=cam((-28.75,2.63,1.0),(-25,-3.2,2.1),35,True)
+        r=hero((-25,-2,0));facing(r,(-23,1));speaker=r
+        donut=torus('Hand-sized glowing cyan donut',(0,.10,-.54),.11,.04,mat.glow('Cyan donut',(.015,.72,1),5),parent=r['arms'][1])
+        kit.pose(r,f0,arms=((.1,0,0),(2.25,0,.18)));kit.pose(r,frame(1.1),arms=((.1,0,0),(2.48,0,.30)))
+        k(donut,'hide_render',f0,False);k(donut,'hide_render',frame(1.38),True)
+        c=kit.cam_low_angle(r,f0,f1)
     elif i==1:
-        r=hero((-25,-2,0));facing(r,(-22,2));burst(r,DEMO)
-        c=cam((-22.4,1.0,1.45),(-25,-2,1.70),42,True,8)
+        r=hero((-25,-2,0));facing(r,(-22,2));speaker=r;burst(r,DEMO)
+        c=kit.cam_closeup_punch(r,f0,f1,DEMO);c.rotation_euler.z=math.radians(8)
     elif i==2:
-        r=hero((-9.2,1.2,0));other=crush((-10.8,1.2,0));facing(r,(-10.8,.75));facing(other,(-9.2,.75));face(other,'happy',CUTS[i]);burst(r,HIC1);face(other,'angry',HIC1+2)
-        c=cam((-10.0,-2.4,1.45),(-10.0,1.2,1.25),35);c.data.sensor_width=48
+        r=hero((-9.2,1.2,0));other=crush((-10.8,1.2,0));speaker=r
+        facing(r,(-10.8,2.4));facing(other,(-9.2,2.4));face(other,'happy',f0);burst(r,HIC1);kit.react(other,HIC1+2,'angry',.04)
+        c=kit.cam_two_shot(r,other,f0,f1)
     elif i==3:
-        r=hero((-9.5,1.2,0));p,clip=principal((-7.8,1.2,0));facing(r,(-7.8,.75));facing(p,(-9.5,.75));burst(r,HIC2);face(p,'shout',HIC2)
-        k(clip,'rotation_euler',HIC2-1,(0,0,0));k(clip,'rotation_euler',HIC2+5,(-1.0,0,.4));kit.pose(p,HIC2,arms=((.3,0,0),(1.2,0,-.4)))
-        c=cam((-8.6,-2.4,1.35),(-8.5,1.2,1.35),35);c.data.sensor_width=50
+        r=hero((-9.5,1.2,0));other,clip=principal((-7.8,1.2,0));speaker=r
+        facing(r,(-7.8,2.4));facing(other,(-9.5,2.4));burst(r,HIC2);kit.react(other,HIC2,'shout',.04)
+        k(clip,'rotation_euler',HIC2-1,(0,0,0));k(clip,'rotation_euler',HIC2+5,(-1.0,0,.4))
+        c=kit.cam_two_shot(other,r,f0,f1)
     elif i==4:
-        r=hero((2.0,2.6,0));facing(r,(7.5,-1.2));tape(r);r['head'].rotation_euler.x=.2
+        r=hero((2,2.6,0));speaker=r;tape(r);r['head'].rotation_euler.x=.16;crowd=[]
         for j,(x,col,outfit) in enumerate([(2.8,(.15,.66,.74),'striped'),(4.5,(.7,.27,.8),'collared'),(6.2,(.88,.58,.12),'striped')]):
-            n=make_npc('Laughing kid '+str(j),(x,4.2,0),col,outfit);facing(n,(4,2.6));face(n,'happy',CUTS[i]);kit.pose(n,CUTS[i],arms=((1.0,0,-.4),(.2,0,0)))
-        kit.walk_cycle(r,CUTS[i],CUTS[i+1]-1);k(r['root'],'location',CUTS[i],(2,2.6,0));k(r['root'],'location',CUTS[i+1]-1,(6.5,2.6,0))
-        c=cam((7.5,-1.2,1.45),(4.4,3.0,1.25),18)
+            n=make_npc('Laughing kid '+str(j),(x,4.2,0),col,outfit);facing(n,(4,2.6));face(n,'happy',f0);kit.talk_gestures(n,f0,f1);crowd.append(n)
+        kit.walk_to(r,f0,f1,(2,2.6,0),(6.5,2.6,0));c=kit.cam_chase(r,crowd,f0,f1)
     elif i==5:
-        r,t=mayor((25.5,.2,0));facing(r,(22.2,-2.6));kit.pose(r,CUTS[i],arms=((1.1,0,-.5),(1.1,0,.5)))
-        for j,loc in enumerate(((27.0,1.6,0),(28.0,1.4,0))):
-            n=make_npc('Cheering kid '+str(j),loc,(.12,.6,.62) if j else (.73,.32,.62),'striped');facing(n,(26,0));face(n,'happy',CUTS[i]);kit.pose(n,CUTS[i],arms=((2.4,0,-.3),(2.4,0,.3)))
-        c=cam((22.2,-2.6,1.25),(25.8,.4,1.55),30)
+        r,t=mayor((25.5,.2,0));facing(r,(22.2,-2.6));kit.talk_gestures(r,f0,f1)
+        for j,loc in enumerate(((25.0,1.8,0),(28,-.6,0))):
+            n=make_npc('Cheering kid '+str(j),loc,(.12,.6,.62) if j else (.73,.32,.62),'striped');facing(n,(26,0));face(n,'happy',f0);kit.talk_gestures(n,f0,f1)
+        c=kit.cam_low_angle(r,f0,f1)
     elif i==6:
-        r=hero((24.2,-.5,0));facing(r,(26.2,-2.5));strip=tape(r);k(strip,'hide_render',CUTS[i],False);k(strip,'hide_render',frame(25.94),True)
-        in_hand=box('Ripped silver tape',(.26,.03,.09),(0,.12,-.52),mat.metal('Ripped tape',(.67,.70,.73)),r['arms'][1],.008)
-        k(in_hand,'hide_render',CUTS[i],True);k(in_hand,'hide_render',frame(25.94),False);kit.pose(r,frame(25.94),arms=((.1,0,0),(2.25,0,.3)))
-        burst(r,MEGA,True);c=cam((26.2,-2.5,1.40),(24.2,-.5,1.35),35,True);c.data.sensor_width=56
+        r=hero((24.2,-.5,0));facing(r,(26.2,-2.5));speaker=r;strip=tape(r)
+        k(strip,'hide_render',f0,False);k(strip,'hide_render',frame(25.94),True)
+        held=box('Ripped silver tape',(.26,.03,.09),(0,.12,-.52),mat.metal('Ripped tape',(.67,.70,.73)),r['arms'][1],.008)
+        k(held,'hide_render',f0,True);k(held,'hide_render',frame(25.94),False);kit.pose(r,frame(25.94),arms=((.1,0,0),(2.25,0,.3)))
+        burst(r,MEGA,True);c=kit.cam_closeup_punch(r,f0,f1,MEGA)
     elif i==7:
-        r,t=mayor((26.5,.3,0));facing(r,(22,-3.2));face(r,'shout',CUTS[i]);kit.pose(r,CUTS[i],arms=((2.3,0,-.4),(2.3,0,.4)))
-        k(t,'location',CUTS[i],(0,0,.45));k(t,'location',CUTS[i]+18,(0,0,1.65));k(t,'rotation_euler',CUTS[i],(0,0,0));k(t,'rotation_euler',CUTS[i]+18,(0,1.4,.8));c=cam((22.0,-3.2,1.55),(26.8,.2,1.45),30)
-        base=c.parent.location.copy()
-        for j,dx in enumerate((0,.12,-.12,.1,0)):k(c.parent,'location',CUTS[i]+j*2,(base.x+dx,base.y,base.z))
+        r,t=mayor((26.5,.3,0));facing(r,(22,-3.2));face(r,'shout',f0);kit.talk_gestures(r,f0,f1)
+        bpy.context.view_layer.update();p=t.matrix_world.translation.copy();end=p+Vector((.1,0,1.1))
+        kit.throw_arc(t,frame(28.65),frame(29.85),p,end,3.6,8)
+        c=kit.cam_low_angle(r,f0,f1);kit.shake(c,frame(28.65),10,.08)
     elif i==8:
+        brown=mat.wood('Reveal cardboard',(.53,.32,.14));silver=mat.metal('Reveal silver tape',(.68,.68,.65))
+        box('Cardboard reveal', (1.8,.45,1.05),(28,-1,.65),brown,bevel=.02)
+        for angle in (-.75,.75):box('Reveal X tape',(.10,.04,1.3),(28,-1.25,.65),silver,rot=(0,angle,0))
+        root=empty('Reveal camera subject',(28,-1.4,.0));root.rotation_euler.z=math.pi;head=empty('Reveal focus',(0,0,.9),root)
+        c=kit.cam_closeup_punch({'root':root,'head':head},f0,f1)
+    elif i==9:
         r,t=mayor((11,0,0));t.hide_render=True
         for hair_piece in t.children:hair_piece.hide_render=True
-        face(r,'shout',CUTS[i]);facing(r,(4,0));kit.run_cycle(r,CUTS[i],CUTS[i+1]-1)
-        k(r['root'],'location',CUTS[i],(11,0,0));k(r['root'],'location',CUTS[i+1]-1,(9,0,0))
+        face(r,'shout',f0);kit.run_to(r,f0,f1,(11,0,0),(9,0,0));crowd=[]
         for j,(x,y) in enumerate(((13,.8),(13.8,.4),(14.6,0),(15.5,-.5))):
-            n=make_npc('Angry crowd '+str(j),(x,y,0),(.7,.18+j*.08,.22+j*.10),'striped' if j%2 else 'collared');facing(n,(4,y));face(n,'angry',CUTS[i]);kit.run_cycle(n,CUTS[i],CUTS[i+1]-1)
-            k(n['root'],'location',CUTS[i],(x,y,0));k(n['root'],'location',CUTS[i+1]-1,(x-2,y,0))
-        c=cam((5.5,-2.2,2.6),(11.5,0,1.1),32)
+            n=make_npc('Angry crowd '+str(j),(x,y,0),(.7,.18+j*.08,.22+j*.10),'striped' if j%2 else 'collared','elder' if j==2 else 'spiky' if j==3 else 'short')
+            face(n,'angry',f0);kit.run_to(n,f0,f1,(x,y,0),(x-2,y,0));crowd.append(n)
+        c=kit.cam_chase(r,crowd,f0,f1)
     else:
-        r=hero((5,-1,0));facing(r,(2,5));face(r,'grin',CUTS[i]);arm=r['arms'][1]
-        glass,bsdf=mat.base('Translucent blue cup',(.08,.56,.82),.16)
-        bsdf.inputs['Transmission Weight'].default_value=.85
-        cup=cylinder('Small tilted water cup',.08,.18,(0,.11,-.56),glass,arm,(.25,0,.1))
-        kit.pose(r,CUTS[i],arms=((.2,0,0),(2.4,0,.25)));kit.pose(r,frame(37.34),arms=((.2,0,0),(1.0,0,.25)))
-        c=cam((1.7,3.0,1.55),(5,-1,1.65),42,True)
-    return c,world
+        r=hero((5,-1,0));facing(r,(2,5));speaker=r;face(r,'grin',f0)
+        glass,bsdf=mat.base('Translucent blue cup',(.08,.56,.82),.16);bsdf.inputs['Transmission Weight'].default_value=.85
+        cup=cylinder('Small tilted water cup',.08,.18,(0,.11,-.56),glass,r['arms'][1],(.25,0,.1));kit.hold_prop(r,cup,'right')
+        kit.pose(r,f0,arms=((.2,0,0),(2.4,0,.25)));kit.pose(r,frame(37.34),arms=((.2,0,0),(1.0,0,.25)))
+        c=kit.cam_closeup_punch(r,f0,f1)
+    # Layers apply to every character; speech comes from the original narration.
+    kit.live_idle(SHOT_RIGS,f0,f1)
+    if speaker is not None:
+        kit.sync_speech(speaker,'audio/liars_hiccups.mp3',(f0-1)/FPS,(f1-1)/FPS,FPS)
+        if i in (1,2,3):kit.talk_gestures(speaker,f0,f1)
+    for j,rig in enumerate(SHOT_RIGS):kit.auto_blink(rig,f0,f1,seed=100*i+j)
+    if i in (2,3):
+        kit.look_at(r,other['root'].location+Vector((0,0,1.7)),f0+12,f0+24)
+        kit.look_at(other,r['root'].location+Vector((0,0,1.7)),f0+12,f0+24)
+    if SHOT_RIGS:kit.add_rim_light(SHOT_RIGS[0],100,3)
+    return c,world,list(SHOT_RIGS)
 
 def build_scene(only_shot=None):
-    bpy.ops.wm.read_factory_settings(use_empty=True);sc=kit.setup_render();sc.frame_start=1;sc.frame_end=TOTAL_FRAMES
-    ground_and_town();bridge(CUTS[7]+4)
+    bpy.ops.wm.read_factory_settings(use_empty=True);sc=kit.setup_render();kit.cinema_compositor(sc);sc.frame_start=1;sc.frame_end=TOTAL_FRAMES
+    ground_and_town();bridge(CUTS[8])
+    kit.add_ambient_life([o for o in sc.objects if o.type=='EMPTY' and o.name.startswith('Tree')],[],1,TOTAL_FRAMES)
     worlds={};cams={}
-    for i in ([only_shot] if only_shot is not None else range(10)):
-        before=set(bpy.data.objects); c,w=build_shot(i);objects=set(bpy.data.objects)-before;worlds[i]=w;cams[i]=c
+    for i in ([only_shot] if only_shot is not None else range(11)):
+        sc.frame_set(CUTS[i]);before=set(bpy.data.objects); c,w,rigs=build_shot(i);objects=set(bpy.data.objects)-before;worlds[i]=w;cams[i]=c
+        kit.validate_scene(sc,c,rigs,[CUTS[i],(CUTS[i]+CUTS[i+1]-1)//2,CUTS[i+1]-1])
         if only_shot is None:
             # Preserve keyed expression/prop visibility within this shot while
             # preventing faces, hair caps and effects leaking into other shots.

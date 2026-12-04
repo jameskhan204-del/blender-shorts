@@ -4,7 +4,7 @@ from . import materials as M
 from .geometry import box,cylinder,sphere,empty,line
 from .faces import face_image,EXPRESSIONS
 
-def _decal(parent,expr):
+def _decal(parent,expr,viseme=None,blink=False):
     verts=[]; faces=[]; uv=[]; n=24
     for z in (0.03,.44):
         for i in range(n+1):
@@ -14,10 +14,10 @@ def _decal(parent,expr):
     for poly in mesh.polygons:
         for li in poly.loop_indices:
             v=mesh.loops[li].vertex_index; layer.data[li].uv=((v%(n+1))/n, v//(n+1))
-    o=bpy.data.objects.new('Face '+expr,mesh); bpy.context.collection.objects.link(o); o.parent=parent; o.visible_shadow=False
+    o=bpy.data.objects.new('Face '+expr+('-'+viseme if viseme else '')+('-blink' if blink else ''),mesh); bpy.context.collection.objects.link(o); o.parent=parent; o.visible_shadow=False
     m=bpy.data.materials.new('Decal '+expr);m.use_nodes=True; nodes=m.node_tree.nodes; nodes.clear(); l=m.node_tree.links
     out=nodes.new('ShaderNodeOutputMaterial'); mix=nodes.new('ShaderNodeMixShader'); transparent=nodes.new('ShaderNodeBsdfTransparent'); p=nodes.new('ShaderNodeBsdfPrincipled'); p.inputs['Roughness'].default_value=.48
-    tex=nodes.new('ShaderNodeTexImage'); tex.image=face_image(expr); tex.interpolation='Linear'; l.new(tex.outputs['Color'],p.inputs['Base Color']); l.new(tex.outputs['Alpha'],mix.inputs[0]); l.new(transparent.outputs[0],mix.inputs[1]); l.new(p.outputs[0],mix.inputs[2]); l.new(mix.outputs[0],out.inputs['Surface']); o.data.materials.append(m); return o
+    tex=nodes.new('ShaderNodeTexImage'); tex.image=face_image(expr,viseme,blink); tex.interpolation='Linear'; l.new(tex.outputs['Color'],p.inputs['Base Color']); l.new(tex.outputs['Alpha'],mix.inputs[0]); l.new(transparent.outputs[0],mix.inputs[1]); l.new(p.outputs[0],mix.inputs[2]); l.new(mix.outputs[0],out.inputs['Surface']); o.data.materials.append(m); return o
 
 def set_face(rig,expr,frame):
     if expr not in rig['faces']:raise ValueError(expr)
@@ -40,7 +40,10 @@ def build_character(name,top_col,pants_col,skin_col,hair_col,outfit='hoodie',hai
         line('Denim seam',(s*.13,.185,.58),(s*.13,.185,.45),.008,seam,root)
     head=empty('Head',(0,0,.78),pelvis); cylinder('Head',.24,.46,(0,0,.23),skin,head)
     for s in (-1,1):sphere('Ear',.045,(s*.24,0,.24),skin,head)
-    faces={e:_decal(head,e) for e in EXPRESSIONS}; rig={'root':root,'pelvis':pelvis,'head':head,'arms':arms,'legs':legs,'faces':faces}; set_face(rig,'grin',1)
+    faces={e:_decal(head,e) for e in EXPRESSIONS}; rig={'root':root,'pelvis':pelvis,'head':head,'arms':arms,'legs':legs,'faces':faces}
+    look_tgt=empty(name+' look target',(0,5,1.53),root);rig['look_tgt']=look_tgt
+    track=head.constraints.new('DAMPED_TRACK');track.name='Head aim';track.target=look_tgt;track.track_axis='TRACK_Y'
+    set_face(rig,'grin',1)
     if outfit=='hoodie':
         cylinder('Hood collar',.29,.12,(0,0,.76),shirt,pelvis)
         box('Kangaroo pocket',(.50,.045,.24),(0,.207,.25),shirt,pelvis,.025)

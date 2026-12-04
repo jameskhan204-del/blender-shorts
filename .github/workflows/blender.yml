@@ -168,6 +168,9 @@ jobs:
           tar -xf /tmp/blender.tar.xz -C /tmp
           mv /tmp/blender-4.2.3-linux-x64 /tmp/blender
           rm /tmp/blender.tar.xz
+      - name: Ensure ffmpeg for audio-driven animation
+        if: inputs.scene_script == 'liars_hiccups_scene.py'
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
       - name: Render CPU chunk
         env:
           MODE: ${{ inputs.mode }}
