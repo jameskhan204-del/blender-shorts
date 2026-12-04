@@ -14,7 +14,7 @@ from kit import materials as mat
 
 FPS=24
 TOTAL_FRAMES=962
-PREVIEW_FRAMES_16=[1+round(i*(TOTAL_FRAMES-1)/15) for i in range(16)]
+PREVIEW_FRAMES_16=[20,50,161,290,354,385,449,514,578,652,654,662,712,840,920,952]
 def frame(t): return 1+round(t*FPS)
 CUTS=[1,frame(3.96),frame(8.58),frame(12.38),frame(15),frame(19.74),frame(25.58),frame(27.34),frame(34.02),frame(36.50),TOTAL_FRAMES+1]
 DEMO=frame(6.50); HIC1=frame(11.86); HIC2=frame(14.54); MEGA=frame(27.00)
@@ -22,10 +22,17 @@ DEMO=frame(6.50); HIC1=frame(11.86); HIC2=frame(14.54); MEGA=frame(27.00)
 def shot_at(f):
     return max(i for i in range(10) if CUTS[i] <= f)
 
-def cam(loc,target,lens=35,dof=False):
-    d=bpy.data.cameras.new('Shot camera');o=bpy.data.objects.new('Shot camera',d);bpy.context.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler();d.lens=lens
-    if dof:kit.set_dof(o,(Vector(target)-o.location).length,2.8)
+def cam(loc,target,lens=35,dof=False,roll=0):
+    # Tracking lives on the camera rig; the camera's local Z supplies Dutch roll.
+    aim=empty('Camera target',target);rig=empty('Camera tracking rig',loc)
+    con=rig.constraints.new('TRACK_TO');con.target=aim;con.track_axis='TRACK_NEGATIVE_Z';con.up_axis='UP_Y'
+    d=bpy.data.cameras.new('Shot camera');o=bpy.data.objects.new('Shot camera',d);bpy.context.collection.objects.link(o);o.parent=rig;o.rotation_euler.z=math.radians(roll);d.lens=lens
+    if dof:kit.set_dof(o,(Vector(target)-Vector(loc)).length,2.8)
     return o
+
+def facing(r,target):
+    dx=target[0]-r['root'].location.x;dy=target[1]-r['root'].location.y
+    r['root'].rotation_euler.z=math.atan2(-dx,dy)
 
 def k(o,prop,f,value):
     setattr(o,prop,value);o.keyframe_insert(data_path=prop,frame=max(1,f))
@@ -54,7 +61,7 @@ def torus(name,loc,major=.45,minor=.07,material=None,rot=(math.pi/2,0,0),parent=
 
 def burst(r,t,mega=False):
     pivot=r['hair_pivot']
-    for f,sc,z in ((t-3,1,.44),(t,2.4,.56),(t+5,1.6,.52),(t+12,1,.44)):
+    for f,sc,z in ((t-3,1,.44),(t,2.8,.56),(t+5,1.6,.52),(t+12,1,.44)):
         k(pivot,'scale',f,(1,1,sc));k(pivot,'location',f,(0,0,z))
     face(r,'grin',t-2);face(r,'shout',t);face(r,'grin',t+12)
     # Head-local prop follows the character rather than floating in world space.
@@ -65,19 +72,83 @@ def burst(r,t,mega=False):
         for f,scale in ((t,(.15,)*3),(t+5,(2,)*3 if mega else (1.25,)*3),(t+10,(2.5,)*3 if mega else (1.6,)*3)):k(o,'scale',f,scale)
 
 def tape(r):
-    return box('Silver duct tape',(.38,.035,.085),(0,.265,.16),mat.metal('Duct tape',(.67,.70,.73)),r['head'],.008)
+    return box('Silver duct tape',(.26,.03,.09),(0,.265,.16),mat.metal('Duct tape',(.67,.70,.73)),r['head'],.008)
 
-def scenery(kind='town'):
-    kit.add_street(22,7)
-    if kind in ('town','bridge'):
-        kit.add_house((-6,-5,0),0,(.25,.65,.68),(.22,.30,.48),2)
-        kit.add_house((6,-7,0),0,(.90,.48,.23),(.35,.17,.28),2)
-        kit.add_tree((-5,2,0),.75,8);kit.add_tree((5,1,0),.8,12)
-        kit.add_picket_fence((-5.1,-1,0),(-3.7,-1,0));kit.add_power_lines([(-4.7,-8),(-4.7,7)])
+def mood_world(mood):
+    world=kit.set_mood(mood)
+    if mood=='sunset':
+        nodes=world.node_tree.nodes;links=world.node_tree.links
+        tex=next(n for n in nodes if n.bl_idname=='ShaderNodeTexCoord')
+        sep=next(n for n in nodes if n.bl_idname=='ShaderNodeSeparateXYZ')
+        mapper=next(n for n in nodes if n.bl_idname=='ShaderNodeMapRange')
+        ramp=next(n for n in nodes if n.bl_idname=='ShaderNodeValToRGB')
+        # World coordinates use the incoming direction: flip it so higher sky
+        # maps to larger ramp factors, instead of the previous constant horizon.
+        flip=nodes.new('ShaderNodeMath');flip.operation='MULTIPLY';flip.inputs[1].default_value=-1
+        links.new(tex.outputs['Normal'],sep.inputs[0]);links.new(sep.outputs['Z'],flip.inputs[0]);links.new(flip.outputs[0],mapper.inputs['Value'])
+        mapper.inputs['From Min'].default_value=0;mapper.inputs['From Max'].default_value=1
+        cr=ramp.color_ramp
+        while len(cr.elements)>2:cr.elements.remove(cr.elements[-1])
+        cr.elements[0].position=0;cr.elements[0].color=(1,.52,.16,1)
+        cr.elements[1].position=.55;cr.elements[1].color=(.14,.06,.34,1)
+        mid=cr.elements.new(.22);mid.color=(.82,.24,.44,1)
+    return world
 
-def school(sign='SCHOOL'):
-    kit.add_brick_building((0,-4,0),0,8,3,5,sign)
-    kit.add_tree((-4,0,0),.7,5);kit.add_tree((4,0,0),.7,7)
+def ground_and_town():
+    grass=kit.grass('Town grass');asphalt=kit.asphalt('Street asphalt');tiles=kit.sidewalk_tiles('Concrete paving')
+    white=mat.base('White paint',(.95,.96,.92))[0];yellow=mat.base('Road gold',(1,.76,.04))[0]
+    # Ground is a solid platform whose top is exactly z=0, continuous beneath every zone.
+    box('Continuous 140m ground',(140,140,.20),(0,0,-.10),grass,bevel=0)
+    box('East-west asphalt',(80,7,.04),(4,0,.02),asphalt,bevel=0)
+    for x in range(-32,39,4):box('Road dash',(2,.13,.014),(x,0,.048),yellow,bevel=0)
+    for sign in (-1,1):
+        box('Raised curb',(80,.18,.20),(4,sign*3.5,.1),white,bevel=.02)
+        box('Sidewalk',(80,1.6,.12),(4,sign*4.38,.06),tiles,bevel=.015)
+    for x in (-15,-14.4,-13.8,-13.2,-12.6,-12):box('Crosswalk stripe',(.32,5,.015),(x,0,.05),white,bevel=0)
+    # Bakery alley and courtyard connect onto the same sidewalks.
+    box('Bakery alley tiles',(14,8,.06),(-25,-1.6,.03),tiles,bevel=0)
+    kit.add_brick_building((-25,-7,0),0,10,4,6,'BAKERY')
+    dumpster=mat.base('Dumpster green',(.04,.30,.13))[0]
+    box('Dumpster',(1.6,.9,1.1),(-29,-2.5,.55),dumpster);box('Dumpster lid',(1.7,1,.12),(-29,-2.5,1.14),dumpster)
+    for j in range(3):box('Wooden crate',(.72,.72,.72),(-21.5+j*.65,-2.6,.36+j*.2),mat.wood('Crate wood'),bevel=.02)
+    kit.add_streetlamp((-29,-1,0),True)
+    box('School courtyard tiles',(14,8,.06),(-10,-1.6,.03),tiles,bevel=0)
+    kit.add_brick_building((-10,-7,0),0,10,4,6,'SCHOOL')
+    for x in (-15,-5):kit.add_tree((x,-1.7,0),.85,int(abs(x)*5))
+    kit.add_picket_fence((-15,3.2,0),(-11,3.2,0))
+    for x,y,col,roof,rz in ((1,-7,(.14,.55,.68),(.18,.28,.45),0),(10,-7,(.93,.52,.22),(.39,.18,.24),0),(2,7,(.76,.36,.43),(.19,.28,.38),math.pi),(11,7,(.42,.67,.27),(.4,.20,.14),math.pi)):
+        kit.add_house((x,y,0),rz,col,roof,2)
+    for j,(x,y) in enumerate(((-1,-4.7),(13,-4.7),(-1,4.7),(14,4.7))):kit.add_tree((x,y,0),.7,20+j)
+    kit.add_power_lines([(-2,-5.6),(11,-5.6),(20,-5.6)])
+    kit.add_picket_fence((-.5,4.9,0),(4,4.9,0))
+    # River crosses the x-directed road. Shallow opaque ground below the glossy water
+    # avoids seeing sky beneath it while making blue channel/foam visible.
+    water=mat.base('River turquoise',(.03,.50,.65),.16,.1)[0]
+    box('Blue river channel 10m',(10,45,.06),(28,0,.065),water,bevel=0)
+    for x in (22.8,33.2):box('White foam bank',(.3,45,.04),(x,0,.1),white,bevel=.01)
+    for j in range(16):
+        x=23.4+(j*1.37)%9.0;y=-10+(j*3.73)%20
+        box('River sparkle',(.45,.04,.008),(x,y,.102),white,bevel=.005)
+    box('Bridge road deck',(11,6,.24),(28,0,.20),asphalt,bevel=.02)
+    for x in (24,28,32):box('Bridge road stripe',(2,.12,.015),(x,0,.33),yellow,bevel=0)
+
+def bridge(blast):
+    brown=mat.wood('Corrugated cardboard',(.53,.32,.14));silver=mat.metal('X tape',(.68,.68,.65));pan=mat.base('Bridge panel gray',(.48,.55,.59))[0];red=mat.fabric('Ceremonial red',(.88,.02,.035))
+    # Shallow parabolic arch beams on both sides span the 10m water channel.
+    for side in (-1,1):
+        last=None
+        for j in range(17):
+            x=23+j*10/16;z=.42+1.5*(1-((x-28)/5)**2);p=(x,side*2.8,z)
+            if last:line('Arched bridge beam',last,p,.13,pan)
+            last=p
+        for x in (24,26,28,30,32):
+            z=.45+1.4*(1-((x-28)/5)**2)
+            box('Cardboard box',(1.4,.35,.65),(x,side*2.65,z),brown,bevel=.015)
+            for angle in (-.75,.75):box('Cardboard X tape',(.085,.035,.8),(x,side*2.87,z),silver,rot=(0,angle,0))
+            o=box('Detachable gray facade',(1.45,.10,.72),(x,side*2.99,z),pan,bevel=.015)
+            k(o,'location',blast-1,(x,side*2.99,z));k(o,'rotation_euler',blast-1,(0,0,0))
+            k(o,'location',blast+16,(x+(x-28)*.5,side*4.5,.22));k(o,'rotation_euler',blast+16,(side*.8,.6,.4))
+    box('Bridge ceremonial ribbon',(.10,5.2,.12),(24.5,0,1.05),red,bevel=.01)
 
 def crush(loc):
     r=make_npc('Crush',loc,(.95,.39,.61),'hoodie'); head=r['head']; neon=mat.fabric('Neon green hair',(.18,.94,.025))
@@ -105,67 +176,66 @@ def mayor(loc):
     gold=mat.metal('Mayor gold',(1,.60,.04));torus('Gold chain',(0,.24,.54),.20,.025,gold,parent=r['pelvis']);cylinder('Medallion',.115,.05,(0,.27,.34),gold,r['pelvis'],(math.pi/2,0,0))
     return r,toupee
 
-def bridge(blast):
-    brown=mat.wood('Cardboard',(.53,.32,.14));silver=mat.metal('Crossing tape',(.68,.68,.65));pan=mat.fabric('Bridge gray',(.47,.52,.57));red=mat.fabric('Ceremonial ribbon',(.85,.02,.035))
-    for x in (-2,2):
-        for z in (.6,1.65,2.7):
-            box('Cardboard box',(1.2,.6,1),(x,-2,z),brown)
-            for angle in (-.75,.75):box('Cross tape',(.10,.06,1.2),(x,-1.66,z),silver,rot=(0,angle,0))
-    box('Bridge span',(5.3,.75,.5),(0,-2,3.45),brown)
-    panels=[]
-    for s in (-1,1):
-        o=box('Peeling facade',(1.35,.12,3.3),(s*2,-1.57,1.72),pan);panels.append(o)
-        k(o,'location',blast-1,(s*2,-1.57,1.72));k(o,'rotation_euler',blast-1,(0,0,0));k(o,'location',blast+15,(s*4,-1,0.3));k(o,'rotation_euler',blast+15,(.4,s*.9,s*.5))
-    o=box('Ribbon',(3,.05,.12),(0,-1.48,1.05),red);return panels
-
 def build_shot(i):
-    """Return camera and world for a shot. All shot objects remain independent."""
+    """Animated performance per shot; common town geometry is shared."""
     mood=('day','day','day','day','golden','sunset','sunset','sunset','sunset','golden')[i]
-    world=kit.set_mood(mood)
+    world=mood_world(mood)
     if i==0:
-        school('BAKERY');r=hero((0,0,0));donut=torus('Glowing blue donut',(.42,.45,1.65),.24,.09,mat.glow('Glowing icing',(.02,.58,1),4))
-        k(donut,'hide_render',1,False);k(donut,'location',frame(.5),(.42,.45,1.65));k(donut,'location',frame(1.1),(.08,.31,1.75));k(donut,'hide_render',frame(1.38),True)
-        kit.pose(r,frame(.5),arms=((.1,0,0),(1.0,0,-.4)));c=cam((1.5,5.2,2.15),(0,-.5,1.7),38,True)
+        r=hero((-25,-2.0,0));facing(r,(-23,1))
+        arm=r['arms'][1];donut=torus('Hand-sized glowing cyan donut',(0,.10,-.54),.11,.04,mat.glow('Cyan donut',(.015,.72,1),5),parent=arm)
+        kit.pose(r,1,arms=((.1,0,0),(2.25,0,.18)));kit.pose(r,frame(1.1),arms=((.1,0,0),(2.48,0,.30)))
+        k(donut,'hide_render',1,False);k(donut,'hide_render',frame(1.38),True)
+        c=cam((-28.0,1.7,1.0),(-25,-2,1.55),35,True)
     elif i==1:
-        school('BAKERY');r=hero();burst(r,DEMO);c=cam((.65,3.5,1.95),(0,0,1.65),40,True)
+        r=hero((-25,-2,0));facing(r,(-22,2));burst(r,DEMO)
+        c=cam((-22.4,1.0,1.45),(-25,-2,1.70),42,True,8)
     elif i==2:
-        school();r=hero((-.65,0,0));other=crush((.65,0,0));face(other,'happy',CUTS[i]);burst(r,HIC1);face(other,'angry',HIC1+2)
-        c=cam((0,5.2,2.0),(0,-.55,1.65),33)
+        r=hero((-10.9,-1,0));other=crush((-9.35,.3,0));facing(r,(-9.35,.3));facing(other,(-10.9,-1));face(other,'happy',CUTS[i]);burst(r,HIC1);face(other,'angry',HIC1+2)
+        c=cam((-8.75,.95,1.85),(-10.8,-1,1.70),33,False)
     elif i==3:
-        school();r=hero((-.65,0,0));p,clip=principal((.65,0,0));burst(r,HIC2);face(p,'shout',HIC2)
+        r=hero((-10.9,-.8,0));p,clip=principal((-9.2,.4,0));facing(r,(-9.2,.4));facing(p,(-10.9,-.8));burst(r,HIC2);face(p,'shout',HIC2)
         k(clip,'rotation_euler',HIC2-1,(0,0,0));k(clip,'rotation_euler',HIC2+5,(-1.0,0,.4));kit.pose(p,HIC2,arms=((.3,0,0),(1.2,0,-.4)))
-        c=cam((0,5.3,2.0),(0,-.4,1.65),33)
+        c=cam((-11.8,-1.55,1.1),(-9.2,.4,1.6),32)
     elif i==4:
-        scenery();r=hero((0,0,0));tape(r);r['head'].rotation_euler.x=.3
-        for j,(x,col,outfit) in enumerate([(-1.3,(.15,.66,.74),'striped'),(1.2,(.7,.27,.8),'collared'),(2.2,(.88,.58,.12),'striped')]):
-            n=make_npc('Laughing kid '+str(j),(x,-.35,0),col,outfit);face(n,'happy',CUTS[i]);kit.pose(n,CUTS[i],arms=((1.0,0,-.4),(.2,0,0)))
-        kit.walk_cycle(r,CUTS[i],CUTS[i+1]-1);k(r['root'],'location',CUTS[i],(0,-.8,0));k(r['root'],'location',CUTS[i+1]-1,(0,.7,0));c=cam((-.5,6,2.7),(0,-2,1.6),29)
+        r=hero((4,-.5,0));facing(r,(0,2));tape(r);r['head'].rotation_euler.x=.2
+        for j,(x,col,outfit) in enumerate([(3,(.15,.66,.74),'striped'),(5,(.7,.27,.8),'collared'),(7,(.88,.58,.12),'striped')]):
+            n=make_npc('Laughing kid '+str(j),(x,3.8,0),col,outfit);facing(n,(4,-.5));face(n,'happy',CUTS[i]);kit.pose(n,CUTS[i],arms=((1.0,0,-.4),(.2,0,0)))
+        kit.walk_cycle(r,CUTS[i],CUTS[i+1]-1);k(r['root'],'location',CUTS[i],(4,-.5,0));k(r['root'],'location',CUTS[i+1]-1,(2,0,0))
+        c=cam((-2,5.4,2.3),(5,0,1.45),28);k(c.parent,'location',CUTS[i],(-2,5.4,2.3));k(c.parent,'location',CUTS[i+1]-1,(-3,5.4,2.3))
     elif i==5:
-        scenery('bridge');bridge(MEGA);r,t=mayor((0,0,0));kit.pose(r,CUTS[i],arms=((1.1,0,-.5),(1.1,0,.5)))
-        for j,x in enumerate((-1.4,1.4)):
-            n=make_npc('Cheering kid '+str(j),(x,-.3,0),(.12,.6,.62) if j else (.73,.32,.62),'striped');face(n,'happy',CUTS[i]);kit.pose(n,CUTS[i],arms=((2.4,0,-.3),(2.4,0,.3)))
-        c=cam((0,6,1.15),(0,-1.8,1.9),27)
+        r,t=mayor((26,0,.32));facing(r,(22,7));kit.pose(r,CUTS[i],arms=((1.1,0,-.5),(1.1,0,.5)))
+        for j,loc in enumerate(((26.3,1.5,.32),(27.4,-1.3,.32))):
+            n=make_npc('Cheering kid '+str(j),loc,(.12,.6,.62) if j else (.73,.32,.62),'striped');facing(n,(26,0));face(n,'happy',CUTS[i]);kit.pose(n,CUTS[i],arms=((2.4,0,-.3),(2.4,0,.3)))
+        c=cam((21.5,10,.75),(28,0,3.1),28)
     elif i==6:
-        scenery('bridge');bridge(MEGA);r=hero();strip=tape(r);k(strip,'hide_render',CUTS[i],False);k(strip,'hide_render',frame(25.94),True);burst(r,MEGA,True);c=cam((.55,3.8,1.8),(0,0,1.68),38,True)
+        r=hero((26,.5,.32));facing(r,(22,5));strip=tape(r);k(strip,'hide_render',CUTS[i],False);k(strip,'hide_render',frame(25.94),True)
+        in_hand=box('Ripped silver tape',(.26,.03,.09),(0,.12,-.52),mat.metal('Ripped tape',(.67,.70,.73)),r['arms'][1],.008)
+        k(in_hand,'hide_render',CUTS[i],True);k(in_hand,'hide_render',frame(25.94),False);kit.pose(r,frame(25.94),arms=((.1,0,0),(2.25,0,.3)))
+        burst(r,MEGA,True);c=cam((23.1,3.9,1.35),(26,.5,1.9),38,True)
     elif i==7:
-        scenery('bridge');bridge(CUTS[i]+4);r,t=mayor((0,0,0));face(r,'shout',CUTS[i]);kit.pose(r,CUTS[i],arms=((2.3,0,-.4),(2.3,0,.4)))
-        k(t,'location',CUTS[i],(0,0,.45));k(t,'location',CUTS[i]+18,(0,0,3.3));k(t,'rotation_euler',CUTS[i],(0,0,0));k(t,'rotation_euler',CUTS[i]+18,(0,1.4,.8));c=cam((0,6,1.4),(0,-1.7,2.0),27)
-        base=c.location.copy()
-        for j,dx in enumerate((0,.12,-.12,.1,0)):k(c,'location',CUTS[i]+j*2,(base.x+dx,base.y,base.z))
+        r,t=mayor((26,0,.32));facing(r,(22,7));face(r,'shout',CUTS[i]);kit.pose(r,CUTS[i],arms=((2.3,0,-.4),(2.3,0,.4)))
+        k(t,'location',CUTS[i],(0,0,.45));k(t,'location',CUTS[i]+18,(0,0,4.6));k(t,'rotation_euler',CUTS[i],(0,0,0));k(t,'rotation_euler',CUTS[i]+18,(0,1.4,.8));c=cam((21.5,10,1.1),(28,0,2.5),28)
+        base=c.parent.location.copy()
+        for j,dx in enumerate((0,.12,-.12,.1,0)):k(c.parent,'location',CUTS[i]+j*2,(base.x+dx,base.y,base.z))
     elif i==8:
-        scenery();r,t=mayor((0,0,0));t.hide_render=True;face(r,'shout',CUTS[i]);kit.run_cycle(r,CUTS[i],CUTS[i+1]-1);k(r['root'],'location',CUTS[i],(0,-1.2,0));k(r['root'],'location',CUTS[i+1]-1,(0,2.2,0))
-        for j,x in enumerate((-1.4,1.3,2.2,-2.2)):
-            n=make_npc('Angry crowd '+str(j),(x,-2.5,0),(.7,.18+j*.08,.22+j*.10),'striped' if j%2 else 'collared');face(n,'angry',CUTS[i]);kit.run_cycle(n,CUTS[i],CUTS[i+1]-1)
-            k(n['root'],'location',CUTS[i],(x,-2.5,0));k(n['root'],'location',CUTS[i+1]-1,(x,.7,0))
-        c=cam((0,8,3.1),(0,-1,1.5),29)
+        r,t=mayor((6,0,0));t.hide_render=True;face(r,'shout',CUTS[i]);facing(r,(0,0));kit.run_cycle(r,CUTS[i],CUTS[i+1]-1)
+        k(r['root'],'location',CUTS[i],(6,0,0));k(r['root'],'location',CUTS[i+1]-1,(2,0,0))
+        for j,(x,y) in enumerate(((9,-.8),(10,.8),(11,1.9),(11,-1.8))):
+            n=make_npc('Angry crowd '+str(j),(x,y,0),(.7,.18+j*.08,.22+j*.10),'striped' if j%2 else 'collared');facing(n,(2,y));face(n,'angry',CUTS[i]);kit.run_cycle(n,CUTS[i],CUTS[i+1]-1)
+            k(n['root'],'location',CUTS[i],(x,y,0));k(n['root'],'location',CUTS[i+1]-1,(x-4,y,0))
+        c=cam((-1,7,4.5),(7,0,1.0),29)
     else:
-        scenery();r=hero();cup=cylinder('Water cup',.13,.31,(.22,.31,1.43),mat.window_glass(False));water=cylinder('Blue water',.115,.03,(.22,.31,1.59),mat.glow('Water blue',(.12,.55,.83),.4))
-        for o in (cup,water):k(o,'location',frame(36.8),tuple(o.location));k(o,'location',frame(37.2),(o.location.x-.18,o.location.y,o.location.z+.21))
-        face(r,'grin',CUTS[i]);c=cam((.5,3.6,1.85),(0,0,1.67),42,True)
+        r=hero((5,-1,0));facing(r,(2,5));face(r,'grin',CUTS[i]);arm=r['arms'][1]
+        glass,bsdf=mat.base('Translucent blue cup',(.08,.56,.82),.16)
+        bsdf.inputs['Transmission Weight'].default_value=.85
+        cup=cylinder('Small tilted water cup',.08,.18,(0,.11,-.56),glass,arm,(.25,0,.1))
+        kit.pose(r,CUTS[i],arms=((.2,0,0),(2.4,0,.25)));kit.pose(r,frame(37.34),arms=((.2,0,0),(1.0,0,.25)))
+        c=cam((1.7,3.0,1.55),(5,-1,1.65),42,True)
     return c,world
 
 def build_scene(only_shot=None):
     bpy.ops.wm.read_factory_settings(use_empty=True);sc=kit.setup_render();sc.frame_start=1;sc.frame_end=TOTAL_FRAMES
+    ground_and_town();bridge(CUTS[7]+4)
     worlds={};cams={}
     for i in ([only_shot] if only_shot is not None else range(10)):
         before=set(bpy.data.objects); c,w=build_shot(i);objects=set(bpy.data.objects)-before;worlds[i]=w;cams[i]=c
