@@ -11,7 +11,7 @@ sys.path.insert(0,os.getcwd())
 from anim_engine import (build_r6_character,set_face,apply_alive_idle,anim_sprint_lean,
  anim_shock_recoil,anim_shout_lean,anim_cheer_jump,spawn_comic_popup,apply_natural_lighting,
  _camera_segment_hits_box,key,block,empty)
-p=argparse.ArgumentParser();p.add_argument('--mode',choices=['preview','full'],default='preview');p.add_argument('--chunk',type=int,default=1);p.add_argument('--output-dir',default='build');p.add_argument('--check',action='store_true');p.add_argument('--quick-check',action='store_true');p.add_argument('--inspect-dir',default='/var/tmp/inspect');a=p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+p=argparse.ArgumentParser();p.add_argument('--mode',choices=['preview','full'],default='preview');p.add_argument('--chunk',type=int,default=1);p.add_argument('--output-dir',default='build');p.add_argument('--check',action='store_true');p.add_argument('--quick-check',action='store_true');p.add_argument('--build-only',action='store_true');p.add_argument('--inspect-dir',default='/var/tmp/inspect');a=p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []);a.build_only=a.build_only or '--' not in sys.argv
 T=json.loads(Path('shadow_timestamps.json').read_text());P=T['phrases'];F=lambda s:max(1,round(s*24)+1);w=T['words']
 def frame(phrase,end=False):return F(P[phrase]['end' if end else 'start'])
 def wordframe(text,which=0):
@@ -174,11 +174,19 @@ dance=frame('and started doing the goofiest chicken dance on Earth');stop=frame(
 for f in range(dance,stop,3):
  q=((f-dance)//3)%2;key(hero['bounce'],f,loc=(0,0,.10 if q else 0));key(hero['head'],f,rot=(.16 if q else -.12,0,.10 if q else -.10))
  for side,sign in [('L',-1),('R',1)]:key(hero['arm_'+side],f,rot=(-.35,sign*(.25 if q else .70),0));key(hero['elbow_'+side],f,rot=(-1.0,0,0));key(hero['knee_'+side],f,rot=(.25 if q else 0,0,0))
+# Blender invalidates RNA keyframe references on removal. Retrieve each point
+# afresh, in reverse index order, so removing one cannot stale the next.
+def remove_keyframes(fc,first,last,include_edges=False):
+ for i in range(len(fc.keyframe_points)-1,-1,-1):
+  point=fc.keyframe_points[i];t=point.co.x
+  if (first<=t<=last) if include_edges else (first<t<last):
+   try:fc.keyframe_points.remove(point,fast=True)
+   except RuntimeError:pass
+ fc.update()
 freeze=frame('My shadow froze');tilt=frame('It tilted its head in pure confusion');key(shadow['head'],freeze,rot=(0,0,0));key(shadow['head'],tilt,rot=(0,math.radians(28),0))
 for fc in shadow['head'].animation_data.action.fcurves:
  if fc.data_path=='rotation_euler':
-  for pt in list(fc.keyframe_points):
-   if tilt < pt.co.x < frame('tried copying my terrible moves'):fc.keyframe_points.remove(pt)
+  remove_keyframes(fc,tilt,frame('tried copying my terrible moves'))
 key(shadow['head'],frame('tried copying my terrible moves')-1,rot=(0,math.radians(28),0))
 copyf=F(34.2);trip=F(36.2);run=F(37.8)
 for f in range(copyf,trip,5):
@@ -206,13 +214,11 @@ for rig in (A,B):
   arm=rig['arm_'+side];start=frame('The whole street screamed');end=frame('Instead I stopped dead')-1
   for fc in arm.animation_data.action.fcurves:
    if fc.data_path=='rotation_euler':
-    for pt in list(fc.keyframe_points):
-     if start<pt.co.x<end:fc.keyframe_points.remove(pt)
+    remove_keyframes(fc,start,end)
   elbow=rig['elbow_'+side]
   for fc in elbow.animation_data.action.fcurves:
    if fc.data_path=='rotation_euler':
-    for pt in list(fc.keyframe_points):
-     if start<pt.co.x<end:fc.keyframe_points.remove(pt)
+    remove_keyframes(fc,start,end)
   key(arm,start,rot=(0,-sign*1.9,0));key(arm,start+4,rot=(0,-sign*2.25,0),easing='BACK');key(arm,end,rot=(0,-sign*2.25,0))
   key(elbow,start,rot=(-.10,0,0));key(elbow,start+4,rot=(-.10,0,0));key(elbow,end,rot=(-.10,0,0))
 
@@ -257,8 +263,7 @@ def clear_motion(ob,first,last,paths=('location','rotation_euler')):
  if ob.animation_data and ob.animation_data.action:
   for fc in ob.animation_data.action.fcurves:
    if fc.data_path in paths:
-    for point in list(fc.keyframe_points):
-     if first<=point.co.x<=last:fc.keyframe_points.remove(point)
+    remove_keyframes(fc,first,last,include_edges=True)
 # Look at the ground, then run across the camera rather than toward it.
 start=frame('If you look down');sprint=frame('you must sprint');hop=frame('Everyone spends all day panicking');sunbeat=frame('Then I stepped straight into the')
 clear_motion(A['root'],start,hop-1);key(A['root'],start,loc=(-1.45,-.4,0),rot=(0,0,0));key(A['root'],sprint,loc=(-1.45,-.4,0),rot=(0,0,0));key(A['root'],hop-1,loc=(1.45,-.4,0),rot=(0,0,0))
@@ -329,6 +334,10 @@ def set_frame(f):
   nx=max(.18,min(.82,n.x));ny=max(.20,min(.83,n.y+.06))
   trip_popup.location=DUO.matrix_world@Vector(((min(xs)+(max(xs)-min(xs))*nx)*factor,(min(ys)+(max(ys)-min(ys))*ny)*factor,-1.4))
   bpy.context.view_layer.update()
+if a.build_only:
+ set_frame(1)
+ print('SCENE BUILD COMPLETE (no render)',flush=True)
+ sys.exit(0)
 os.makedirs(a.output_dir,exist_ok=True)
 if a.check:
  assert s.frame_end==964 and s.render.fps==24
