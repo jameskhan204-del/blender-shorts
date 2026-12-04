@@ -175,8 +175,8 @@ def build_world():
     # Massive desert ground covering all 3 zones (180m x 180m)
     add_box("DesertFloor", (180, 180, 0.4), (10, 5, -0.2), mat=mats["sand"], parent=env)
     # Dusty crossroads roads (N-S through plaza + E-W into Zone 3 Canyon Pass)
-    add_box("Road_NS", (7.5, 48, 0.04), (0, 2, 0.01), mat=mats["road"], parent=env)
-    add_box("Road_EW", (64, 7.5, 0.04), (14, 4, 0.01), mat=mats["road"], parent=env)
+    add_box("Road_NS", (7.5, 48, 0.04), (0, 2, 0.006), mat=mats["road"], parent=env)
+    add_box("Road_EW", (64, 7.5, 0.04), (14, 4, 0.014), mat=mats["road"], parent=env)
     # =========================================================================
     # ZONE 1: ELEVATED SHADED SALOON PORCH & OVERLOOK (X=-4..4, Y=-14..-9)
     # =========================================================================
@@ -331,7 +331,7 @@ def build_r6_rig(name, shirt_col, pants_col, skin_col=(0.94, 0.78, 0.64),
     add_sphere(f"{name}_HeadTop", 0.23, (0, 0, 0.44), (1.0, 1.0, 0.32), mat=skin_m, parent=head, segs=16)
     # Classic rounded Roblox spiky hair (NO flat paper crown!)
     if not is_shadow:
-        add_sphere(f"{name}_HairCap", 0.245, (0, -0.02, 0.40), (1.04, 1.04, 0.65), mat=hair_m, parent=head, segs=14)
+        add_sphere(f"{name}_HairCap", 0.245, (0, -0.055, 0.42), (0.98, 0.96, 0.54), mat=hair_m, parent=head, segs=14)
         if is_hero:
             for sx, sy, sz, rx, ry in [
                 (-0.14, 0.08, 0.51, 0.35, -0.35), (0.0, 0.11, 0.54, 0.42, 0.0),
@@ -572,9 +572,9 @@ def build_scene():
              pelvis_rot=(0.15, 0, 0), head_rot=(-0.35, 0, 0),
              arm_l=(2.2, 0.45, 0), arm_r=(2.2, -0.45, 0))
     animate_sprint(cit_a, 102, 144, (4.6, 2.0), (-3.0, 1.2), step_frames=5, arms_up=True)
-    key_cam(cam, cam_target, 69, (4.8, -2.5, 1.75), (4.6, 2.0, 1.15), lens=34.0)
-    key_cam(cam, cam_target, 98, (4.4, -2.3, 1.60), (4.3, 2.0, 1.05), lens=34.0)
-    key_cam(cam, cam_target, 144, (-1.8, -3.0, 1.65), (-2.6, 1.2, 1.20), lens=34.0)
+    key_cam(cam, cam_target, 69, (4.8, -3.6, 1.75), (4.6, 2.0, 1.15), lens=30.0)
+    key_cam(cam, cam_target, 98, (4.4, -3.6, 1.60), (4.3, 2.0, 1.05), lens=30.0)
+    key_cam(cam, cam_target, 144, (-1.8, -3.6, 1.65), (-2.6, 1.2, 1.20), lens=30.0)
     # SHOT 3 (f 145..204): 180-DEGREE REVERSE CHASE PAST FOUNTAIN!
     pose_rig(cit_sh, 145, loc=(-1.2, 1.4, 0.0), yaw=yaw_toward(-1.2, 1.4, -3.5, 7.5), scale=(1.0, 1.0, 0.12))
     pose_rig(cit_sh, 155, loc=(-1.6, 2.2, 0.0), yaw=yaw_toward(-1.2, 1.4, -3.5, 7.5), scale=(1.0, 1.0, 1.0))
@@ -584,6 +584,10 @@ def build_scene():
     key_cam(cam, cam_target, 204, (-5.2, 14.5, 1.65), (-3.5, 9.2, 1.25), lens=32.0)
     # SHOT 4 (f 205..306): OVERHEAD CRANE SWEEP ACROSS TOWN SQUARE!
     pose_rig(cit_sh, 205, loc=(0, 0, -8.0))
+    # Preserve each object's prior visibility before hiding the entire shadow rig.
+    for obj in (cit_sh["root"], *cit_sh["root"].children_recursive):
+        kf_vis(obj, not obj.hide_render, 204)
+        kf_vis(obj, False, 205)
     set_face(cit_a, "shock", 205)
     set_face(cit_b, "shock", 205)
     set_face(cit_c, "shock", 205)
@@ -643,23 +647,24 @@ def build_scene():
         pose_rig(cit_b, f, loc=(1.0, -9.8, 0.40 + (0.14 - b)), yaw=yaw_toward(1.0, -9.8, 23.5, 4.0),
                  pelvis_rot=(0.10, 0, 0), arm_l=(2.75, 0.35, 0), arm_r=(2.75, -0.35, 0))
     show_popup(pop_alert, (0.0, -9.8, 2.95), 482, 544, scale=1.15)
-    key_cam(cam, cam_target, 475, (0.4, -6.0, 1.85), (0.0, -9.8, 1.80), lens=34.0)
-    key_cam(cam, cam_target, 546, (0.2, -6.8, 1.95), (0.0, -9.8, 1.85), lens=38.0)
+    key_cam(cam, cam_target, 475, (0.4, -4.8, 1.85), (0.0, -9.8, 1.80), lens=29.0)
+    key_cam(cam, cam_target, 546, (0.2, -5.3, 1.95), (0.0, -9.8, 1.85), lens=29.0)
     # SHOT 8 (f 547..644): ZONE 3 — SKID STOP & ARMS CROSSED!
+    chicken_yaw = yaw_toward(23.5, 4.0, 22.8, 0.2)
     set_face(hero, "smug", 547)
     animate_talking(hero, 547, 636, "smug")
-    pose_rig(hero, 547, loc=(22.4, 3.6, 0.0), yaw=hero_yaw_z3,
+    pose_rig(hero, 547, loc=(22.4, 3.6, 0.0), yaw=chicken_yaw,
              pelvis_rot=(-0.18, 0, 0), arm_l=(0.7, 0.1, 0), arm_r=(-0.7, -0.1, 0),
              hip_l=(-0.6, 0, 0), hip_r=(0.6, 0, 0))
-    pose_rig(hero, 574, loc=(23.3, 3.9, 0.0), yaw=hero_yaw_z3,
+    pose_rig(hero, 574, loc=(23.3, 3.9, 0.0), yaw=chicken_yaw,
              pelvis_rot=(0.18, 0, 0), head_rot=(-0.05, 0, 0),
              arm_l=(-0.3, 0.45, 0), arm_r=(-0.3, -0.45, 0),
              hip_l=(0.45, 0, 0), hip_r=(-0.35, 0, 0))
-    pose_rig(hero, 608, loc=(23.5, 4.0, 0.0), yaw=hero_yaw_z3,
+    pose_rig(hero, 608, loc=(23.5, 4.0, 0.0), yaw=chicken_yaw,
              pelvis_rot=(0.06, 0, 0), head_rot=(0.06, 0.08, 0),
              arm_l=(1.18, -0.62, 0.35), arm_r=(1.18, 0.62, -0.35),
              hip_l=(0, 0, 0), hip_r=(0, 0, 0))
-    pose_rig(hero, 644, loc=(23.5, 4.0, 0.0), yaw=hero_yaw_z3,
+    pose_rig(hero, 644, loc=(23.5, 4.0, 0.0), yaw=chicken_yaw,
              pelvis_rot=(0.06, 0, 0), head_rot=(0.06, -0.06, 0),
              arm_l=(1.18, -0.62, 0.35), arm_r=(1.18, 0.62, -0.35))
     pose_rig(hero_sh, 547, loc=(25.2, 4.6, 0.0), yaw=sh_yaw_z3, scale=(1.12, 1.12, 1.12),
@@ -676,7 +681,7 @@ def build_scene():
         ar = (0.55, -1.45 if flap_up else -0.55, 0.45 * s)
         hop_z = 0.22 if flap_up else 0.0
         pose_rig(
-            hero, f, loc=(23.5, 4.0, hop_z), yaw=hero_yaw_z3 + 0.22 * s,
+            hero, f, loc=(23.5, 4.0, hop_z), yaw=chicken_yaw + 0.22 * s,
             pelvis_rot=(-0.12, 0.16 * s, 0.25 * s),
             head_rot=(0.15 * s, 0.20 * s, -0.18 * s),
             arm_l=al, arm_r=ar,
@@ -697,8 +702,8 @@ def build_scene():
              pelvis_rot=(0, 0.08, 0), head_rot=(0.05, 0.60, 0),
              arm_l=(0.35, 0.35, 0), arm_r=(0.15, -0.15, 0))
     show_popup(pop_qmarks, (25.6, 3.6, 2.35), 765, 835, scale=0.95)
-    key_cam(cam, cam_target, 739, (22.8, 3.4, 1.75), (25.2, 4.6, 1.72), lens=38.0)
-    key_cam(cam, cam_target, 836, (23.2, 3.6, 1.72), (25.2, 4.6, 1.74), lens=44.0)
+    key_cam(cam, cam_target, 739, (24.2, 2.0, 1.75), (25.2, 4.6, 1.72), lens=36.0)
+    key_cam(cam, cam_target, 836, (24.5, 2.3, 1.72), (25.2, 4.6, 1.74), lens=42.0)
     # SHOT 11 (f 837..910): CLUMSY COPY -> BIG CACTUS CRASH!
     set_face(hero, "laugh", 837)
     for idx, f in enumerate(range(837, 911, 8)):
