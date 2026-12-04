@@ -1,0 +1,85 @@
+[Script Info]
+Title: Liars Hiccups captions
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,68,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,0,2,72,72,245,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.44,Default,,0,0,0,,AFTER EATING
+Dialogue: 0,0:00:00.44,0:00:00.84,Default,,0,0,0,,A GLOWING
+Dialogue: 0,0:00:00.84,0:00:01.38,Default,,0,0,0,,BLUE DONUT
+Dialogue: 0,0:00:01.38,0:00:01.74,Default,,0,0,0,,BEHIND THE
+Dialogue: 0,0:00:01.74,0:00:02.34,Default,,0,0,0,,BAKERY, I
+Dialogue: 0,0:00:02.34,0:00:02.74,Default,,0,0,0,,GOT CURSED
+Dialogue: 0,0:00:02.74,0:00:03.18,Default,,0,0,0,,WITH TRUTH
+Dialogue: 0,0:00:03.18,0:00:04.10,Default,,0,0,0,,HICCUPS. EVERY
+Dialogue: 0,0:00:04.10,0:00:04.40,Default,,0,0,0,,TIME I
+Dialogue: 0,0:00:04.40,0:00:04.74,Default,,0,0,0,,TELL EVEN
+Dialogue: 0,0:00:04.74,0:00:05.12,Default,,0,0,0,,A TINY
+Dialogue: 0,0:00:05.12,0:00:05.74,Default,,0,0,0,,LIE, I
+Dialogue: 0,0:00:05.74,0:00:06.00,Default,,0,0,0,,LET OUT
+Dialogue: 0,0:00:06.00,0:00:06.50,Default,,0,0,0,,A DEAFENING
+Dialogue: 0,0:00:06.50,0:00:07.00,Default,,0,0,0,,HICCUP THAT
+Dialogue: 0,0:00:07.00,0:00:07.46,Default,,0,0,0,,BLOWS MY
+Dialogue: 0,0:00:07.46,0:00:07.98,Default,,0,0,0,,HAIR STRAIGHT
+Dialogue: 0,0:00:07.98,0:00:08.72,Default,,0,0,0,,UP. AT
+Dialogue: 0,0:00:08.72,0:00:09.40,Default,,0,0,0,,SCHOOL, MY
+Dialogue: 0,0:00:09.40,0:00:09.86,Default,,0,0,0,,CRUSH ASKED
+Dialogue: 0,0:00:09.86,0:00:10.14,Default,,0,0,0,,IF I
+Dialogue: 0,0:00:10.14,0:00:10.48,Default,,0,0,0,,LIKED HER
+Dialogue: 0,0:00:10.48,0:00:11.06,Default,,0,0,0,,TERRIBLE NEW
+Dialogue: 0,0:00:11.06,0:00:11.96,Default,,0,0,0,,HAIRCUT. HIC!
+Dialogue: 0,0:00:12.38,0:00:12.88,Default,,0,0,0,,THE PRINCIPAL
+Dialogue: 0,0:00:12.88,0:00:13.32,Default,,0,0,0,,ASKED IF
+Dialogue: 0,0:00:13.32,0:00:13.56,Default,,0,0,0,,I DID
+Dialogue: 0,0:00:13.56,0:00:13.96,Default,,0,0,0,,MY HOMEWORK.
+Dialogue: 0,0:00:14.54,0:00:15.24,Default,,0,0,0,,HIC! BY
+Dialogue: 0,0:00:15.24,0:00:16.06,Default,,0,0,0,,AFTERNOON, I
+Dialogue: 0,0:00:16.06,0:00:16.52,Default,,0,0,0,,WALKED DOWN
+Dialogue: 0,0:00:16.52,0:00:16.96,Default,,0,0,0,,MAIN STREET
+Dialogue: 0,0:00:16.96,0:00:17.40,Default,,0,0,0,,WITH DUCT
+Dialogue: 0,0:00:17.40,0:00:17.80,Default,,0,0,0,,TAPE OVER
+Dialogue: 0,0:00:17.80,0:00:18.22,Default,,0,0,0,,MY MOUTH
+Dialogue: 0,0:00:18.22,0:00:18.66,Default,,0,0,0,,WHILE KIDS
+Dialogue: 0,0:00:18.66,0:00:19.86,Default,,0,0,0,,LAUGHED. THEN
+Dialogue: 0,0:00:19.86,0:00:20.28,Default,,0,0,0,,AT SUNSET,
+Dialogue: 0,0:00:20.56,0:00:20.82,Default,,0,0,0,,THE MAYOR
+Dialogue: 0,0:00:20.82,0:00:21.16,Default,,0,0,0,,HELD A
+Dialogue: 0,0:00:21.16,0:00:21.56,Default,,0,0,0,,RIBBON-CUTTING
+Dialogue: 0,0:00:21.56,0:00:22.50,Default,,0,0,0,,CEREMONY, CLAIMING
+Dialogue: 0,0:00:22.50,0:00:22.90,Default,,0,0,0,,HE BUILT
+Dialogue: 0,0:00:22.90,0:00:23.40,Default,,0,0,0,,THE NEWTOWN
+Dialogue: 0,0:00:23.40,0:00:23.90,Default,,0,0,0,,BRIDGE WITH
+Dialogue: 0,0:00:23.90,0:00:24.32,Default,,0,0,0,,HIS OWN
+Dialogue: 0,0:00:24.32,0:00:25.14,Default,,0,0,0,,BARE HANDS.
+Dialogue: 0,0:00:25.58,0:00:25.94,Default,,0,0,0,,I RIPPED
+Dialogue: 0,0:00:25.94,0:00:26.24,Default,,0,0,0,,OFF THE
+Dialogue: 0,0:00:26.24,0:00:26.62,Default,,0,0,0,,TAPE AND
+Dialogue: 0,0:00:26.62,0:00:26.90,Default,,0,0,0,,LET OUT
+Dialogue: 0,0:00:26.90,0:00:27.34,Default,,0,0,0,,A HICCUP.
+Dialogue: 0,0:00:27.34,0:00:28.44,Default,,0,0,0,,SO LOUD,
+Dialogue: 0,0:00:28.60,0:00:28.88,Default,,0,0,0,,IT BLEW
+Dialogue: 0,0:00:28.88,0:00:29.44,Default,,0,0,0,,HIS TOUPEE
+Dialogue: 0,0:00:29.44,0:00:30.06,Default,,0,0,0,,RIGHT OFF,
+Dialogue: 0,0:00:30.46,0:00:30.80,Default,,0,0,0,,REVEALING THE
+Dialogue: 0,0:00:30.80,0:00:31.20,Default,,0,0,0,,BRIDGE WAS
+Dialogue: 0,0:00:31.20,0:00:31.78,Default,,0,0,0,,HELD TOGETHER
+Dialogue: 0,0:00:31.78,0:00:32.72,Default,,0,0,0,,WITH CARDBOARD
+Dialogue: 0,0:00:32.72,0:00:33.48,Default,,0,0,0,,AND TAPE.
+Dialogue: 0,0:00:34.02,0:00:34.26,Default,,0,0,0,,AS THE
+Dialogue: 0,0:00:34.26,0:00:34.94,Default,,0,0,0,,ANGRY CROWD
+Dialogue: 0,0:00:34.94,0:00:35.44,Default,,0,0,0,,CHASED THE
+Dialogue: 0,0:00:35.44,0:00:35.82,Default,,0,0,0,,MAYOR OUT
+Dialogue: 0,0:00:35.82,0:00:36.18,Default,,0,0,0,,OF TOWN,
+Dialogue: 0,0:00:36.50,0:00:36.78,Default,,0,0,0,,I TOOK
+Dialogue: 0,0:00:36.78,0:00:37.34,Default,,0,0,0,,ONE SIP
+Dialogue: 0,0:00:37.34,0:00:37.76,Default,,0,0,0,,OF WATER
+Dialogue: 0,0:00:37.76,0:00:38.32,Default,,0,0,0,,AND CURED
+Dialogue: 0,0:00:38.32,0:00:39.40,Default,,0,0,0,,MYSELF INSTANTLY.

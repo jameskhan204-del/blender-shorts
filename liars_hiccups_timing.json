@@ -1,0 +1,868 @@
+{
+  "audio_duration_container_seconds": 40.071837,
+  "decoded_duration_seconds": 40.05984126984127,
+  "fps": 24,
+  "total_frames": 962,
+  "timing_method": "faster-whisper small.en word estimates; frame 1 corresponds to t=0",
+  "words": [
+    {
+      "start": 0.0,
+      "end": 0.26,
+      "word": " After",
+      "probability": 0.64067143201828
+    },
+    {
+      "start": 0.26,
+      "end": 0.44,
+      "word": " eating",
+      "probability": 0.9963536262512207
+    },
+    {
+      "start": 0.44,
+      "end": 0.62,
+      "word": " a",
+      "probability": 0.9927182197570801
+    },
+    {
+      "start": 0.62,
+      "end": 0.84,
+      "word": " glowing",
+      "probability": 0.9935672879219055
+    },
+    {
+      "start": 0.84,
+      "end": 1.1,
+      "word": " blue",
+      "probability": 0.9795087575912476
+    },
+    {
+      "start": 1.1,
+      "end": 1.38,
+      "word": " donut",
+      "probability": 0.8625468015670776
+    },
+    {
+      "start": 1.38,
+      "end": 1.62,
+      "word": " behind",
+      "probability": 0.988753080368042
+    },
+    {
+      "start": 1.62,
+      "end": 1.74,
+      "word": " the",
+      "probability": 0.992202639579773
+    },
+    {
+      "start": 1.74,
+      "end": 2.0,
+      "word": " bakery,",
+      "probability": 0.9938104748725891
+    },
+    {
+      "start": 2.26,
+      "end": 2.34,
+      "word": " I",
+      "probability": 0.9917817711830139
+    },
+    {
+      "start": 2.34,
+      "end": 2.48,
+      "word": " got",
+      "probability": 0.9943261742591858
+    },
+    {
+      "start": 2.48,
+      "end": 2.74,
+      "word": " cursed",
+      "probability": 0.9976179003715515
+    },
+    {
+      "start": 2.74,
+      "end": 2.98,
+      "word": " with",
+      "probability": 0.9982646107673645
+    },
+    {
+      "start": 2.98,
+      "end": 3.18,
+      "word": " truth",
+      "probability": 0.9649670124053955
+    },
+    {
+      "start": 3.18,
+      "end": 3.56,
+      "word": " hiccups.",
+      "probability": 0.99666961034139
+    },
+    {
+      "start": 3.96,
+      "end": 4.1,
+      "word": " Every",
+      "probability": 0.99277263879776
+    },
+    {
+      "start": 4.1,
+      "end": 4.26,
+      "word": " time",
+      "probability": 0.9734166860580444
+    },
+    {
+      "start": 4.26,
+      "end": 4.4,
+      "word": " I",
+      "probability": 0.9918302893638611
+    },
+    {
+      "start": 4.4,
+      "end": 4.52,
+      "word": " tell",
+      "probability": 0.99554044008255
+    },
+    {
+      "start": 4.52,
+      "end": 4.74,
+      "word": " even",
+      "probability": 0.9905936121940613
+    },
+    {
+      "start": 4.74,
+      "end": 4.88,
+      "word": " a",
+      "probability": 0.998114824295044
+    },
+    {
+      "start": 4.88,
+      "end": 5.12,
+      "word": " tiny",
+      "probability": 0.9940431714057922
+    },
+    {
+      "start": 5.12,
+      "end": 5.4,
+      "word": " lie,",
+      "probability": 0.9994496703147888
+    },
+    {
+      "start": 5.66,
+      "end": 5.74,
+      "word": " I",
+      "probability": 0.9975966811180115
+    },
+    {
+      "start": 5.74,
+      "end": 5.86,
+      "word": " let",
+      "probability": 0.9961827397346497
+    },
+    {
+      "start": 5.86,
+      "end": 6.0,
+      "word": " out",
+      "probability": 0.9952308535575867
+    },
+    {
+      "start": 6.0,
+      "end": 6.12,
+      "word": " a",
+      "probability": 0.9952239394187927
+    },
+    {
+      "start": 6.12,
+      "end": 6.5,
+      "word": " deafening",
+      "probability": 0.9965280592441559
+    },
+    {
+      "start": 6.5,
+      "end": 6.82,
+      "word": " hiccup",
+      "probability": 0.9759877721468607
+    },
+    {
+      "start": 6.82,
+      "end": 7.0,
+      "word": " that",
+      "probability": 0.9917330741882324
+    },
+    {
+      "start": 7.0,
+      "end": 7.24,
+      "word": " blows",
+      "probability": 0.9940657615661621
+    },
+    {
+      "start": 7.24,
+      "end": 7.46,
+      "word": " my",
+      "probability": 0.9984145164489746
+    },
+    {
+      "start": 7.46,
+      "end": 7.68,
+      "word": " hair",
+      "probability": 0.9995266199111938
+    },
+    {
+      "start": 7.68,
+      "end": 7.98,
+      "word": " straight",
+      "probability": 0.9970633387565613
+    },
+    {
+      "start": 7.98,
+      "end": 8.26,
+      "word": " up.",
+      "probability": 0.9949567914009094
+    },
+    {
+      "start": 8.58,
+      "end": 8.72,
+      "word": " At",
+      "probability": 0.9953078627586365
+    },
+    {
+      "start": 8.72,
+      "end": 9.02,
+      "word": " school,",
+      "probability": 0.9992173910140991
+    },
+    {
+      "start": 9.26,
+      "end": 9.4,
+      "word": " my",
+      "probability": 0.997897744178772
+    },
+    {
+      "start": 9.4,
+      "end": 9.62,
+      "word": " crush",
+      "probability": 0.9960088729858398
+    },
+    {
+      "start": 9.62,
+      "end": 9.86,
+      "word": " asked",
+      "probability": 0.9984765648841858
+    },
+    {
+      "start": 9.86,
+      "end": 10.02,
+      "word": " if",
+      "probability": 0.9927496910095215
+    },
+    {
+      "start": 10.02,
+      "end": 10.14,
+      "word": " I",
+      "probability": 0.9973077774047852
+    },
+    {
+      "start": 10.14,
+      "end": 10.32,
+      "word": " liked",
+      "probability": 0.9896175265312195
+    },
+    {
+      "start": 10.32,
+      "end": 10.48,
+      "word": " her",
+      "probability": 0.9978261590003967
+    },
+    {
+      "start": 10.48,
+      "end": 10.84,
+      "word": " terrible",
+      "probability": 0.9850813746452332
+    },
+    {
+      "start": 10.84,
+      "end": 11.06,
+      "word": " new",
+      "probability": 0.9791730642318726
+    },
+    {
+      "start": 11.06,
+      "end": 11.44,
+      "word": " haircut.",
+      "probability": 0.981956422328949
+    },
+    {
+      "start": 11.86,
+      "end": 11.96,
+      "word": " HIC!",
+      "probability": 0.33053749799728394
+    },
+    {
+      "start": 12.38,
+      "end": 12.7,
+      "word": " The",
+      "probability": 0.9871680736541748
+    },
+    {
+      "start": 12.7,
+      "end": 12.88,
+      "word": " principal",
+      "probability": 0.9736773371696472
+    },
+    {
+      "start": 12.88,
+      "end": 13.18,
+      "word": " asked",
+      "probability": 0.998045802116394
+    },
+    {
+      "start": 13.18,
+      "end": 13.32,
+      "word": " if",
+      "probability": 0.9955248832702637
+    },
+    {
+      "start": 13.32,
+      "end": 13.44,
+      "word": " I",
+      "probability": 0.9968777894973755
+    },
+    {
+      "start": 13.44,
+      "end": 13.56,
+      "word": " did",
+      "probability": 0.9975449442863464
+    },
+    {
+      "start": 13.56,
+      "end": 13.7,
+      "word": " my",
+      "probability": 0.9983575940132141
+    },
+    {
+      "start": 13.7,
+      "end": 13.96,
+      "word": " homework.",
+      "probability": 0.9962688684463501
+    },
+    {
+      "start": 14.54,
+      "end": 14.6,
+      "word": " HIC!",
+      "probability": 0.9510206282138824
+    },
+    {
+      "start": 15.0,
+      "end": 15.24,
+      "word": " By",
+      "probability": 0.9899674654006958
+    },
+    {
+      "start": 15.24,
+      "end": 15.64,
+      "word": " afternoon,",
+      "probability": 0.9981204867362976
+    },
+    {
+      "start": 15.94,
+      "end": 16.06,
+      "word": " I",
+      "probability": 0.9992510676383972
+    },
+    {
+      "start": 16.06,
+      "end": 16.26,
+      "word": " walked",
+      "probability": 0.935248851776123
+    },
+    {
+      "start": 16.26,
+      "end": 16.52,
+      "word": " down",
+      "probability": 0.9970951080322266
+    },
+    {
+      "start": 16.52,
+      "end": 16.7,
+      "word": " Main",
+      "probability": 0.951895534992218
+    },
+    {
+      "start": 16.7,
+      "end": 16.96,
+      "word": " Street",
+      "probability": 0.9767010807991028
+    },
+    {
+      "start": 16.96,
+      "end": 17.14,
+      "word": " with",
+      "probability": 0.9788546562194824
+    },
+    {
+      "start": 17.14,
+      "end": 17.4,
+      "word": " duct",
+      "probability": 0.9660522937774658
+    },
+    {
+      "start": 17.4,
+      "end": 17.6,
+      "word": " tape",
+      "probability": 0.9783108830451965
+    },
+    {
+      "start": 17.6,
+      "end": 17.8,
+      "word": " over",
+      "probability": 0.9975376129150391
+    },
+    {
+      "start": 17.8,
+      "end": 17.96,
+      "word": " my",
+      "probability": 0.9993461966514587
+    },
+    {
+      "start": 17.96,
+      "end": 18.22,
+      "word": " mouth",
+      "probability": 0.9993828535079956
+    },
+    {
+      "start": 18.22,
+      "end": 18.42,
+      "word": " while",
+      "probability": 0.8911807537078857
+    },
+    {
+      "start": 18.42,
+      "end": 18.66,
+      "word": " kids",
+      "probability": 0.9939574003219604
+    },
+    {
+      "start": 18.66,
+      "end": 19.08,
+      "word": " laughed.",
+      "probability": 0.9968246221542358
+    },
+    {
+      "start": 19.74,
+      "end": 19.86,
+      "word": " Then",
+      "probability": 0.9924196600914001
+    },
+    {
+      "start": 19.86,
+      "end": 20.0,
+      "word": " at",
+      "probability": 0.9237704277038574
+    },
+    {
+      "start": 20.0,
+      "end": 20.28,
+      "word": " sunset,",
+      "probability": 0.9954007267951965
+    },
+    {
+      "start": 20.56,
+      "end": 20.66,
+      "word": " the",
+      "probability": 0.9908491373062134
+    },
+    {
+      "start": 20.66,
+      "end": 20.82,
+      "word": " mayor",
+      "probability": 0.6837958097457886
+    },
+    {
+      "start": 20.82,
+      "end": 21.02,
+      "word": " held",
+      "probability": 0.9969460368156433
+    },
+    {
+      "start": 21.02,
+      "end": 21.16,
+      "word": " a",
+      "probability": 0.9965214729309082
+    },
+    {
+      "start": 21.16,
+      "end": 21.36,
+      "word": " ribbon",
+      "probability": 0.9982287287712097
+    },
+    {
+      "start": 21.36,
+      "end": 21.56,
+      "word": "-cutting",
+      "probability": 0.7531842291355133
+    },
+    {
+      "start": 21.56,
+      "end": 22.1,
+      "word": " ceremony,",
+      "probability": 0.9997410178184509
+    },
+    {
+      "start": 22.32,
+      "end": 22.5,
+      "word": " claiming",
+      "probability": 0.9972696900367737
+    },
+    {
+      "start": 22.5,
+      "end": 22.72,
+      "word": " he",
+      "probability": 0.9905501008033752
+    },
+    {
+      "start": 22.72,
+      "end": 22.9,
+      "word": " built",
+      "probability": 0.9402116537094116
+    },
+    {
+      "start": 22.9,
+      "end": 23.06,
+      "word": " the",
+      "probability": 0.9530285596847534
+    },
+    {
+      "start": 23.06,
+      "end": 23.4,
+      "word": " Newtown",
+      "probability": 0.7779048681259155
+    },
+    {
+      "start": 23.4,
+      "end": 23.72,
+      "word": " Bridge",
+      "probability": 0.7053830027580261
+    },
+    {
+      "start": 23.72,
+      "end": 23.9,
+      "word": " with",
+      "probability": 0.9968270659446716
+    },
+    {
+      "start": 23.9,
+      "end": 24.06,
+      "word": " his",
+      "probability": 0.9990818500518799
+    },
+    {
+      "start": 24.06,
+      "end": 24.32,
+      "word": " own",
+      "probability": 0.9960489869117737
+    },
+    {
+      "start": 24.32,
+      "end": 24.72,
+      "word": " bare",
+      "probability": 0.9809804558753967
+    },
+    {
+      "start": 24.72,
+      "end": 25.14,
+      "word": " hands.",
+      "probability": 0.9986063838005066
+    },
+    {
+      "start": 25.58,
+      "end": 25.72,
+      "word": " I",
+      "probability": 0.9980664849281311
+    },
+    {
+      "start": 25.72,
+      "end": 25.94,
+      "word": " ripped",
+      "probability": 0.9992444515228271
+    },
+    {
+      "start": 25.94,
+      "end": 26.1,
+      "word": " off",
+      "probability": 0.9931060671806335
+    },
+    {
+      "start": 26.1,
+      "end": 26.24,
+      "word": " the",
+      "probability": 0.9985178112983704
+    },
+    {
+      "start": 26.24,
+      "end": 26.42,
+      "word": " tape",
+      "probability": 0.9993683695793152
+    },
+    {
+      "start": 26.42,
+      "end": 26.62,
+      "word": " and",
+      "probability": 0.9849705696105957
+    },
+    {
+      "start": 26.62,
+      "end": 26.76,
+      "word": " let",
+      "probability": 0.9825147986412048
+    },
+    {
+      "start": 26.76,
+      "end": 26.9,
+      "word": " out",
+      "probability": 0.9966366291046143
+    },
+    {
+      "start": 26.9,
+      "end": 27.0,
+      "word": " a",
+      "probability": 0.9974769949913025
+    },
+    {
+      "start": 27.0,
+      "end": 27.34,
+      "word": " hiccup.",
+      "probability": 0.9895942608515421
+    },
+    {
+      "start": 27.34,
+      "end": 28.14,
+      "word": " So",
+      "probability": 0.2705846428871155
+    },
+    {
+      "start": 28.14,
+      "end": 28.44,
+      "word": " loud,",
+      "probability": 0.9900835752487183
+    },
+    {
+      "start": 28.6,
+      "end": 28.68,
+      "word": " it",
+      "probability": 0.9871218800544739
+    },
+    {
+      "start": 28.68,
+      "end": 28.88,
+      "word": " blew",
+      "probability": 0.9973297119140625
+    },
+    {
+      "start": 28.88,
+      "end": 29.08,
+      "word": " his",
+      "probability": 0.9915409684181213
+    },
+    {
+      "start": 29.08,
+      "end": 29.44,
+      "word": " toupee",
+      "probability": 0.9505616724491119
+    },
+    {
+      "start": 29.44,
+      "end": 29.74,
+      "word": " right",
+      "probability": 0.9860363006591797
+    },
+    {
+      "start": 29.74,
+      "end": 30.06,
+      "word": " off,",
+      "probability": 0.9965934157371521
+    },
+    {
+      "start": 30.46,
+      "end": 30.54,
+      "word": " revealing",
+      "probability": 0.9834051132202148
+    },
+    {
+      "start": 30.54,
+      "end": 30.8,
+      "word": " the",
+      "probability": 0.9833794236183167
+    },
+    {
+      "start": 30.8,
+      "end": 31.02,
+      "word": " bridge",
+      "probability": 0.9956218600273132
+    },
+    {
+      "start": 31.02,
+      "end": 31.2,
+      "word": " was",
+      "probability": 0.9953578114509583
+    },
+    {
+      "start": 31.2,
+      "end": 31.42,
+      "word": " held",
+      "probability": 0.9933770298957825
+    },
+    {
+      "start": 31.42,
+      "end": 31.78,
+      "word": " together",
+      "probability": 0.9955388903617859
+    },
+    {
+      "start": 31.78,
+      "end": 32.04,
+      "word": " with",
+      "probability": 0.9952415227890015
+    },
+    {
+      "start": 32.04,
+      "end": 32.72,
+      "word": " cardboard",
+      "probability": 0.5886108875274658
+    },
+    {
+      "start": 32.72,
+      "end": 33.12,
+      "word": " and",
+      "probability": 0.9962784647941589
+    },
+    {
+      "start": 33.12,
+      "end": 33.48,
+      "word": " tape.",
+      "probability": 0.9969074130058289
+    },
+    {
+      "start": 34.02,
+      "end": 34.12,
+      "word": " As",
+      "probability": 0.9906800389289856
+    },
+    {
+      "start": 34.12,
+      "end": 34.26,
+      "word": " the",
+      "probability": 0.9973268508911133
+    },
+    {
+      "start": 34.26,
+      "end": 34.58,
+      "word": " angry",
+      "probability": 0.9994540810585022
+    },
+    {
+      "start": 34.58,
+      "end": 34.94,
+      "word": " crowd",
+      "probability": 0.99880051612854
+    },
+    {
+      "start": 34.94,
+      "end": 35.24,
+      "word": " chased",
+      "probability": 0.9981067180633545
+    },
+    {
+      "start": 35.24,
+      "end": 35.44,
+      "word": " the",
+      "probability": 0.9976578950881958
+    },
+    {
+      "start": 35.44,
+      "end": 35.6,
+      "word": " mayor",
+      "probability": 0.8417101502418518
+    },
+    {
+      "start": 35.6,
+      "end": 35.82,
+      "word": " out",
+      "probability": 0.9955937266349792
+    },
+    {
+      "start": 35.82,
+      "end": 35.92,
+      "word": " of",
+      "probability": 0.9955546259880066
+    },
+    {
+      "start": 35.92,
+      "end": 36.18,
+      "word": " town,",
+      "probability": 0.9987502098083496
+    },
+    {
+      "start": 36.5,
+      "end": 36.62,
+      "word": " I",
+      "probability": 0.9969726800918579
+    },
+    {
+      "start": 36.62,
+      "end": 36.78,
+      "word": " took",
+      "probability": 0.9988970756530762
+    },
+    {
+      "start": 36.78,
+      "end": 37.12,
+      "word": " one",
+      "probability": 0.9956318140029907
+    },
+    {
+      "start": 37.12,
+      "end": 37.34,
+      "word": " sip",
+      "probability": 0.999693751335144
+    },
+    {
+      "start": 37.34,
+      "end": 37.5,
+      "word": " of",
+      "probability": 0.9985973238945007
+    },
+    {
+      "start": 37.5,
+      "end": 37.76,
+      "word": " water",
+      "probability": 0.9997174143791199
+    },
+    {
+      "start": 37.76,
+      "end": 38.02,
+      "word": " and",
+      "probability": 0.971347987651825
+    },
+    {
+      "start": 38.02,
+      "end": 38.32,
+      "word": " cured",
+      "probability": 0.9940372705459595
+    },
+    {
+      "start": 38.32,
+      "end": 38.82,
+      "word": " myself",
+      "probability": 0.995686411857605
+    },
+    {
+      "start": 38.82,
+      "end": 39.4,
+      "word": " instantly.",
+      "probability": 0.9844500422477722
+    }
+  ],
+  "events": {
+    "demo_hiccup": 6.5,
+    "crush_hic": 11.86,
+    "principal_hic": 14.54,
+    "sunset": 20.0,
+    "mega_hiccup": 27.0
+  }
+}
