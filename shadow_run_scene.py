@@ -113,6 +113,33 @@ for ob in [shadow['root']]+list(shadow['root'].children_recursive):
    for link in list(bs.inputs['Base Color'].links):m.node_tree.links.remove(link)
    bs.inputs['Base Color'].default_value=(1,1,1,1);bs.inputs['Emission Color'].default_value=(1,1,1,1);bs.inputs['Emission Strength'].default_value=.8
   else:bs.inputs['Base Color'].default_value=(.0021,.0021,.00273,1);bs.inputs['Roughness'].default_value=.96;bs.inputs['Specular IOR Level'].default_value=.05
+# Shadow-only white alpha decals: angry, confused and shock facial acting.
+# Reuse the existing curved face patches; only their private images change.
+def shadow_expression(name):
+ import numpy as np
+ n=256;y,x=np.mgrid[0:n,0:n].astype(np.float32);mask=np.zeros((n,n),dtype=bool)
+ def oval(cx,cy,rx,ry):return ((x-cx)/rx)**2+((y-cy)/ry)**2<=1
+ def stroke(a,b,width):
+  ax,ay=a;bx,by=b;dx=bx-ax;dy=by-ay;t=np.clip(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy),0,1)
+  return (x-(ax+t*dx))**2+(y-(ay+t*dy))**2 <= width*width
+ if name=='angry':
+  mask |= oval(88,146,10,20)|oval(168,146,10,20)
+  mask |= stroke((63,188),(109,174),5)|stroke((147,174),(193,188),5)
+  for a,b in zip([(78,78),(96,87),(113,76),(130,87),(147,76),(164,87)],[(96,87),(113,76),(130,87),(147,76),(164,87),(178,78)]):mask |= stroke(a,b,4)
+ elif name=='confused':
+  mask |= oval(88,146,10,20)|oval(168,146,10,20)
+  mask |= stroke((63,190),(110,195),5)|stroke((146,181),(193,176),5)
+  mask |= (oval(132,81,22,27)&~oval(132,81,13,18))|stroke((147,65),(157,69),4)
+ else:
+  mask |= oval(88,146,10,20)|oval(168,146,10,20)
+  mask |= stroke((64,185),(110,185),5)|stroke((146,185),(192,185),5)
+  mask |= oval(128,83,23,30)&~oval(128,83,14,21)
+ pixels=np.ones((n,n,4),dtype=np.float32);pixels[:,:,3]=mask.astype(np.float32)
+ image=bpy.data.images.new('Shadow expression '+name,width=n,height=n,alpha=True);image.pixels.foreach_set(pixels.ravel());image.update();return image
+for expr,design in [('angry','angry'),('smug','confused'),('shock_o','shock')]:
+ patch=shadow['face_patches'][expr]
+ for node in patch.data.materials[0].node_tree.nodes:
+  if node.type=='TEX_IMAGE':node.image=shadow_expression(design)
 # Slim zip and cloth collar; a soft rounded hood rests behind the neck.
 zipper=mat('Hoodie zipper',(.31,.23,.20));block('Slim hoodie zip',hero['torso'],(0,-.195,-.01),(.012,.012,.55),zipper,.005)
 shirt=bpy.data.materials.get('RedHoodie_torso')
@@ -128,7 +155,7 @@ for rig in (A,B,C):set_face(rig,'scared',frame('Everyone spends all day panickin
 for f,expr in [(1,'smug'),(wordframe('deadly'),'talk_open'),(frame('Then I stepped straight into the'),'smug'),(frame('Instead I stopped dead'),'smug'),(frame('and started doing the goofiest chicken dance on Earth'),'happy_open'),(F(T['nonverbal']['chuckle']['start']),'laugh'),(frame('and ran away from me'),'laugh')]:set_face(hero,expr,f)
 for f,expr in [(1,'neutral'),(frame('If you look down'),'shock_o'),(frame('Everyone spends all day panicking'),'scared'),(frame('The whole street screamed'),'shock_o')]:set_face(A,expr,f)
 set_face(B,'shock_o',frame('The whole street screamed'))
-for f,expr in [(1,'neutral'),(frame('A giant dark shadow stretched across the dirt'),'neutral'),(frame('My shadow froze'),'shock_o'),(frame('It tilted its head in pure confusion'),'smug'),(frame('tripped over a cactus'),'shock_o')]:set_face(shadow,expr,f)
+for f,expr in [(1,'neutral'),(frame('A giant dark shadow stretched across the dirt'),'neutral'),(frame('right behind me'),'angry'),(frame('My shadow froze'),'shock_o'),(frame('It tilted its head in pure confusion'),'smug'),(frame('tripped over a cactus'),'shock_o')]:set_face(shadow,expr,f)
 anim_shout_lean(hero,1,frame('If you look down')-1)
 anim_shock_recoil(A,frame('If you look down'),frame('you must sprint')-1)
 anim_sprint_lean(A,(-1.7,-.4,0),(-2.5,4,0),frame('you must sprint'),frame('Everyone spends all day panicking')-1)
@@ -147,12 +174,12 @@ dance=frame('and started doing the goofiest chicken dance on Earth');stop=frame(
 for f in range(dance,stop,3):
  q=((f-dance)//3)%2;key(hero['bounce'],f,loc=(0,0,.10 if q else 0));key(hero['head'],f,rot=(.16 if q else -.12,0,.10 if q else -.10))
  for side,sign in [('L',-1),('R',1)]:key(hero['arm_'+side],f,rot=(-.35,sign*(.25 if q else .70),0));key(hero['elbow_'+side],f,rot=(-1.0,0,0));key(hero['knee_'+side],f,rot=(.25 if q else 0,0,0))
-freeze=frame('My shadow froze');tilt=frame('It tilted its head in pure confusion');key(shadow['head'],freeze,rot=(0,0,0));key(shadow['head'],tilt,rot=(0,math.radians(28),0))
+freeze=frame('My shadow froze');tilt=frame('It tilted its head in pure confusion');key(shadow['head'],freeze,rot=(0,0,0));key(shadow['head'],tilt,rot=(0,math.radians(26),0))
 for fc in shadow['head'].animation_data.action.fcurves:
  if fc.data_path=='rotation_euler':
   for pt in list(fc.keyframe_points):
    if tilt < pt.co.x < frame('tried copying my terrible moves'):fc.keyframe_points.remove(pt)
-key(shadow['head'],frame('tried copying my terrible moves')-1,rot=(0,math.radians(28),0))
+key(shadow['head'],frame('tried copying my terrible moves')-1,rot=(0,math.radians(26),0))
 copyf=frame('tried copying my terrible moves');trip=frame('tripped over a cactus');run=frame('and ran away from me')
 for f in range(copyf,trip,5):
  q=((f-copyf)//5)%2
@@ -181,7 +208,13 @@ for rig in (A,B):
    if fc.data_path=='rotation_euler':
     for pt in list(fc.keyframe_points):
      if start<pt.co.x<end:fc.keyframe_points.remove(pt)
-  key(arm,start,rot=(0,sign*.18,0));key(arm,start+4,rot=(-2.0,sign*.3,0),easing='BACK');key(arm,end,rot=(-2.0,sign*.3,0))
+  elbow=rig['elbow_'+side]
+  for fc in elbow.animation_data.action.fcurves:
+   if fc.data_path=='rotation_euler':
+    for pt in list(fc.keyframe_points):
+     if start<pt.co.x<end:fc.keyframe_points.remove(pt)
+  key(arm,start,rot=(0,-sign*1.9,0));key(arm,start+4,rot=(0,-sign*2.25,0),easing='BACK');key(arm,end,rot=(0,-sign*2.25,0))
+  key(elbow,start,rot=(-.10,0,0));key(elbow,start+4,rot=(-.10,0,0));key(elbow,end,rot=(-.10,0,0))
 
 
 def camera(name,loc,target,lens=32):
@@ -212,7 +245,9 @@ SH=camera('Shadow over shoulder reveal',(2.1,-3.2,1.7),(.35,1.1,1.12),27)
 SF=camera('Shadow angled close',(2.25,-.82,1.55),(1.2,1,1.50),36)
 CROWD=camera('Crowd reaction',(-.08,-7.0,1.48),(-.08,-5,1.4),28)
 CROWD2=camera('Crowd reaction angle',(.8,-6.7,1.43),(-.1,-5,1.38),27)
-DUO=camera('Hero and cactus stumble',(1.58,-3.45,1.60),(.42,1.08,1.20),25)
+# Side three-quarter framing and temporary cactus spacing for the stumble cut.
+DUO=camera('Hero and cactus stumble',(2.8,-5.0,1.95),(.55,1.05,1.16),28)
+for f,pos in ((trip-1,(0,0,0)),(trip,(1,0,0)),(run-1,(1,0,0)),(run,(0,0,0))):key(cactus_group,f,loc=pos,easing='CONSTANT')
 ESC=camera('Shadow escape',(2.6,3.0,1.65),(.3,4.15,1.10),26)
 cuts=[(1,H1,'intro'),(frame('If you look down'),CA,'rule'),(frame('you must sprint'),CAM,'sprint'),(frame('or it comes alive'),H2,'chase'),(frame('Everyone spends all day panicking'),ST,'panic'),(frame('and jumping between tiny shadows'),CB,'hop'),(frame('Then I stepped straight into the'),H2,'step'),(frame('bright noon sun'),H1,'sun'),(frame('A giant dark shadow stretched across the dirt'),SH,'stretch'),(frame('right behind me'),SF,'upright'),(frame('The whole street screamed'),CROWD,'crowd'),(wordframe('run'),CROWD2,'run'),(frame('Instead I stopped dead'),H1,'stopped'),(frame('In my tracks crossed my arms'),H2,'crossed'),(frame('and started doing the goofiest chicken dance on Earth'),DANCE,'dance'),(wordframe('chicken'),DANCE,'chicken'),(frame('My shadow froze'),SF,'freeze'),(frame('It tilted its head in pure confusion'),SF,'confusion'),(frame('tried copying my terrible moves'),SF,'copy'),(frame('tripped over a cactus'),DUO,'trip'),(frame('and ran away from me'),ESC,'escape'),(F(39.0),H1,'laugh')]
 for f,cam,label in cuts:marker=s.timeline_markers.new(label,frame=f);marker.camera=cam
@@ -227,12 +262,19 @@ popups=[]
 popups.append(safe_popup('Rule exclamation','exclaim',CA,frame('If you look down'),frame('you must sprint')-1,norm=(.81,.76),size=.24))
 popups.append(safe_popup('Crowd alert','alert',CROWD,frame('The whole street screamed'),wordframe('run')-1,norm=(.81,.76),size=.24))
 popups.append(safe_popup('Shadow confusion','q_marks',SF,tilt,copyf-1,norm=(.81,.76),size=.24))
-popups.append(safe_popup('Cactus shock','exclaim',DUO,trip,run-1,norm=(.81,.76),size=.24))
+trip_popup=safe_popup('Cactus shock','exclaim',DUO,trip,run-1,norm=(.68,.82),size=.24);popups.append(trip_popup)
 
 def set_frame(f):
  s.frame_set(f);s.camera=next(cam for st,cam,lab in reversed(cuts) if f>=st)
  for ob in popups:ob.constraints[0].target=s.camera
  bpy.context.view_layer.update()
+ if trip<=f<run:
+  # Keep the billboard in front of the camera, directly over the moving head.
+  head=shadow['head'].matrix_world@Vector((0,0,.68));n=world_to_camera_view(s,DUO,head)
+  v=DUO.data.view_frame(scene=s);factor=-1.4/v[0].z;xs=[q.x for q in v];ys=[q.y for q in v]
+  nx=max(.18,min(.82,n.x));ny=max(.20,min(.83,n.y+.06))
+  trip_popup.location=DUO.matrix_world@Vector(((min(xs)+(max(xs)-min(xs))*nx)*factor,(min(ys)+(max(ys)-min(ys))*ny)*factor,-1.4))
+  bpy.context.view_layer.update()
 os.makedirs(a.output_dir,exist_ok=True)
 if a.check:
  assert s.frame_end==964 and s.render.fps==24
