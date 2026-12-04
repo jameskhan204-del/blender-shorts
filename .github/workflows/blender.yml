@@ -189,8 +189,12 @@ jobs:
           if [ -n "$SCENE_SCRIPT" ]; then
             # Only repository-root Python scene files; no shell expansion or traversal.
             [[ "$SCENE_SCRIPT" =~ ^[A-Za-z0-9_-]+\.py$ ]] && test -f "$SCENE_SCRIPT" || { echo 'Invalid scene_script' >&2; exit 1; }
-            case "$MODE" in preview|draft) ;; *) echo 'scene_script supports preview or draft only' >&2; exit 1;; esac
-            blender_with_retry -P "$SCENE_SCRIPT" -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
+            if [ "$MODE" = full ] && [ "$SCENE_SCRIPT" = shadow_run_scene.py ]; then
+              blender_with_retry -P render_shadow_run_full.py -- --mode full --chunk "$CHUNK" --output-dir build
+            else
+              case "$MODE" in preview|draft) ;; *) echo 'unsupported scene_script mode' >&2; exit 1;; esac
+              blender_with_retry -P "$SCENE_SCRIPT" -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
+            fi
           elif [ "$MODE" = draft ]; then
             echo 'draft requires scene_script' >&2; exit 1
           elif [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
@@ -257,6 +261,9 @@ jobs:
           elif [ -n "$SCENE_SCRIPT" ] && [ "$MODE" = draft ]; then
             args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
             python3 merge_engine_v2.py --mode draft "${args[@]}"
+          elif [ "$SCENE_SCRIPT" = shadow_run_scene.py ] && [ "$MODE" = full ]; then
+            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
+            python3 encode_shadow_run_full.py "${args[@]}"
           elif [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
             python3 make_blinktown_storyboard.py
           elif [ "$MODE" = full ] && [ "$SCENE" = blinktown ]; then
