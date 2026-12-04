@@ -172,6 +172,8 @@ jobs:
           CHUNK: ${{ matrix.chunk }}
           SCENE: ${{ inputs.scene }}
           SCENE_SCRIPT: ${{ inputs.scene_script }}
+          PREVIEW_SAMPLES: 6
+          PREVIEW_MAX_BOUNCES: 2
         run: |
           mkdir -p build
           # Retry only this matrix job; other chunks and their artifacts remain intact.
@@ -250,6 +252,7 @@ jobs:
           SKIP_AUDIO: ${{ inputs.skip_audio }}
         run: |
           if [ -n "$SCENE_SCRIPT" ] && [ "$MODE" = preview ]; then
+            if [ "$SCENE_SCRIPT" = shadow_run_scene.py ]; then export PREVIEW_THUMB_WIDTH=360 PREVIEW_THUMB_HEIGHT=640 EXPECT_PREVIEW_SHOTS=12; fi
             python3 merge_engine_v2.py --mode preview
           elif [ -n "$SCENE_SCRIPT" ] && [ "$MODE" = draft ]; then
             args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi

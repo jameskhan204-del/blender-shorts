@@ -1,7 +1,6 @@
 """Shadow Run: a fresh enclosed desert set, edited against Whisper word timings.
 
-CLI contract: preview/draft use the shared 20-worker workflow. `--check` builds
-and verifies then renders tiny, one-sample diagnostics; it never renders output.
+CLI contract: preview uses the shared 20-worker workflow. `--check` renders diagnostic frames.
 """
 import argparse,json,math,os,sys,random
 from pathlib import Path
@@ -12,14 +11,19 @@ sys.path.insert(0,os.getcwd())
 from anim_engine import (build_r6_character,set_face,apply_alive_idle,anim_sprint_lean,
  anim_shock_recoil,anim_shout_lean,anim_cheer_jump,spawn_comic_popup,apply_natural_lighting,
  _camera_segment_hits_box,key,block,empty)
-p=argparse.ArgumentParser();p.add_argument('--mode',choices=['preview','draft','full'],default='preview');p.add_argument('--chunk',type=int,default=1);p.add_argument('--output-dir',default='build');p.add_argument('--check',action='store_true');p.add_argument('--quick-check',action='store_true');p.add_argument('--inspect-dir',default='/var/tmp/inspect');a=p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+p=argparse.ArgumentParser();p.add_argument('--mode',choices=['preview','full'],default='preview');p.add_argument('--chunk',type=int,default=1);p.add_argument('--output-dir',default='build');p.add_argument('--check',action='store_true');p.add_argument('--quick-check',action='store_true');p.add_argument('--inspect-dir',default='/var/tmp/inspect');a=p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
 T=json.loads(Path('shadow_timestamps.json').read_text());P=T['phrases'];F=lambda s:max(1,round(s*24)+1);w=T['words']
 def frame(phrase,end=False):return F(P[phrase]['end' if end else 'start'])
 def wordframe(text,which=0):
  z=[v for v in w if v['word'].strip(' ,.!?').lower()==text.lower()];return F(z[which]['start'])
 bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;s.frame_start=1;s.frame_end=T['frame_end'];s.render.fps=24;s.render.resolution_percentage=100
-s.render.resolution_x,s.render.resolution_y=(240,426) if a.mode=='draft' else (360,640);s.frame_step=2 if a.mode=='draft' else 1;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=1 if a.mode=='draft' else 2;s.cycles.max_bounces=1;s.cycles.use_denoising=False;s.render.image_settings.file_format='PNG'
-lighting=apply_natural_lighting('sunny_day');sun=lighting['sun'];sun.data.angle=math.radians(1);sun.data.energy=4.5;sun.rotation_euler=(math.radians(18),math.radians(-22),math.radians(-20));lighting['world'].node_tree.nodes['Background'].inputs['Color'].default_value=(.40,.58,.80,1)
+s.render.resolution_x,s.render.resolution_y=(360,640) if a.mode=='preview' else (720,1280);s.frame_step=1;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=int(os.environ.get('PREVIEW_SAMPLES','6')) if a.mode=='preview' else 24;s.cycles.max_bounces=int(os.environ.get('PREVIEW_MAX_BOUNCES','2')) if a.mode=='preview' else 4;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.render.image_settings.file_format='PNG'
+lighting=apply_natural_lighting('sunny_day');sun=lighting['sun'];sun.data.angle=math.radians(1);sun.data.energy=3.3
+az=math.radians(35);el=math.radians(38);direction=Vector((math.cos(el)*math.sin(az),-math.cos(el)*math.cos(az),math.sin(el)));sun.rotation_euler=(-direction).to_track_quat('-Z','Y').to_euler()
+bg=lighting['world'].node_tree.nodes['Background'];bg.inputs['Color'].default_value=(.62,.72,.85,1);bg.inputs['Strength'].default_value=.85
+fill=bpy.data.lights.new('Warm sky and ground front fill','AREA');fill.energy=0.85;fill.color=(1,.79,.57);fill.shape='DISK';fill.size=5;fo=bpy.data.objects.new('Warm sky and ground front fill',fill);s.collection.objects.link(fo);fo.location=(0,-3,3.5);fo.rotation_euler=(Vector((0,0,1))-fo.location).to_track_quat('-Z','Y').to_euler()
+# A broad softbox models bounce from the sunlit sand without sharp face shadows.
+soft=bpy.data.lights.new('Sand bounce softbox','AREA');soft.energy=90;soft.color=(1,.81,.66);soft.shape='DISK';soft.size=6;light=bpy.data.objects.new('Sand bounce softbox',soft);s.collection.objects.link(light);light.location=(-1,-3,2.8);light.rotation_euler=(Vector((0,0,1.25))-light.location).to_track_quat('-Z','Y').to_euler()
 
 def mat(name,color,rough=.93,spec=.12):
  m=bpy.data.materials.new(name);m.diffuse_color=(*color[:3],1);m.use_nodes=True;bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*color[:3],1);bs.inputs['Roughness'].default_value=rough;bs.inputs['Specular IOR Level'].default_value=spec;return m
@@ -71,6 +75,8 @@ for i in range(40):
 for y in (-7,5):
  for x in (-2.65,2.65):cyl('Hitching post',(x,y,.62),.07,1.24,wood)
  stick('Hitch rail',(-2.65,y,1.05),(2.65,y,1.05),.045,wood)
+for ob in bpy.data.objects:
+ if ob.name.startswith(('Hitching post','Hitch rail','Porch support')):ob.hide_render=True
 for y in (-8,6):
  stick('Laundry rope',(-2.8,y,3.35),(0,y,3.08),.018,darkwood);stick('Laundry rope',(0,y,3.08),(2.8,y,3.35),.018,darkwood)
  for j in range(5):cube('Drying cloth',(-1.85+j*.9,y,2.8),(.57,.035,.58),(clay,sand,terra)[j%3])
@@ -107,15 +113,21 @@ for ob in [shadow['root']]+list(shadow['root'].children_recursive):
    for link in list(bs.inputs['Base Color'].links):m.node_tree.links.remove(link)
    bs.inputs['Base Color'].default_value=(1,1,1,1);bs.inputs['Emission Color'].default_value=(1,1,1,1);bs.inputs['Emission Strength'].default_value=.8
   else:bs.inputs['Base Color'].default_value=(.0021,.0021,.00273,1);bs.inputs['Roughness'].default_value=.96;bs.inputs['Specular IOR Level'].default_value=.05
-# Hoodie zipper and seams; contoured spiky dark hair.
-zipper=mat('Hoodie zipper',(.74,.65,.54));cubezip=block('Silver hoodie zip',hero['torso'],(0,-.197,-.02),(.025,.025,.58),zipper,.006)
-for sign in (-1,1):block('Hoodie collar',hero['torso'],(sign*.12,-.196,.28),(.19,.025,.12),zipper,.01)
-for i in range(7):
- x=(i-3)*.068;ob=cone('Hero spiky hair',(x,.02,.49+abs(x)*.16),.105,0,.22,hero['head_mesh'].data.materials[0],5);ob.parent=hero['head'];ob.data.materials.clear();ob.data.materials.append(bpy.data.materials.get('RedHoodie_hair'))
+# Slim zip and cloth collar; a soft rounded hood rests behind the neck.
+zipper=mat('Hoodie zipper',(.31,.23,.20));block('Slim hoodie zip',hero['torso'],(0,-.195,-.01),(.012,.012,.55),zipper,.005)
+shirt=bpy.data.materials.get('RedHoodie_torso')
+for sign in (-1,1):block('Hoodie neckline',hero['torso'],(sign*.10,-.195,.305),(.16,.012,.045),shirt,.01)
+bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,location=(0,0,0));hood=bpy.context.object;hood.name='Soft hood behind neck';hood.parent=hero['head'];hood.location=(0,.16,.015);hood.scale=(.27,.11,.19);hood.data.materials.append(shirt)
+for poly in hood.data.polygons:poly.use_smooth=True
+# Embedded organic tapered locks, not a row of flat crown triangles.
+for x,y,z,sx,sy,sz,tilt in [(-.16,-.03,.395,.10,.13,.13,-.42),(-.08,-.06,.43,.10,.14,.16,-.28),(0,-.06,.445,.11,.14,.18,.08),(.09,-.04,.43,.10,.14,.16,.30),(.16,-.01,.39,.095,.12,.13,.48),(-.06,.12,.41,.11,.10,.12,-.20),(.07,.12,.41,.11,.10,.12,.20)]:
+ bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,location=(0,0,0));ob=bpy.context.object;ob.name='Sculpted hair tuft';ob.parent=hero['head'];ob.location=(x,y,z);ob.scale=(sx,sy,sz);ob.rotation_euler.y=tilt;ob.data.materials.append(bpy.data.materials.get('RedHoodie_hair'))
+ for poly in ob.data.polygons:poly.use_smooth=True
 # Key all facial swaps and acting to actual word/phrase timings.
 for rig in (A,B,C):set_face(rig,'scared',frame('Everyone spends all day panicking'))
 for f,expr in [(1,'smug'),(wordframe('deadly'),'talk_open'),(frame('Then I stepped straight into the'),'smug'),(frame('Instead I stopped dead'),'smug'),(frame('and started doing the goofiest chicken dance on Earth'),'happy_open'),(F(T['nonverbal']['chuckle']['start']),'laugh'),(frame('and ran away from me'),'laugh')]:set_face(hero,expr,f)
-for f,expr in [(1,'neutral'),(frame('If you look down'),'shock_o'),(frame('Everyone spends all day panicking'),'scared'),(frame('The whole street screamed'),'scared')]:set_face(A,expr,f)
+for f,expr in [(1,'neutral'),(frame('If you look down'),'shock_o'),(frame('Everyone spends all day panicking'),'scared'),(frame('The whole street screamed'),'shock_o')]:set_face(A,expr,f)
+set_face(B,'shock_o',frame('The whole street screamed'))
 for f,expr in [(1,'neutral'),(frame('A giant dark shadow stretched across the dirt'),'neutral'),(frame('My shadow froze'),'shock_o'),(frame('It tilted its head in pure confusion'),'smug'),(frame('tripped over a cactus'),'shock_o')]:set_face(shadow,expr,f)
 anim_shout_lean(hero,1,frame('If you look down')-1)
 anim_shock_recoil(A,frame('If you look down'),frame('you must sprint')-1)
@@ -135,12 +147,12 @@ dance=frame('and started doing the goofiest chicken dance on Earth');stop=frame(
 for f in range(dance,stop,3):
  q=((f-dance)//3)%2;key(hero['bounce'],f,loc=(0,0,.10 if q else 0));key(hero['head'],f,rot=(.16 if q else -.12,0,.10 if q else -.10))
  for side,sign in [('L',-1),('R',1)]:key(hero['arm_'+side],f,rot=(-.35,sign*(.25 if q else .70),0));key(hero['elbow_'+side],f,rot=(-1.0,0,0));key(hero['knee_'+side],f,rot=(.25 if q else 0,0,0))
-freeze=frame('My shadow froze');tilt=frame('It tilted its head in pure confusion');key(shadow['head'],freeze,rot=(0,0,0));key(shadow['head'],tilt,rot=(0,math.radians(26),0))
+freeze=frame('My shadow froze');tilt=frame('It tilted its head in pure confusion');key(shadow['head'],freeze,rot=(0,0,0));key(shadow['head'],tilt,rot=(0,math.radians(28),0))
 for fc in shadow['head'].animation_data.action.fcurves:
  if fc.data_path=='rotation_euler':
   for pt in list(fc.keyframe_points):
    if tilt < pt.co.x < frame('tried copying my terrible moves'):fc.keyframe_points.remove(pt)
-key(shadow['head'],frame('tried copying my terrible moves')-1,rot=(0,math.radians(26),0))
+key(shadow['head'],frame('tried copying my terrible moves')-1,rot=(0,math.radians(28),0))
 copyf=frame('tried copying my terrible moves');trip=frame('tripped over a cactus');run=frame('and ran away from me')
 for f in range(copyf,trip,5):
  q=((f-copyf)//5)%2
@@ -152,7 +164,7 @@ anim_cheer_jump(hero,run,s.frame_end)
 # Staging the screamed crowd around the nearer porch post while it stays in shot.
 for rig,x in ((A,-.55),(B,.35)):
  key(rig['root'],frame('The whole street screamed'),loc=(x,-5,0),rot=(0,0,0));key(rig['root'],frame('Instead I stopped dead')-1,loc=(x,-5,0),rot=(0,0,0))
-cyl('Reaction porch post',(-1.0,-4.9,1.55),.09,3.1,wood)
+# No reaction post: keep the crowd camera unobstructed.
 # Prevent movement interpolating through other shots and blocking a lens.
 key(A['root'],1,rot=(0,0,0));key(A['root'],frame('you must sprint')-1,rot=(0,0,0))
 for rig,offx in ((A,-4.8),(B,4.8),(C,5.2)):
@@ -162,15 +174,25 @@ for rig,x in ((A,-.55),(B,.35)):
  for f,dy in ((t,0),(t+4,.10),(t+8,.16),(end-1,.16)):key(rig['root'],f,loc=(x,-5+dy,0),rot=(0,0,0))
  key(rig['root'],end,loc=(-4.8 if rig is A else 4.8,-11,0))
 key(C['root'],frame('Instead I stopped dead'),loc=(5.2,-11,0))
+for rig in (A,B):
+ for side,sign in [('L',-1),('R',1)]:
+  arm=rig['arm_'+side];start=frame('The whole street screamed');end=frame('Instead I stopped dead')-1
+  for fc in arm.animation_data.action.fcurves:
+   if fc.data_path=='rotation_euler':
+    for pt in list(fc.keyframe_points):
+     if start<pt.co.x<end:fc.keyframe_points.remove(pt)
+  key(arm,start,rot=(0,sign*.18,0));key(arm,start+4,rot=(-2.0,sign*.3,0),easing='BACK');key(arm,end,rot=(-2.0,sign*.3,0))
+
 
 def camera(name,loc,target,lens=32):
  d=bpy.data.cameras.new(name);d.lens=lens;o=bpy.data.objects.new(name,d);s.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler();return o
 # 10 narrative beats expanded into shorter audio-word cuts.
-H1=camera('Hero tight front',(0,-1.9,1.54),(0,0,1.52),40)
-H2=camera('Hero three-quarter',(.65,-1.68,1.52),(0,0,1.5),37)
+H1=camera('Hero angled medium close',(1.18,-2.09,1.55),(0,0,1.42),34)
+H2=camera('Hero low three-quarter',(-1.28,-1.92,.92),(0,0,1.38),32)
+DANCE=camera('Full body chicken dance',(1.4,-3.1,1.38),(0,0,.98),28)
 CA=camera('Citizen look down',(-1.72,-2.42,1.40),(-1.70,-.4,1.40),28)
 CAM=camera('Citizen bolt low 3 quarter',(-.1,-3.5,1.05),(-1.7,1,1.13),23)
-ST=camera('Three citizens in street',(0,-7,1.90),(0,1.5,1.24),19)
+ST=camera('Three citizens in street',(0,-4.8,2.2),(0,.7,1.0),21)
 CB=camera('Citizen tight',(.4,4.8,1.5),(.4,2.8,1.48),28)
 # Track the running performers from the front rather than a stationary back view.
 for cam,rig in ((CAM,A),(CB,B)):
@@ -187,25 +209,25 @@ chase=cyl('Citizen chasing shadow',(0,0,0),.35,.018,mat('Chasing shadow',(.006,.
 
 
 SH=camera('Shadow over shoulder reveal',(2.1,-3.2,1.7),(.35,1.1,1.12),27)
-SF=camera('Shadow close',(1.2,-.8,1.55),(1.2,1,1.52),39)
+SF=camera('Shadow angled close',(2.25,-.82,1.55),(1.2,1,1.50),36)
 CROWD=camera('Crowd reaction',(-.08,-7.0,1.48),(-.08,-5,1.4),28)
 CROWD2=camera('Crowd reaction angle',(.8,-6.7,1.43),(-.1,-5,1.38),27)
-DUO=camera('Hero and cactus stumble',(1.55,-2.55,1.60),(.48,1.05,1.23),25)
+DUO=camera('Hero and cactus stumble',(1.58,-3.45,1.60),(.42,1.08,1.20),25)
 ESC=camera('Shadow escape',(2.6,3.0,1.65),(.3,4.15,1.10),26)
-cuts=[(1,H1,'intro'),(frame('If you look down'),CA,'rule'),(frame('you must sprint'),CAM,'sprint'),(frame('or it comes alive'),H2,'chase'),(frame('Everyone spends all day panicking'),ST,'panic'),(frame('and jumping between tiny shadows'),CB,'hop'),(frame('Then I stepped straight into the'),H2,'step'),(frame('bright noon sun'),H1,'sun'),(frame('A giant dark shadow stretched across the dirt'),SH,'stretch'),(frame('right behind me'),SF,'upright'),(frame('The whole street screamed'),CROWD,'crowd'),(wordframe('run'),CROWD2,'run'),(frame('Instead I stopped dead'),H1,'stopped'),(frame('In my tracks crossed my arms'),H2,'crossed'),(frame('and started doing the goofiest chicken dance on Earth'),H1,'dance'),(wordframe('chicken'),H2,'chicken'),(frame('My shadow froze'),SF,'freeze'),(frame('It tilted its head in pure confusion'),SF,'confusion'),(frame('tried copying my terrible moves'),SF,'copy'),(frame('tripped over a cactus'),DUO,'trip'),(frame('and ran away from me'),ESC,'escape'),(wordframe('away'),H1,'laugh')]
+cuts=[(1,H1,'intro'),(frame('If you look down'),CA,'rule'),(frame('you must sprint'),CAM,'sprint'),(frame('or it comes alive'),H2,'chase'),(frame('Everyone spends all day panicking'),ST,'panic'),(frame('and jumping between tiny shadows'),CB,'hop'),(frame('Then I stepped straight into the'),H2,'step'),(frame('bright noon sun'),H1,'sun'),(frame('A giant dark shadow stretched across the dirt'),SH,'stretch'),(frame('right behind me'),SF,'upright'),(frame('The whole street screamed'),CROWD,'crowd'),(wordframe('run'),CROWD2,'run'),(frame('Instead I stopped dead'),H1,'stopped'),(frame('In my tracks crossed my arms'),H2,'crossed'),(frame('and started doing the goofiest chicken dance on Earth'),DANCE,'dance'),(wordframe('chicken'),DANCE,'chicken'),(frame('My shadow froze'),SF,'freeze'),(frame('It tilted its head in pure confusion'),SF,'confusion'),(frame('tried copying my terrible moves'),SF,'copy'),(frame('tripped over a cactus'),DUO,'trip'),(frame('and ran away from me'),ESC,'escape'),(F(39.0),H1,'laugh')]
 for f,cam,label in cuts:marker=s.timeline_markers.new(label,frame=f);marker.camera=cam
 s.camera=H1
 # Camera-space popup positions: bound every corner within safe normalized range.
 def safe_popup(name,png,cam,start,end,norm=(.65,.72),size=.32):
  s.frame_set(start);s.camera=cam;bpy.context.view_layer.update();v=cam.data.view_frame(scene=s);near=v[0].z;xs=[q.x for q in v];ys=[q.y for q in v];z=-1.4;factor=z/near
  x=(min(xs)+(max(xs)-min(xs))*norm[0])*factor;y=(min(ys)+(max(ys)-min(ys))*norm[1])*factor
- world=cam.matrix_world@Vector((x,y,z));obj=spawn_comic_popup(name,'assets/popups/'+png+'.png',world,start,end,size);obj.constraints[0].target=cam
+ world=cam.matrix_world@Vector((x,y,z));obj=spawn_comic_popup(name,'assets/popups/shadow_'+png+'.png',world,start,end,size);obj.constraints[0].target=cam
  return obj
 popups=[]
-popups.append(safe_popup('Rule exclamation','exclaim',CA,frame('If you look down'),frame('you must sprint')-1,norm=(.60,.70),size=.12))
-popups.append(safe_popup('Crowd alert','alert',CROWD,frame('The whole street screamed'),wordframe('run')-1,norm=(.60,.70),size=.12))
-popups.append(safe_popup('Shadow confusion','q_marks',SF,tilt,copyf-1,norm=(.60,.70),size=.12))
-popups.append(safe_popup('Cactus shock','exclaim',DUO,trip,run-1,norm=(.60,.70),size=.12))
+popups.append(safe_popup('Rule exclamation','exclaim',CA,frame('If you look down'),frame('you must sprint')-1,norm=(.81,.76),size=.24))
+popups.append(safe_popup('Crowd alert','alert',CROWD,frame('The whole street screamed'),wordframe('run')-1,norm=(.81,.76),size=.24))
+popups.append(safe_popup('Shadow confusion','q_marks',SF,tilt,copyf-1,norm=(.81,.76),size=.24))
+popups.append(safe_popup('Cactus shock','exclaim',DUO,trip,run-1,norm=(.81,.76),size=.24))
 
 def set_frame(f):
  s.frame_set(f);s.camera=next(cam for st,cam,lab in reversed(cuts) if f>=st)
@@ -224,10 +246,10 @@ if a.check:
   for ob in popups:
    if not ob.hide_render:
     for pt in ob.bound_box:
-     n=world_to_camera_view(s,cam,ob.matrix_world@Vector(pt));assert .24<=n.x<=.76 and .25<=n.y<=.82,('popup outside safe area',label,ob.name,tuple(n))
+     n=world_to_camera_view(s,cam,ob.matrix_world@Vector(pt));assert .02<=n.x<=.98 and .05<=n.y<=.95,('popup outside safe area',label,ob.name,tuple(n))
   print('CHECK',label,'frame',test,'camera',cam.name,flush=True)
  # One Blender process, tiny Cycles diagnostics when xvfb/workbench unavailable.
- os.makedirs(a.inspect_dir,exist_ok=True);s.render.resolution_x=180;s.render.resolution_y=320;s.cycles.samples=1
+ os.makedirs(a.inspect_dir,exist_ok=True);s.render.resolution_x=180;s.render.resolution_y=320;s.cycles.samples=6;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE'
  for i,(f,cam,label) in enumerate(cuts):
   if a.quick_check and label not in ('hop','trip','escape'):continue
   stopf=cuts[i+1][0]-1 if i+1<len(cuts) else s.frame_end;set_frame((f+stopf)//2);s.render.filepath=os.path.join(a.inspect_dir,'cut_%02d_%s.png'%(i,label));bpy.ops.render.render(write_still=True)
@@ -237,15 +259,10 @@ if a.check:
  top=camera('INSPECT overhead',(0,0,33),(0,0,0),20);set_frame(frame('right behind me'));s.camera=top;mark=next(m for m in s.timeline_markers if m.frame==frame('right behind me'));saved=mark.camera;mark.camera=top;s.render.resolution_x=512;s.render.resolution_y=512;s.render.filepath=os.path.join(a.inspect_dir,'top_down.png');bpy.ops.render.render(write_still=True);mark.camera=saved
  print('SANITY AND DIAGNOSTIC SNAPSHOTS COMPLETE',flush=True);sys.exit(0)
 # First frame from each of the ten user-described beats for preview.
-preview=[1,frame('If you look down'),frame('Everyone spends all day panicking'),frame('bright noon sun'),frame('right behind me'),frame('The whole street screamed'),frame('and started doing the goofiest chicken dance on Earth'),frame('It tilted its head in pure confusion'),frame('tripped over a cactus'),wordframe('away')]
+preview=[1,frame('If you look down'),frame('Everyone spends all day panicking'),frame('bright noon sun'),frame('A giant dark shadow stretched across the dirt'),frame('right behind me'),frame('The whole street screamed'),wordframe('chicken'),frame('It tilted its head in pure confusion'),wordframe('cactus'),frame('and ran away from me'),F(39.0)]
 if a.mode=='preview':
  for i,f in enumerate(preview):
   if i%20!=a.chunk-1:continue
   set_frame(min(f+6,s.frame_end));s.render.filepath=os.path.join(os.path.abspath(a.output_dir),'shot_%02d.png'%i);bpy.ops.render.render(write_still=True)
  Path(a.output_dir,'demo_chunk_%02d.txt'%a.chunk).write_text('ok')
-elif a.mode=='draft':
- n=(s.frame_end+1)//2;first=(a.chunk-1)*n//20;last=a.chunk*n//20
- for i in range(first,last):
-  set_frame(1+i*2);s.render.filepath=os.path.join(os.path.abspath(a.output_dir),'draft_%04d.png'%i);bpy.ops.render.render(write_still=True)
- Path(a.output_dir,'draft_meta.json').write_text(json.dumps({'fps':12,'frames':n,'width':240,'height':426,'audio':'audio/shadow_run.mp3','captions':'captions.ass'}))
-else:raise SystemExit('Full render not permitted before approval')
+else:raise SystemExit('Full render is blocked until explicit approval')

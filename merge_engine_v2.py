@@ -1,12 +1,14 @@
 """Merge a scene_script preview/draft; draft scene writes draft_meta.json."""
-import argparse,json,subprocess
+import argparse,json,subprocess,os
 from pathlib import Path
 from PIL import Image,ImageOps,ImageDraw
 p=argparse.ArgumentParser();p.add_argument('--mode',choices=['preview','draft'],required=True);p.add_argument('--skip-audio',action='store_true');a=p.parse_args();folder=Path('build')
 if a.mode=='preview':
     shots=sorted(folder.glob('shot_*.png'))
     if not shots:raise SystemExit('No preview shots')
-    thumbw,thumbh=270,480;cols=4;rows=(len(shots)+cols-1)//cols
+    expected=int(os.environ.get('EXPECT_PREVIEW_SHOTS','0'))
+    if expected and len(shots)!=expected:raise SystemExit(f'Expected {expected} preview shots, found {len(shots)}')
+    thumbw,thumbh=int(os.environ.get('PREVIEW_THUMB_WIDTH','270')),int(os.environ.get('PREVIEW_THUMB_HEIGHT','480'));cols=4;rows=(len(shots)+cols-1)//cols
     sheet=Image.new('RGB',(cols*thumbw,rows*(thumbh+32)),'#101821');draw=ImageDraw.Draw(sheet)
     for i,path in enumerate(shots):
         image=ImageOps.fit(Image.open(path).convert('RGB'),(thumbw,thumbh));x=(i%cols)*thumbw;y=(i//cols)*(thumbh+32);sheet.paste(image,(x,y));draw.text((x+8,y+thumbh+8),path.stem,fill='white')
