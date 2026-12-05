@@ -1,7 +1,7 @@
 name: Blender Shorts — turbo CPU render
 # Render TV / Modal dropped permanently. Free CPU runners only.
-# preview: 1 fast job — one crisp 360x640 frame per shot -> preview_sheet.jpg
-# full:    10 parallel shard jobs (round-robin shots) -> 1 fast stitch/mux job
+# preview: 4 parallel shard jobs (270x480, 4 samples, 1 bounce, OIDN) + 1 fast stitch job -> preview_sheet.jpg
+# full:    20 parallel shard jobs (720x1280 @ 24fps, 10 samples, 2 bounces, OIDN) -> 1 fast stitch/mux job -> final_short.mp4
 on:
   workflow_dispatch:
     inputs:
@@ -11,7 +11,7 @@ on:
         default: build_scene.py
         type: string
       mode:
-        description: preview = per-shot contact sheet; full = 10-way sharded final video
+        description: preview = sharded per-shot contact sheet; full = 20-way sharded final video
         required: true
         default: preview
         type: choice
@@ -32,14 +32,16 @@ concurrency:
   group: blender-shorts-turbo
   cancel-in-progress: false
 
-env:
-  BLENDER_TAR: https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
-
 jobs:
   preview:
     if: ${{ inputs.mode == 'preview' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - name: Restore cached Blender install
@@ -51,39 +53,58 @@ jobs:
       - name: Download Blender on cache miss
         if: steps.blender.outputs.cache-hit != 'true'
         run: |
-          curl -fsSL --retry 3 "$BLENDER_TAR" -o /tmp/blender.tar.xz
+          curl -fsSL --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
           tar -xf /tmp/blender.tar.xz -C /tmp
           mv /tmp/blender-4.2.3-linux-x64 /tmp/blender
           rm /tmp/blender.tar.xz
-      - name: Ensure ffmpeg + Pillow
-        run: |
-          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
-          python3 -m pip install --disable-pip-version-check -q Pillow
       - name: Validate shot doc (Blender-free)
         run: python3 build_scene.py --mode validate
-      - name: Render one 360x640 frame per shot (8 samples, persistent data)
+      - name: Render preview shard ${{ matrix.shard }} (270x480, 4 samples, 1 bounce)
         env:
+          SHARD: ${{ matrix.shard }}
           SCENE_SCRIPT: ${{ inputs.scene_script }}
         run: |
           blender_with_retry() {
             /tmp/blender/blender -b -noaudio -t 4 --python-exit-code 1 "$@" || {
               status=$?
-              echo "Render failed with status $status at -t 4; retrying at -t 2."
-              rm -f build/shot_*.png build/preview_sheet.jpg
+              echo "Preview shard $SHARD failed with status $status at -t 4; retrying at -t 2."
+              rm -f build/shot_*.png
               /tmp/blender/blender -b -noaudio -t 2 --python-exit-code 1 "$@"
             }
           }
           [[ "$SCENE_SCRIPT" =~ ^[A-Za-z0-9_-]+\.py$ ]] && test -f "$SCENE_SCRIPT" || { echo 'Invalid scene_script' >&2; exit 1; }
           audio="audio/compliments_illegal.mp3"
-          args=(--mode preview --output-dir build)
+          args=(--mode preview --shard "$SHARD" --shards 4 --output-dir build)
           if [ -f "$audio" ]; then args+=(--audio "$audio"); fi
           blender_with_retry -P "$SCENE_SCRIPT" -- "${args[@]}"
-      - name: Stitch preview_sheet.jpg (runner python, bpy-free)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-shard-${{ matrix.shard }}
+          path: |
+            build/shot_*.png
+            build/empty_shard_*.txt
+          if-no-files-found: error
+
+  preview_sheet:
+    if: ${{ inputs.mode == 'preview' }}
+    needs: [preview]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: preview-shard-*
+          path: build
+          merge-multiple: true
+      - name: Stitch preview_sheet.jpg (bpy-free, Pillow only)
         env:
           SCENE_SCRIPT: ${{ inputs.scene_script }}
-        run: python3 "$SCENE_SCRIPT" --mode sheet --output-dir build
-      - name: Check outputs
-        run: test -f build/preview_sheet.jpg || { echo 'missing preview_sheet.jpg' >&2; exit 1; }
+        run: |
+          python3 -m pip install --disable-pip-version-check -q Pillow
+          [[ "$SCENE_SCRIPT" =~ ^[A-Za-z0-9_-]+\.py$ ]] && test -f "$SCENE_SCRIPT" || { echo 'Invalid scene_script' >&2; exit 1; }
+          python3 "$SCENE_SCRIPT" --mode sheet --output-dir build
+          test -f build/preview_sheet.jpg || { echo 'missing preview_sheet.jpg' >&2; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: preview-sheet
@@ -96,9 +117,9 @@ jobs:
     timeout-minutes: 150
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 20
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@v4
       - name: Restore cached Blender install
@@ -110,13 +131,13 @@ jobs:
       - name: Download Blender on cache miss
         if: steps.blender.outputs.cache-hit != 'true'
         run: |
-          curl -fsSL --retry 3 "$BLENDER_TAR" -o /tmp/blender.tar.xz
+          curl -fsSL --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
           tar -xf /tmp/blender.tar.xz -C /tmp
           mv /tmp/blender-4.2.3-linux-x64 /tmp/blender
           rm /tmp/blender.tar.xz
       - name: Ensure ffmpeg
         run: command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
-      - name: Render shard ${{ matrix.shard }} (round-robin shots, 720x1280 @ 12 samples)
+      - name: Render full shard ${{ matrix.shard }} (720x1280 @ 24fps, 10 samples, 2 bounces)
         env:
           SHARD: ${{ matrix.shard }}
           SCENE_SCRIPT: ${{ inputs.scene_script }}
@@ -125,14 +146,14 @@ jobs:
           blender_with_retry() {
             /tmp/blender/blender -b -noaudio -t 4 --python-exit-code 1 "$@" || {
               status=$?
-              echo "Shard $SHARD failed with status $status at -t 4; retrying at -t 2."
+              echo "Full shard $SHARD failed with status $status at -t 4; retrying at -t 2."
               rm -rf build/segpng_* build/seg_*.mp4
               /tmp/blender/blender -b -noaudio -t 2 --python-exit-code 1 "$@"
             }
           }
           [[ "$SCENE_SCRIPT" =~ ^[A-Za-z0-9_-]+\.py$ ]] && test -f "$SCENE_SCRIPT" || { echo 'Invalid scene_script' >&2; exit 1; }
           audio="audio/compliments_illegal.mp3"
-          args=(--mode full --shard "$SHARD" --shards 10 --output-dir build)
+          args=(--mode full --shard "$SHARD" --shards 20 --output-dir build)
           if [ -f "$audio" ] && [ "$SKIP_AUDIO" != true ]; then args+=(--audio "$audio"); fi
           blender_with_retry -P "$SCENE_SCRIPT" -- "${args[@]}"
       - uses: actions/upload-artifact@v4
@@ -140,7 +161,7 @@ jobs:
           name: shard-${{ matrix.shard }}
           path: |
             build/seg_*.mp4
-            build/captions.ass
+            build/empty_shard_*.txt
           if-no-files-found: error
 
   full_stitch:
@@ -164,6 +185,8 @@ jobs:
         run: |
           [[ "$SCENE_SCRIPT" =~ ^[A-Za-z0-9_-]+\.py$ ]] && test -f "$SCENE_SCRIPT" || { echo 'Invalid scene_script' >&2; exit 1; }
           ls build/seg_*.mp4
+          # Regenerate captions.ass bpy-free from words.json (identical to shard builds).
+          python3 "$SCENE_SCRIPT" --mode validate
           args=(--mode stitch --output-dir build)
           if [ "$SKIP_AUDIO" = true ]; then
             args+=(--skip-audio)

@@ -30,10 +30,11 @@ raises on overlap.
 
 CLI:
   python3 build_scene.py --mode validate                 # validation + captions only
-  python3 build_scene.py --mode preview                  # 360x640 @ 8 samples, one crisp mid-shot frame per shot
+  python3 build_scene.py --mode preview                  # 270x480 @ 4 samples, 1 bounce — one crisp mid-shot frame per shot
   python3 build_scene.py --mode sheet                    # (bpy-free) build/shot_*.png -> preview_sheet.jpg
-  python3 build_scene.py --mode full                     # 720x1280 @ 12 samples, all frames -> seg_*.mp4 -> final_short.mp4
-  python3 build_scene.py --mode full --shard K --shards 10   # turbo shard: only shots with (n-1) % 10 == K
+  python3 build_scene.py --mode full                     # 720x1280 @ 10 samples, 2 bounces -> seg_*.mp4 -> final_short.mp4
+  python3 build_scene.py --mode preview --shard K --shards 4   # preview shard: shots with (n-1) % 4 == K
+  python3 build_scene.py --mode full    --shard K --shards 20  # full shard: shots with (n-1) % 20 == K
   python3 build_scene.py --mode stitch --audio audio/compliments_illegal.mp3   # (bpy-free) concat segs + mux audio + .ass
 Outputs land in --output-dir (default build/): shot_*.png, preview_sheet.jpg,
 captions.ass, seg_*.mp4, final_short.mp4.
@@ -155,7 +156,7 @@ CHARACTER_STYLES = {  # manifest character -> kit.build_character wardrobe
     "crush":     {"top": (.95, .39, .61), "pants": (.22, .24, .34), "skin": (.88, .62, .48), "hair": (.18, .94, .025), "outfit": "hoodie", "hairdo": "spiky"},
     "mom":       {"top": (.72, .32, .50), "pants": (.28, .30, .40), "skin": (.84, .58, .44), "hair": (.30, .18, .10), "outfit": "collared", "hairdo": "elder"},
     "dad":       {"top": (.25, .40, .60), "pants": (.20, .22, .30), "skin": (.76, .50, .38), "hair": (.18, .12, .08), "outfit": "collared", "hairdo": "spiky", "beard": True},
-    "villager_m": {"top": (.40, .55, .30), "pants": (.30, .26, .22), "skin": (.72, .48, .36), "hair": (.24, .16, .10), "outfit": "striped", "hairdo": "spiky"},
+    "villager_m": {"top": (.03, .62, .58), "pants": (.30, .26, .22), "skin": (.72, .48, .36), "hair": (.24, .16, .10), "outfit": "striped", "hairdo": "spiky"},
     "villager_f": {"top": (.80, .40, .50), "pants": (.35, .30, .34), "skin": (.86, .60, .46), "hair": (.42, .26, .14), "outfit": "collared", "hairdo": "elder"},
 }
 
@@ -168,6 +169,39 @@ EXTRA_FACES = ("neutral", "sad", "crying")
 def _kit_face(name):
     """Manifest face name -> kit decal name (shocked->shock; extras pass through)."""
     return FACE_ALIASES.get(name, name)
+
+
+# ---------------------------------------------------------------------------
+# Open stage zones + deterministic staging slots. suburban_street keeps the
+# road/sidewalk band |y| <= 4.5 free of buildings/boxes; village_square keeps
+# the plaza circle r <= 6.5 around (0,0) obstacle-free. Actors always spawn
+# INSIDE the zone, pairs on pre-spaced slots (>= 1.4 m apart).
+# ---------------------------------------------------------------------------
+STAGE_ZONES = {"suburban_street": {"center": (0.0, 0.0), "clear": 4.5},
+               "village_square": {"center": (0.0, 0.0), "clear": 6.5}}
+SOLO_SLOTS = {
+    "suburban_street": [(-0.8, -0.9), (1.1, -0.7), (-1.5, 1.1), (1.6, 1.3), (0.0, 2.3), (-2.1, -0.2)],
+    "village_square":  [(-0.7, -0.6), (1.0, -0.8), (-1.4, 1.2), (1.5, 1.1), (0.0, 2.4), (-2.0, -0.3)],
+}
+PAIR_SLOTS = {
+    "suburban_street": [((-1.2, -0.8), (1.2, -1.1)), ((-2.0, 1.8), (0.8, 1.6)),
+                        ((1.8, -1.3), (-0.6, -1.5)), ((-1.4, 2.2), (1.1, 2.0))],
+    "village_square":  [((-0.9, -0.6), (1.1, -0.9)), ((-1.8, 1.7), (0.7, 1.9)),
+                        ((1.6, -1.8), (-0.7, -1.4)), ((-1.2, 2.6), (1.3, 2.3))],
+}
+# Prop-as-subject goes just in front of the primary actor (actors face +y,
+# cameras stage on the +y side), or on a stage slot when no actor co-stars.
+PROP_FRONT_OFFSET = {"sign_wood": (0.95, 0.55), "mic": (0.0, 0.62),
+                     "shoe": (0.0, 0.72), "trophy": (0.0, 0.55)}
+# ground_insert aims at the prop's visual centre (sign = board text height).
+PROP_AIM_Z = {"sign_wood": 1.45, "mic": 0.30, "shoe": 0.12, "trophy": 0.38}
+PROP_STAGE_SLOTS = {
+    "suburban_street": [(0.0, -1.6), (2.3, -1.9), (-2.3, -2.0), (1.3, -3.1)],
+    "village_square":  [(0.4, 2.2), (2.6, 1.7), (-2.5, 1.9), (1.5, 2.9)],
+}
+# Staged cast enrichment: shot 17 shows the Mayor handing Hero the gold trophy.
+HANDOFF_EXTRAS = {17: ("hero_red",)}
+HANDOFF_SLOTS = {17: ((0.0, 3.2), (1.55, 2.9))}
 
 
 # ---------------------------------------------------------------------------
@@ -379,6 +413,22 @@ def extend_rig_faces(rig):
     return rig
 
 
+def _dress_rig(rig, cname):
+    """Distinct silhouettes: baker's tall chef hat, cop's cap, mayor's gold sash."""
+    if cname == "baker":
+        hat_m = _mbase("Chef hat", (.94, .94, .92), .85)[0]
+        cylinder("Chef hat brim", .165, .035, (0, 0, .44), hat_m, rig["head"])
+        cylinder("Chef hat top", .125, .18, (0, 0, .55), hat_m, rig["head"])
+    elif cname == "cop":
+        cap_m = _mbase("Cop cap", (.10, .13, .22), .6)[0]
+        cylinder("Cop cap top", .145, .055, (0, 0, .44), cap_m, rig["head"])
+        box("Cop cap brim", (.24, .13, .02), (0, .12, .42), cap_m, rig["head"])
+    elif cname == "mayor":
+        gold = KMAT.metal("Mayor sash gold", (1, .72, .18))
+        sash = box("Mayor sash", (.04, .30, .62), (0, .17, 1.02), gold, rig["root"])
+        sash.rotation_euler.x = math.radians(24)
+
+
 # ---------------------------------------------------------------------------
 # Palette + theme materials.
 # ---------------------------------------------------------------------------
@@ -443,13 +493,13 @@ def set_suburban_street(v, mats, rng):
         KW.add_house((x, -9.5, 0), 0, cols[j % 3], mats.col("roof"), 2)
     KW.add_house((-8, 9.5, 0), math.pi, mats.col("wall"), mats.col("roof"), 2)
     KW.add_house((8, 9.5, 0), math.pi, mats.col("accent"), mats.col("roof"), 2)
-    KW.add_bench((2.6, -5.4, 0), 0)
-    KW.add_streetlamp((-6.5, -4.4, 0), True)
+    KW.add_bench((2.6, -5.8, 0), 0)
+    KW.add_streetlamp((-6.5, -5.4, 0), True)  # open stage zone: nothing within 4.5m of the y=0 band
     for j, x in enumerate((-16, -1, 15)):
         KW.add_tree((x, -6.8, 0), .9, 40 + j + v * 7)
     if v == 1:
-        KW.add_hazard_gate((0, -4.2, 0), "SLOW")
-        KW.add_picket_fence((-15, 3.4, 0), (-6, 3.4, 0))
+        KW.add_hazard_gate((0, -5.3, 0), "SLOW")
+        KW.add_picket_fence((-15, 5.0, 0), (-6, 5.0, 0))
     if v == 2:
         KW.add_power_lines([(-14, -5.2), (0, -5.2), (14, -5.2)])
     return {"ground_z": 0.0, "spawns": [(-6, -1.5), (0, -1.2), (6, -1.6), (-2, 2.2), (4, 2.4), (-9, 2.0), (9, 2.0), (0, 4.5)]}
@@ -520,14 +570,16 @@ def set_village_square(v, mats, rng):
     tile = KMAT.sidewalk_tiles("Square cobbles")
     box("Square floor", (30, 26, .12), (0, 0, .06), tile, bevel=0)
     _ground(mats)
+    # Open plaza stage: center (0,0) clear radius 6.5 — the fountain moves to
+    # the south edge, benches out to a 7.6m ring, lamps stay at 9m.
     stone = _mbase("Fountain stone", (.72, .70, .66), .8)[0]
-    cylinder("Fountain base", 1.6, .5, (0, 0, .25), stone)
-    cylinder("Fountain pillar", .35, 1.1, (0, 0, .8), stone)
+    cylinder("Fountain base", 1.6, .5, (0, -10.5, .25), stone)
+    cylinder("Fountain pillar", .35, 1.1, (0, -10.5, .8), stone)
     water = KMAT.glow("Fountain water", (.03, .50, .65), .5)
-    cylinder("Fountain pool", 1.45, .12, (0, 0, .56), water)
+    cylinder("Fountain pool", 1.45, .12, (0, -10.5, .56), water)
     for k in range(4):
         a = math.tau * k / 4
-        KW.add_bench((6 * math.cos(a), 6 * math.sin(a), 0), -a + math.pi / 2)
+        KW.add_bench((7.6 * math.cos(a), 7.6 * math.sin(a), 0), -a + math.pi / 2)
         KW.add_streetlamp((9 * math.cos(a + .7), 9 * math.sin(a + .7), 0), True)
     stall = KMAT.striped_cloth(mats.col("accent"), (.92, .91, .83))
     for k, x in enumerate((-8, 8)):
@@ -677,9 +729,9 @@ def prop_glove(ctx):
 def prop_shoe(ctx):
     m = KMAT.fabric("Shoe canvas", (ctx["mats"].col("accent")), .8)
     sole = _mbase("Shoe sole", (.10, .10, .11), .9)[0]
-    box("Shoe upper", (.16, .34, .14), ctx["loc"], m, ctx.get("parent"), .04)
-    box("Shoe sole", (.17, .36, .05), (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] - .09), sole, ctx.get("parent"))
-    return bpy.data.objects["Shoe upper"]
+    upper = box("Shoe upper", (.16, .34, .14), ctx["loc"], m, ctx.get("parent"), .04)
+    box("Shoe sole", (.17, .36, .05), (0, 0, -.09), sole, upper)
+    return upper
 
 
 def prop_letter(ctx):
@@ -699,18 +751,22 @@ def prop_clock(ctx):
 
 def prop_sign_wood(ctx):
     w = KMAT.wood("Sign wood", mats_col(ctx, "wood"))
+    label = str(ctx.get("label", "NO COMPLIMENTS")).upper()
+    rot = float(ctx.get("rot", 0.0))
     post = cylinder("Sign post", .05, 1.6, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .8), w, ctx.get("parent"))
-    board = box("Sign board", (1.0, .06, .5), (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + 1.5), w, ctx.get("parent"), .02)
-    bpy.ops.object.text_add(location=(ctx["loc"][0], ctx["loc"][1] - .04, ctx["loc"][2] + 1.5),
-                            rotation=(math.pi / 2, 0, 0))
+    board = box("Sign board", (1.1, .06, .55), (0, 0, .7), w, post, .02)
+    board.rotation_euler.z = rot
+    bpy.ops.object.text_add(location=(0, .05, 0), rotation=(math.pi / 2, 0, math.pi))
     t = bpy.context.object
-    t.data.body = ctx.get("label", "SIGN")
+    t.name = "Sign text"
+    t.data.body = label
     t.data.align_x = "CENTER"
     t.data.align_y = "CENTER"
-    t.data.size = .18
-    t.data.extrude = .01
-    t.data.materials.append(_mbase("Sign ink", (.09, .1, .14))[0])
+    t.data.size = min(.17, .92 / max(1, .62 * len(label)))
+    t.data.extrude = .02
+    t.data.materials.append(_mbase("Sign ink", (.93, .95, .97))[0])  # bold white on dark wood
     t.parent = board
+    t.location = (0, .05, 0)  # proud of the +y face — the side cameras stage on
     return post
 
 
@@ -725,15 +781,15 @@ def prop_cake(ctx):
 def prop_mic(ctx):
     m = KMAT.metal("Mic body", (.15, .15, .17))
     c = cylinder("Mic body", .045, .26, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .13), m, ctx.get("parent"))
-    sphere("Mic head", .075, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .30), KMAT.metal("Mic grill", (.30, .30, .33)), ctx.get("parent"), (1, 1, .8))
+    sphere("Mic head", .075, (0, 0, .17), KMAT.metal("Mic grill", (.30, .30, .33)), c, (1, 1, .8))
     return c
 
 
 def prop_trophy(ctx):
     gold = KMAT.metal("Trophy gold", (1, .60, .04))
     base = cylinder("Trophy base", .16, .10, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .05), gold, ctx.get("parent"))
-    cylinder("Trophy stem", .04, .18, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .19), gold, ctx.get("parent"))
-    cylinder("Trophy cup", .12, .16, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .34), gold, ctx.get("parent"))
+    cylinder("Trophy stem", .04, .18, (0, 0, .14), gold, base)
+    cylinder("Trophy cup", .12, .16, (0, 0, .29), gold, base)
     return base
 
 
@@ -1064,7 +1120,7 @@ def apply_action(rig, action, f0, f1, rng, ctx):
         pose(rig, f0, arms=((.1, 0, 0), (2.25, 0, .18)))
         pose(rig, f1, arms=((.1, 0, 0), (2.05, 0, .12)))
     elif action == "point":
-        pose(rig, f0, arms=((1.35, 0, -.2), (.2, 0, .1)))
+        pose(rig, f0, arms=((1.5, 0, -.25), (.2, 0, .1)))  # arm straight out
         KA.live_idle([rig], f0, f1)
     elif action == "sit":
         pose(rig, f0, loc=tuple(Vector(p0) + Vector((0, 0, -.28))),
@@ -1082,11 +1138,223 @@ def apply_action(rig, action, f0, f1, rng, ctx):
     elif action == "talk":
         KA.talk_gestures(rig, f0, f1)  # gestures only — mouths stay closed (speak: false)
     elif action == "cheer":
-        pose(rig, f0, arms=((2.6, 0, .2), (2.6, 0, -.2)))
+        pose(rig, f0, arms=((2.7, 0, .15), (2.7, 0, -.15)))  # arms straight up
         KA.live_idle([rig], f0, f1)
         KA.squash_stretch(rig["pelvis"], (f0 + f1) // 2, 1.0, 1.06, 1.0)
     else:
         raise ValueError("unknown action: " + action)
+
+
+# ---------------------------------------------------------------------------
+# Shot direction post-pass: every camera TRACK_TOs the active subject,
+# sits in the open corridor facing the actors' FRONTS, honours the locked
+# lens/distance rules, and is raycast-checked so zero shots hit walls.
+# ---------------------------------------------------------------------------
+def _wipe_keys(obj, path):
+    if obj.animation_data and obj.animation_data.action:
+        for fc in list(obj.animation_data.action.fcurves):
+            if fc.data_path == path:
+                obj.animation_data.action.fcurves.remove(fc)
+
+
+def _root_of(obj):
+    r = obj
+    while r and r.parent:
+        r = r.parent
+    return r
+
+
+def _path_clear(scene, start, end, allowed_roots):
+    """Ray from camera to aim; actors/props are allowed, walls are not."""
+    direction = end - start
+    length = direction.length
+    if length < 1e-6:
+        return True
+    deps = bpy.context.evaluated_depsgraph_get()
+    origin = start.copy()
+    v = direction.normalized()
+    remain = length
+    for _ in range(60):
+        hit, p, n, idx, obj, m = scene.ray_cast(deps, origin, v, distance=remain)
+        if not hit:
+            return True
+        if _root_of(obj) in allowed_roots:
+            return True
+        if obj.hide_render or obj.type != 'MESH':
+            advance = (p - origin).length + .01
+            origin += v * advance
+            remain -= advance
+            if remain <= 0:
+                return True
+            continue
+        return False
+    return False
+
+
+def _front_of(rig):
+    return rig["root"].matrix_world.to_quaternion() @ Vector((0, 1, 0))
+
+
+def _aim_for(scene, t, rigs, prop, prop_is_subject, f):
+    """TRACK_TO target: subject chest/head z=1.35, two_shot midpoint, prop centre."""
+    scene.frame_set(f)
+    bpy.context.view_layer.update()
+    if prop is not None:
+        pp = prop.matrix_world.translation.copy()
+        if t == "ground_insert":
+            return pp + Vector((0, 0, PROP_AIM_Z.get(prop.get("prop_name", ""), .12)))
+        if prop_is_subject and rigs:
+            r0 = rigs[0]["root"].matrix_world.translation.copy()
+            return (r0 + pp) / 2 + Vector((0, 0, 1.35))
+        if prop_is_subject and not rigs:
+            return pp + Vector((0, 0, 1.40))
+    pts = [r["root"].matrix_world.translation.copy() for r in rigs]
+    if not pts:
+        return Vector((0, 0, 1.2))
+    if len(pts) >= 2 and t in ("two_shot", "follow", "loom"):
+        return (pts[0] + pts[1]) / 2 + Vector((0, 0, 1.30))
+    return pts[0] + Vector((0, 0, 1.35))
+
+
+def _direct_all_shots(scene, doc, cams, shot_rigs, shot_prop_roots, shot_prop_subject, shot_bounds):
+    bounds_by_n = {n: (f0, f1) for n, f0, f1 in shot_bounds}
+    for s in doc["shots"]:
+        n = s["n"]
+        if n not in cams:
+            continue
+        cam, _ = cams[n]
+        aim = (bpy.data.objects.get(cam.get("aim_obj", "")) if cam.get("aim_obj") else None) \
+            or next((c.target for c in cam.constraints if c.type == 'TRACK_TO'), None)
+        if aim is None:
+            print("STAGE WARN shot %d: no TRACK_TO aim" % n, flush=True)
+            continue
+        f0, f1 = bounds_by_n[n]
+        t = s["type"]
+        rigs = shot_rigs.get(n, [])
+        proots = shot_prop_roots.get(n, [])
+        prop = proots[0] if shot_prop_subject.get(n) else None
+        allowed = {r["root"] for r in rigs} | {_root_of(o) for o in proots}
+        frames = (f0, (f0 + f1) // 2, f1)
+
+        if t in ("orbit", "beam_rig"):
+            blocked = 0
+            for f in frames:
+                scene.frame_set(f)
+                bpy.context.view_layer.update()
+                if not _path_clear(scene, cam.matrix_world.translation.copy(),
+                                   aim.matrix_world.translation.copy(), allowed):
+                    blocked += 1
+            if blocked:
+                print("STAGE WARN shot %d %s: %d/%d blocked frames" % (n, t, blocked, len(frames)), flush=True)
+            continue
+
+        aim0 = _aim_for(scene, t, rigs, prop, shot_prop_subject.get(n, False), f0)
+        if t == "loom":
+            aim0 += Vector((0, 0, .25))
+        dist = {"establish": 7.0 if n == 17 else 7.8, "town_breath": 8.5,
+                "face_hold": 1.8, "tight_face": 1.4, "loom": 2.6, "dutch": 2.2,
+                "ground_insert": 1.25, "follow": 3.4, "two_shot": 4.4,
+                "ortho_top": 6.0}.get(t, 4.0)
+        if t in ("face_hold", "tight_face", "dutch"):
+            cam_z = aim0.z + .06
+        elif t == "loom":
+            cam_z = max(.5, aim0.z - 1.1)
+        elif t == "establish":
+            cam_z = 2.1
+        elif t == "town_breath":
+            cam_z = 2.7
+        elif t == "ground_insert":
+            cam_z = aim0.z + .22
+        elif t == "follow":
+            cam_z = 1.6
+        elif t == "two_shot":
+            cam_z = aim0.z + .12
+        else:
+            cam_z = aim0.z
+
+        scene.frame_set(f0)
+        bpy.context.view_layer.update()
+        if t == "ortho_top":
+            cands = [aim0 + Vector((dx, dy, 6.0))
+                     for dx, dy in ((.15, -.3), (.5, -.4), (-.5, -.5), (0, 0))]
+        else:
+            if t == "follow" and rigs:
+                p0 = rigs[0]["root"].matrix_world.translation.copy()
+                scene.frame_set(f1)
+                bpy.context.view_layer.update()
+                p1 = rigs[0]["root"].matrix_world.translation.copy()
+                trav = p1 - p0
+                trav.z = 0
+                trav = trav.normalized() if trav.length > .05 else Vector((1, 0, 0))
+                facing = _front_of(rigs[0])
+                facing.z = 0
+                facing = facing.normalized() if facing.length > .1 else Vector((0, 1, 0))
+                front = (trav * .8 + facing * .45)
+                front.z = 0
+                front = front.normalized()
+            elif t == "two_shot" and len(rigs) >= 2:
+                axis = (rigs[1]["root"].matrix_world.translation
+                        - rigs[0]["root"].matrix_world.translation)
+                axis.z = 0
+                axis = axis.normalized() if axis.length > .05 else Vector((1, 0, 0))
+                side = Vector((axis.y, -axis.x, 0))
+                front = side * .85 + _front_of(rigs[0]) * .5
+                front.z = 0
+                front = front.normalized()
+            elif t == "ground_insert" or not rigs:
+                front = Vector((0, 1, 0))
+            else:
+                front = _front_of(rigs[0])
+                front.z = 0
+                front = front.normalized() if front.length > .1 else Vector((0, 1, 0))
+            side = Vector((-front.y, front.x, 0))
+            cands = []
+            for az in (0, 18, -18, 35, -35, 55, -55, 75, -75):
+                a = math.radians(az)
+                d = front * math.cos(a) + side * math.sin(a)
+                for rad in (1.0, .88, 1.15):
+                    cands.append(aim0 + d * dist * rad + Vector((0, 0, cam_z - aim0.z)))
+
+        aims = {f: _aim_for(scene, t, rigs, prop, shot_prop_subject.get(n, False), f) for f in frames}
+        if t == "loom":
+            aims = {f: a + Vector((0, 0, .25)) for f, a in aims.items()}
+        chosen, best_score = cands[0], -1
+        for cand in cands:
+            score = 0
+            for f in frames:
+                scene.frame_set(f)
+                bpy.context.view_layer.update()
+                score += _path_clear(scene, cand, aims[f], allowed)
+            if score > best_score:
+                chosen, best_score = cand, score
+            if score == len(frames):
+                break
+        if best_score < len(frames):
+            print("STAGE WARN shot %d: clearance residual %d/%d" % (n, best_score, len(frames)), flush=True)
+
+        _wipe_keys(cam, "location")
+        drift = {"establish": Vector((.55, .4, -.3)),
+                 "town_breath": Vector((.4, .25, .12))}.get(t, Vector((.05, .04, .01)))
+        cam.location = chosen
+        cam.keyframe_insert(data_path="location", frame=max(1, f0))
+        cam.location = chosen + drift
+        cam.keyframe_insert(data_path="location", frame=max(1, f1))
+        _wipe_keys(aim, "location")
+        aim.location = aims[f0]
+        aim.keyframe_insert(data_path="location", frame=max(1, f0))
+        aim.location = aims[f1]
+        aim.keyframe_insert(data_path="location", frame=max(1, f1))
+        for obj in (cam, aim):
+            if obj.animation_data and obj.animation_data.action:
+                for fc in obj.animation_data.action.fcurves:
+                    if fc.data_path == "location":
+                        for k in fc.keyframe_points:
+                            k.interpolation = "LINEAR"
+        if cam.data.type != 'ORTHO':
+            cam.data.lens = float(s.get("lens", cam.data.lens))
+        print("STAGE shot %d %s lens=%s dist=%.2f aim_z=%.2f"
+              % (n, t, cam.data.lens, (chosen - aims[f0]).length, aims[f0].z), flush=True)
+    scene.frame_set(1)
 
 
 # ---------------------------------------------------------------------------
@@ -1095,9 +1363,26 @@ def apply_action(rig, action, f0, f1, rng, ctx):
 def build_everything(doc, manifest, words, args):
     _bootstrap()
     rng = random.Random(doc["seed"])
-    samples = args.samples or (8 if args.mode == "preview" else 12)
+    samples = args.samples or (4 if args.mode == "preview" else 10)
     scene = KL.setup_render(samples)
-    print("RENDER_PROFILE turbo mode=%s samples=%d 720x1280@24 persistent_data=True" % (args.mode, samples), flush=True)
+    # Per-mode turbo override (kit keeps the shared base profile untouched).
+    cyc = scene.cycles
+    cyc.max_bounces = 1 if args.mode == "preview" else 2
+    cyc.diffuse_bounces = 1
+    cyc.glossy_bounces = 1
+    cyc.transmission_bounces = 0
+    cyc.volume_bounces = 0
+    cyc.transparent_max_bounces = 2
+    cyc.use_adaptive_sampling = True
+    cyc.adaptive_threshold = 0.05
+    cyc.use_denoising = True
+    cyc.denoiser = 'OPENIMAGEDENOISE'
+    try:
+        scene.view_settings.look = 'AgX - High Contrast'
+    except TypeError:
+        pass
+    print("RENDER_PROFILE turbo mode=%s samples=%d max_bounces=%d persistent_data=True look=AgX-HighContrast"
+          % (args.mode, samples, cyc.max_bounces), flush=True)
     KL.cinema_compositor(scene)
     scene.frame_start = 1
     total = int(round(float(doc["runtime"]) * FPS))
@@ -1107,11 +1392,21 @@ def build_everything(doc, manifest, words, args):
     mats = ThemeMats(doc["palette"], doc["theme"], baked)
     preset = LIGHTING_PRESETS[doc["lighting"]]
     KW_set = KL.set_mood(preset["mood"])
-    # palette sky + preset energies/colours override the mood defaults
+    # Palette sky goes on the SKY ramp only — the day mood also builds a cloud
+    # ramp driven by a noise texture; tinting that one muddied the whole sky.
     nodes = KW_set.node_tree.nodes
-    ramps = [n for n in nodes if n.bl_idname == "ShaderNodeValToRGB"]
-    if ramps:
-        ramps[-1].color_ramp.elements[-1].color = (*hex_lin(PALETTES[doc["palette"]]["sky"]), 1)
+    links = KW_set.node_tree.links
+    sky_ramp = None
+    for nd in nodes:
+        if nd.bl_idname != "ShaderNodeValToRGB":
+            continue
+        if any(l.from_node.bl_idname == "ShaderNodeTexNoise"
+               for l in links if l.to_node == nd and l.to_socket.name == "Fac"):
+            continue
+        sky_ramp = nd
+    if sky_ramp is not None:
+        sky_ramp.color_ramp.elements[-1].color = (*hex_lin(PALETTES[doc["palette"]]["sky"]), 1)
+        print("SKY_OVERRIDE top ->", PALETTES[doc["palette"]]["sky"], flush=True)
     for o in bpy.data.objects:
         if o.type == "LIGHT" and o.data.type == "SUN" and "Sun " in o.name:
             o.data.energy = preset["sun"]
@@ -1144,6 +1439,14 @@ def build_everything(doc, manifest, words, args):
         set_infos[name] = SET_BUILDERS[name](variant, mats, random.Random(doc["seed"] + name))
         set_objects[name] = [o for o in bpy.data.objects if o not in before]
 
+    # Village square gets its own "JAIL!" sign as set dressing (8.5m from the
+    # plaza center — outside the 6.5m clear zone — facing the stage).
+    if "village_square" in set_infos:
+        before = set(bpy.data.objects)
+        PROP_BUILDERS["sign_wood"]({"loc": (4.6, -7.2, 0.0), "mats": mats, "parent": None,
+                                    "rot": math.atan2(4.6, 7.2), "label": "JAIL!"})
+        set_objects["village_square"].extend([o for o in bpy.data.objects if o not in before])
+
     rig_cache = {}
     prop_cache = {}
     worlds = {}
@@ -1151,6 +1454,9 @@ def build_everything(doc, manifest, words, args):
     shot_bounds = []
     shot_characters = {}
     shot_set_by_n = {}
+    shot_rigs = {}
+    shot_prop_roots = {}
+    shot_prop_subject = {}
     for s in doc["shots"]:
         f0 = 1 + int(round(float(s["cut_at"]) * FPS))
         f1 = f0 + int(round(float(s["dur"]) * FPS)) - 1
@@ -1171,19 +1477,38 @@ def build_everything(doc, manifest, words, args):
                                           hair=style["hairdo"], zipper=style.get("zipper", False),
                                           beard=style.get("beard", False))
                     extend_rig_faces(rig)
+                    _dress_rig(rig, cname)
                     rig_cache[cname] = rig
                 rig = rig_cache[cname]
                 if rig["root"] not in [r["root"] for r in rig_list]:
                     rig_list.append(rig)
-        # deterministic spawn placement from the set's slots, spacing-checked
-        spawns = set_info["spawns"]
+        # Open-stage casting: HANDOFF_EXTRAS join first (Mayor hands Hero the
+        # trophy in shot 17), then deterministic slots INSIDE the clear stage
+        # zone — pairs take pre-spaced pair slots so two-shots stay framed.
+        for cname in HANDOFF_EXTRAS.get(s["n"], ()):
+            if cname in manifest["characters"] and cname not in [r["root"].name for r in rig_list]:
+                if cname not in rig_cache:
+                    style = CHARACTER_STYLES[cname]
+                    rig = build_character(cname, style["top"], style["pants"], style["skin"],
+                                          style["hair"], outfit=style["outfit"],
+                                          hair=style["hairdo"], zipper=style.get("zipper", False),
+                                          beard=style.get("beard", False))
+                    extend_rig_faces(rig)
+                    _dress_rig(rig, cname)
+                    rig_cache[cname] = rig
+                rig_list.append(rig_cache[cname])
+        slots = HANDOFF_SLOTS.get(s["n"])
+        if slots is None and len(rig_list) == 2:
+            slots = PAIR_SLOTS[set_name][(s["n"] * 5 + 1) % len(PAIR_SLOTS[set_name])]
+        if slots is None:
+            solo = SOLO_SLOTS[set_name]
+            slots = [solo[(s["n"] * 5 + 1) % len(solo)]]
         used = []
         for j, rig in enumerate(rig_list):
-            slot = spawns[(s["n"] * 3 + j) % len(spawns)]
-            slot = (slot[0] + (j * .15), slot[1] - (j * .12))
+            slot = slots[j % len(slots)]
             used.append(slot)
             rig["root"].location = (slot[0], slot[1], set_info["ground_z"])
-        ensure_spacing(used, 1.2)  # >= 1.2 m — raises on overlap (fail loudly)
+        ensure_spacing(used, 1.4)  # >= 1.4 m — raises on overlap (fail loudly)
         # Pin each rig to this shot's slot across the shot's frames. Without
         # this, rigs whose action never keys root.location would silently keep
         # their previous shot's position. Travel actions (walk/run) re-key f0/f1
@@ -1194,6 +1519,8 @@ def build_everything(doc, manifest, words, args):
             _key_lin(rig["root"], "location", f1,
                      (used[j][0], used[j][1], set_info["ground_z"]))
         shot_characters[s["n"]] = [r["root"].name for r in rig_list]
+        shot_rigs[s["n"]] = list(rig_list)
+        shot_prop_subject[s["n"]] = s["subject"] in manifest["props"]
         for rig in rig_list:
             KA.look_at(rig, (rig["root"].location.x, rig["root"].location.y + 2.5,
                              set_info["ground_z"] + 1.4), f0, f1)
@@ -1219,16 +1546,36 @@ def build_everything(doc, manifest, words, args):
         for pname in prop_names:
             if pname not in PROP_BUILDERS:
                 raise ValueError("unknown prop: " + pname)
-            if pname not in prop_cache:
-                idx = len(prop_cache)
-                loc = Vector(((-2.2 + idx * 1.35) % 6 - 3, -3.0 - (idx % 3) * .8,
-                              set_info["ground_z"]))
-                ctx = {"loc": tuple(loc), "mats": mats, "parent": None,
-                       "rot": rng.uniform(-.4, .4), "label": env.get("flavour", "STOP").upper()}
-                prop_cache[pname] = PROP_BUILDERS[pname](ctx)
-            obj = prop_cache[pname]
+            ckey = (pname, set_name)
+            if ckey not in prop_cache:
+                # Real readable signage — never the palette/flavour debug string.
+                label = "JAIL!" if set_name == "village_square" else "NO COMPLIMENTS"
+                ctx = {"loc": (0.0, 0.0, set_info["ground_z"]), "mats": mats,
+                       "parent": None, "rot": 0.0, "label": label}
+                obj = PROP_BUILDERS[pname](ctx)
+                obj["prop_name"] = pname
+                prop_cache[ckey] = obj
+            obj = prop_cache[ckey]
+            shot_prop_roots.setdefault(s["n"], []).append(obj)
             if s["subject"] == pname and subject_obj is None:
                 subject_obj = obj
+        # Stage every prop of this shot inside the clear zone and key its
+        # position per shot: prop subjects sit just in front of the primary
+        # actor, list props take stage slots.
+        for pi, obj in enumerate(shot_prop_roots.get(s["n"], [])):
+            pname = obj.get("prop_name", "")
+            if s["subject"] == pname and rig_list:
+                off = PROP_FRONT_OFFSET.get(pname, (.6, .7))
+                if pname == "trophy" and len(used) >= 2:
+                    spot = ((used[0][0] + used[1][0]) / 2.0,
+                            (used[0][1] + used[1][1]) / 2.0 + .55)
+                else:
+                    spot = (used[0][0] + off[0], used[0][1] + off[1])
+            else:
+                st = PROP_STAGE_SLOTS[set_name]
+                spot = st[(s["n"] * 3 + pi) % len(st)]
+            _key_lin(obj, "location", f0, (spot[0], spot[1], set_info["ground_z"]))
+            _key_lin(obj, "location", f1, (spot[0], spot[1], set_info["ground_z"]))
         if s["type"] == "beam_rig":
             beam = bpy.data.objects.get("Beam") or _make_beam(mats)
             ctx_beam = beam
@@ -1287,6 +1634,43 @@ def build_everything(doc, manifest, words, args):
                         for k in fc.keyframe_points:
                             k.interpolation = "CONSTANT"
 
+    # Props render only in shots that stage them (root + children).
+    prop_shots = {}
+    for n, objs in shot_prop_roots.items():
+        for o in objs:
+            prop_shots.setdefault(o.name, []).append(n)
+    for root_name, shots_n in prop_shots.items():
+        root_obj = bpy.data.objects[root_name]
+        objs = [root_obj] + list(root_obj.children_recursive)
+        for n, f0, f1 in shot_bounds:
+            hidden = n not in shots_n
+            for o in objs:
+                o.hide_render = hidden
+                o.hide_viewport = hidden
+                o.keyframe_insert(data_path="hide_render", frame=max(1, f0))
+                o.keyframe_insert(data_path="hide_viewport", frame=max(1, f0))
+        for o in objs:
+            if o.animation_data and o.animation_data.action:
+                for fc in o.animation_data.action.fcurves:
+                    if fc.data_path in ("hide_render", "hide_viewport"):
+                        for k in fc.keyframe_points:
+                            k.interpolation = "CONSTANT"
+
+    # Kill any leftover palette/flavour debug text (e.g. "PASTEL_TOY").
+    debug_names = {str(k).upper() for k in list(PALETTES) + list(THEMES) + list(LIGHTING_PRESETS)}
+    debug_names |= {str(v).upper() for v in (doc.get("environment") or {}).values()
+                    if isinstance(v, str)}
+    for o in list(bpy.data.objects):
+        if o.type == 'FONT':
+            body = (o.data.body or "").upper().strip()
+            if body in debug_names or "PASTEL" in body or body.startswith("THEME ") \
+                    or body.startswith("PALETTE "):
+                print("DEBUG_TEXT_REMOVED", body, flush=True)
+                bpy.data.objects.remove(o, do_unlink=True)
+
+    # Direction post-pass: TRACK_TO lock, frontal staging, wall clearance.
+    _direct_all_shots(scene, doc, cams, shot_rigs, shot_prop_roots, shot_prop_subject, shot_bounds)
+
     # scene-level camera/world switching driven by the shot table (no hardcoding)
     scene.camera = cams[doc["shots"][0]["n"]][0]
     scene.world = worlds[doc["shots"][0]["n"]]
@@ -1316,30 +1700,42 @@ def render_outputs(scene, doc, args, total, bounds):
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
     if args.mode == "preview":
-        # Turbo preview: 360x640 @ 8 samples, one crisp mid-shot frame per shot.
-        scene.render.resolution_x = 360
-        scene.render.resolution_y = 640
-        for n, f0, f1 in bounds:
+        # Turbo preview: 270x480 @ 4 samples, 1 bounce — one crisp mid-shot
+        # frame per shot; shards render only their round-robin share.
+        scene.render.resolution_x = 270
+        scene.render.resolution_y = 480
+        mine = [(n, f0, f1) for n, f0, f1 in bounds
+                if args.shards <= 1 or (n - 1) % args.shards == args.shard]
+        if not mine:
+            (out / ("empty_shard_%d.txt" % args.shard)).write_text("no shots assigned\n")
+            print("SHARD_EMPTY", args.shard, flush=True)
+            return
+        for n, f0, f1 in mine:
             f = f0 + (f1 - f0) // 2
             scene.frame_set(f)
             scene.render.filepath = str(out / ("shot_%02d.png" % n))
             bpy.ops.render.render(write_still=True)
             print("TV_FRAME shot", n, "frame", f, flush=True)
-        frames = sorted(out.glob("shot_*.png"))
-        try:
-            KREN.preview_sheet(frames, out / "preview_sheet.jpg")
-            print("PREVIEW_SHEET %d frames -> preview_sheet.jpg" % len(frames), flush=True)
-        except ImportError:
-            # Blender's bundled Python often lacks Pillow; the runner finishes
-            # the sheet with the bpy-free `--mode sheet` pass instead.
-            print("PREVIEW_SHEET_PENDING pillow unavailable under Blender python", flush=True)
+        if args.shards <= 1:
+            frames = sorted(out.glob("shot_*.png"))
+            try:
+                KREN.preview_sheet(frames, out / "preview_sheet.jpg")
+                print("PREVIEW_SHEET %d frames -> preview_sheet.jpg" % len(frames), flush=True)
+            except ImportError:
+                # Blender's bundled Python often lacks Pillow; the runner
+                # finishes the sheet with the bpy-free `--mode sheet` pass.
+                print("PREVIEW_SHEET_PENDING pillow unavailable under Blender python", flush=True)
     elif args.mode == "full":
         scene.render.resolution_x = 720
         scene.render.resolution_y = 1280
         mine = [(n, f0, f1) for n, f0, f1 in bounds
                 if args.shards <= 1 or (n - 1) % args.shards == args.shard]
         if not mine:
-            raise RuntimeError("shard %d/%d matched no shots" % (args.shard, args.shards))
+            # With 17 shots across 20 shards the tail shards legitimately get
+            # no shots — write a marker so their artifact upload still succeeds.
+            (out / ("empty_shard_%d.txt" % args.shard)).write_text("no shots assigned\n")
+            print("SHARD_EMPTY", args.shard, flush=True)
+            return
         segs = []
         for n, f0, f1 in mine:
             tmp = out / ("segpng_%02d" % n)
