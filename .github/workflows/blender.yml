@@ -174,7 +174,7 @@ jobs:
           mv /tmp/blender-4.2.3-linux-x64 /tmp/blender
           rm /tmp/blender.tar.xz
       - name: Ensure ffmpeg for audio-driven animation
-        if: inputs.scene_script == 'liars_hiccups_scene.py'
+        if: inputs.scene_script == 'liars_hiccups_scene.py' || inputs.scene_script == 'build_scene.py'
         run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
       - name: Render CPU chunk
         env:
@@ -207,6 +207,21 @@ jobs:
               blender_with_retry -P render_shadow_run_full.py -- --mode full --chunk "$CHUNK" --output-dir build
             elif { [ "$MODE" = full ] || [ "$MODE" = playblast ]; } && [ "$SCENE_SCRIPT" = liars_hiccups_scene.py ]; then
               blender_with_retry -P "$SCENE_SCRIPT" -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
+            elif [ "$SCENE_SCRIPT" = build_scene.py ]; then
+              if [ "$MODE" = full ]; then
+                blender_with_retry -P "$SCENE_SCRIPT" -- --mode full --chunk "$CHUNK" --output-dir build
+              elif [ "$MODE" = preview ]; then
+                if [ "$CHUNK" != 1 ]; then
+                  echo 'build_scene preview renders every shot in one pass; skipping chunk > 1'
+                  exit 0
+                fi
+                blender_with_retry -P "$SCENE_SCRIPT" -- --mode preview --chunk 1 --output-dir build
+                python3 -m pip install --disable-pip-version-check -q Pillow
+                python3 -c "from PIL import Image; from glob import glob; fs=sorted(glob('build/shot_*.png')); assert fs, 'no preview frames'; ims=[Image.open(f).convert('RGB') for f in fs]; w,h=ims[0].size; cols=4; rows=(len(ims)+cols-1)//cols; sheet=Image.new('RGB',(cols*w,rows*h),(8,10,14)); [sheet.paste(im,((i%cols)*w,(i//cols)*h)) for i,im in enumerate(ims)]; sheet.save('build/preview_sheet.jpg','JPEG',quality=88)"
+              else
+                echo 'build_scene.py supports mode=preview and mode=full only' >&2
+                exit 1
+              fi
             elif [ "$MODE" = playblast ]; then
               blender_with_retry -P "$SCENE_SCRIPT" -- --mode playblast --chunk "$CHUNK" --output-dir build
             else
@@ -290,6 +305,12 @@ jobs:
           elif [ "$SCENE_SCRIPT" = shadow_run_scene.py ] && [ "$MODE" = full ]; then
             args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
             python3 encode_shadow_run_full.py "${args[@]}"
+          elif [ "$SCENE_SCRIPT" = build_scene.py ] && [ "$MODE" = full ]; then
+            if [ -f audio/compliments_illegal.mp3 ]; then
+              ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number 1 -i build/frame_%04d.png -i audio/compliments_illegal.mp3 -vf "ass=build/captions.ass" -map 0:v:0 -map 1:a:0 -af apad -shortest -c:a aac -b:a 192k -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart build/final_short.mp4
+            else
+              ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number 1 -i build/frame_%04d.png -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart build/final_short.mp4
+            fi
           elif [ "$SCENE_SCRIPT" = liars_hiccups_scene.py ] && [ "$MODE" = full ]; then
             args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
             python3 encode_liars_hiccups_full.py "${args[@]}"

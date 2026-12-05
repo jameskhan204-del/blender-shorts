@@ -144,6 +144,45 @@ def _san(text: str, secret: str) -> str:
     return text.replace(secret, "***") if secret else text
 
 
+V23_FULL_DRIVER = r'''
+import argparse, json, os, sys
+from pathlib import Path
+import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_scene as bs
+
+ns = argparse.Namespace(mode="full", chunk=1,
+                        samples=int(os.environ.get("TV_SAMPLES", "6")),
+                        audio="audio/compliments_illegal.mp3", skip_render=True,
+                        output_dir="build", shots="shots.json",
+                        manifest="manifest.json", words="words.json")
+doc = json.loads(Path(ns.shots).read_text())
+manifest = json.loads(Path(ns.manifest).read_text())
+words = json.loads(Path(ns.words).read_text())
+if isinstance(words, dict):
+    words = words["words"]
+errs = bs.validate_doc(doc, manifest)
+assert not errs, "shots.json failed validation: %s" % errs
+build_dir = Path("build"); build_dir.mkdir(exist_ok=True)
+bs.write_captions(words, doc["caption_accent"], build_dir / "captions.ass")
+print("TV_CAPTIONS_OK", flush=True)
+scene, total, bounds = bs.build_everything(doc, manifest, words, ns)
+scene.render.image_settings.file_format = "PNG"
+scene.render.image_settings.color_mode = "RGB"
+scene.render.resolution_x = 720
+scene.render.resolution_y = 1280
+print("TV_TOTAL", total, flush=True)
+for f in range(1, total + 1):
+    scene.frame_set(f)
+    scene.render.filepath = str(build_dir / ("frame_%04d.png" % f))
+    bpy.ops.render.render(write_still=True)
+    if f % 10 == 0 or f == total:
+        print("TV_FRAME_DONE", f, "of", total, flush=True)
+print("TV_DRIVER_OK", flush=True)
+'''
+
+
 @app.function(
     image=render_image,
     gpu=RENDER_GPU,
@@ -151,8 +190,9 @@ def _san(text: str, secret: str) -> str:
     volumes={"/outputs": tv_vol},
     secrets=[modal.Secret.from_name("gh-token")],
 )
-def render(scene: str, mode: str = "preview") -> dict:
+def render(scene: str = "liars_hiccups", mode: str = "preview") -> dict:
     import io
+    import json as _json
     import os
     import shutil
     import subprocess
@@ -173,11 +213,8 @@ def render(scene: str, mode: str = "preview") -> dict:
         tv_state["updated_at"] = now()
 
     secret = os.environ.get("GH_TOKEN", "")
-    total_frames = 16 if mode == "preview" else 962
-    set_state(
-        status="cloning", scene=scene, mode=mode, current_frame=0,
-        total_frames=total_frames, latest_jpg=b"", error="",
-    )
+    set_state(status="cloning", scene=scene, mode=mode, current_frame=0,
+              total_frames=0, latest_jpg=b"", error="")
     print(f"RENDER-TV start scene={scene} mode={mode}", flush=True)
 
     work = Path("/tmp/work")
@@ -195,15 +232,30 @@ def render(scene: str, mode: str = "preview") -> dict:
         ["git", "-C", str(repo), "rev-parse", "--short", "HEAD"],
         capture_output=True, text=True).stdout.strip(), flush=True)
 
-    frames_dir = work / "tvframes"
-    frames_dir.mkdir(exist_ok=True)
-    (repo / "tv_driver.py").write_text(DRIVER)
+    bl = os.environ["BLENDER_BIN"]
+    # v2.3 data-driven pipeline when the director has landed shots.json;
+    # otherwise fall back to the legacy per-scene module driver.
+    v23 = (repo / "build_scene.py").exists() and (repo / "shots.json").exists()
 
-    # Live watcher: push each rendered frame into tv_state as a 360x640 JPEG.
+    if v23:
+        doc = _json.loads((repo / "shots.json").read_text())
+        n_shots = len(doc.get("shots", []))
+        total = n_shots if mode == "preview" else int(round(float(doc.get("runtime", 0)) * 24))
+        watch_dir = repo / "build"
+        watch_dir.mkdir(exist_ok=True)
+        set_state(status="rendering", scene="v2.3:" + str(doc.get("seed", "shots")),
+                  mode=mode, current_frame=0, total_frames=total)
+    else:
+        total = 16 if mode == "preview" else 962
+        watch_dir = work / "tvframes"
+        watch_dir.mkdir(exist_ok=True)
+        (repo / "tv_driver.py").write_text(DRIVER)
+        set_state(status="rendering", current_frame=0, total_frames=total)
+
     pushed = {"n": 0, "files": set()}
 
     def push_new() -> None:
-        for f in sorted(frames_dir.glob("*.png")):
+        for f in sorted(watch_dir.glob("*.png")):
             if f.name in pushed["files"] or f.stat().st_size == 0:
                 continue
             pushed["files"].add(f.name)
@@ -228,30 +280,93 @@ def render(scene: str, mode: str = "preview") -> dict:
             time.sleep(0.7)
         push_new()
 
-    set_state(status="rendering")
     th = threading.Thread(target=watch, daemon=True)
     th.start()
-    try:
-        bl = os.environ["BLENDER_BIN"]
-        cmd = [bl, "-b", "-noaudio", "-t", "4", "-P", str(repo / "tv_driver.py"),
-               "--", "--mode", mode, "--scene", scene, "--frames-dir", str(frames_dir)]
+
+    def run_cmd(cmd) -> tuple:
         proc = subprocess.run(cmd, cwd=str(repo), capture_output=True, text=True)
         tail = _san((proc.stdout[-1500:] + proc.stderr[-1500:]), secret)
-        if proc.returncode != 0:
-            set_state(status="error", error=tail)
-            return {"ok": False, "stage": "blender", "rc": proc.returncode}
-        for line in tail.splitlines():
-            if line.startswith("TV_TOTAL"):
-                tv_state["total_frames"] = int(line.split()[1])
         print(tail, flush=True)
+        return proc.returncode, tail
+
+    try:
+        if v23 and mode == "preview":
+            rc, tail = run_cmd(
+                [bl, "-b", "-noaudio", "-t", "4", "-P", str(repo / "build_scene.py"),
+                 "--", "--mode", "preview", "--chunk", "1", "--output-dir", "build",
+                 "--samples", os.environ.get("TV_SAMPLES", "6")])
+            if rc != 0:
+                set_state(status="error", error=tail[-1200:])
+                return {"ok": False, "stage": "build_scene preview", "rc": rc}
+        elif v23 and mode == "full":
+            (repo / "tv_full_driver.py").write_text(V23_FULL_DRIVER)
+            rc, tail = run_cmd(
+                [bl, "-b", "-noaudio", "-t", "4", "-P", str(repo / "tv_full_driver.py")])
+            if rc != 0:
+                set_state(status="error", error=tail[-1200:])
+                return {"ok": False, "stage": "build_scene full render", "rc": rc}
+        else:
+            rc, tail = run_cmd(
+                [bl, "-b", "-noaudio", "-t", "4", "-P", str(repo / "tv_driver.py"),
+                 "--", "--mode", mode, "--scene", scene, "--frames-dir", str(watch_dir)])
+            if rc != 0:
+                set_state(status="error", error=tail[-1200:])
+                return {"ok": False, "stage": "blender", "rc": rc}
+            for line in tail.splitlines():
+                if line.startswith("TV_TOTAL"):
+                    try:
+                        tv_state["total_frames"] = int(line.split()[1])
+                    except (IndexError, ValueError):
+                        pass
     finally:
         stop.set()
         th.join(timeout=10)
 
+    if v23 and mode == "preview":
+        shots = sorted(watch_dir.glob("shot_*.png"))
+        if not shots:
+            set_state(status="error", error="no preview frames rendered")
+            return {"ok": False, "stage": "sheet"}
+        first = Image.open(shots[0]).convert("RGB")
+        cell_w, cell_h = first.size
+        cols = 4
+        rows = (len(shots) + cols - 1) // cols
+        sheet = Image.new("RGB", (cols * cell_w, rows * cell_h), (8, 10, 14))
+        for i, f in enumerate(shots):
+            img = Image.open(f).convert("RGB").resize((cell_w, cell_h), Image.LANCZOS)
+            sheet.paste(img, ((i % cols) * cell_w, (i // cols) * cell_h))
+        sheet.save("/outputs/preview_sheet.jpg", "JPEG", quality=88)
+        tv_vol.commit()
+        set_state(status="done")
+        return {"ok": True, "mode": mode, "pipeline": "v2.3 build_scene",
+                "frames": pushed["n"], "sheet": "/outputs/preview_sheet.jpg",
+                "seconds": round(time.time() - t0)}
+
+    if v23 and mode == "full":
+        audio = repo / "audio" / "compliments_illegal.mp3"
+        enc = ["ffmpeg", "-y", "-framerate", "24", "-start_number", "1",
+               "-i", "build/frame_%04d.png"]
+        if audio.exists():
+            enc += ["-i", "audio/compliments_illegal.mp3", "-vf", "ass=build/captions.ass",
+                    "-map", "0:v:0", "-map", "1:a:0", "-af", "apad", "-shortest",
+                    "-c:a", "aac", "-b:a", "192k"]
+        enc += ["-c:v", "libx264", "-preset", "medium", "-crf", "18",
+                "-pix_fmt", "yuv420p", "-movflags", "+faststart", "/outputs/final.mp4"]
+        proc = subprocess.run(enc, cwd=str(repo), capture_output=True, text=True)
+        tail = _san((proc.stdout[-800:] + proc.stderr[-800:]), secret)
+        print(tail, flush=True)
+        if proc.returncode != 0:
+            set_state(status="error", error=tail)
+            return {"ok": False, "stage": "encode", "rc": proc.returncode}
+        tv_vol.commit()
+        set_state(status="done")
+        return {"ok": True, "mode": mode, "pipeline": "v2.3 build_scene",
+                "frames": pushed["n"], "video": "/outputs/final.mp4",
+                "seconds": round(time.time() - t0)}
+
+    # legacy finalize: 16-frame contact sheet or the Liars Hiccups encoder
     if mode == "preview":
-        # Stitch the 16 key frames (480x854) into one 4x4 contact sheet.
-        from PIL import Image
-        shots = sorted(frames_dir.glob("shot_*.png"))
+        shots = sorted(watch_dir.glob("shot_*.png"))
         if not shots:
             set_state(status="error", error="no preview frames rendered")
             return {"ok": False, "stage": "sheet"}
@@ -265,10 +380,10 @@ def render(scene: str, mode: str = "preview") -> dict:
         sheet.save("/outputs/preview_sheet.jpg", "JPEG", quality=88)
         tv_vol.commit()
         set_state(status="done")
-        return {"ok": True, "mode": mode, "frames": pushed["n"],
-                "sheet": "/outputs/preview_sheet.jpg", "seconds": round(time.time() - t0)}
+        return {"ok": True, "mode": mode, "pipeline": "legacy scene module",
+                "frames": pushed["n"], "sheet": "/outputs/preview_sheet.jpg",
+                "seconds": round(time.time() - t0)}
 
-    # mode == "full": mux narration + ASS captions with the repo's encoder.
     enc = subprocess.run(["python3", "encode_liars_hiccups_full.py"],
                          cwd=str(repo), capture_output=True, text=True)
     if enc.returncode != 0:
@@ -277,8 +392,9 @@ def render(scene: str, mode: str = "preview") -> dict:
     shutil.copyfile(repo / "build" / "final_short.mp4", "/outputs/final.mp4")
     tv_vol.commit()
     set_state(status="done")
-    return {"ok": True, "mode": mode, "frames": pushed["n"],
-            "video": "/outputs/final.mp4", "seconds": round(time.time() - t0)}
+    return {"ok": True, "mode": mode, "pipeline": "legacy scene module",
+            "frames": pushed["n"], "video": "/outputs/final.mp4",
+            "seconds": round(time.time() - t0)}
 
 
 HTML = """<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1">

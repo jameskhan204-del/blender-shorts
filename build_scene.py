@@ -1093,6 +1093,7 @@ def build_everything(doc, manifest, words, args):
     worlds = {}
     cams = {}
     shot_bounds = []
+    shot_characters = {}
     for s in doc["shots"]:
         f0 = 1 + int(round(float(s["cut_at"]) * FPS))
         f1 = f0 + int(round(float(s["dur"]) * FPS)) - 1
@@ -1122,6 +1123,16 @@ def build_everything(doc, manifest, words, args):
             used.append(slot)
             rig["root"].location = (slot[0], slot[1], set_info["ground_z"])
         ensure_spacing(used, 1.2)  # >= 1.2 m — raises on overlap (fail loudly)
+        # Pin each rig to this shot's slot across the shot's frames. Without
+        # this, rigs whose action never keys root.location would silently keep
+        # their previous shot's position. Travel actions (walk/run) re-key f0/f1
+        # below with their real path, overwriting these pin keys.
+        for j, rig in enumerate(rig_list):
+            _key_lin(rig["root"], "location", f0,
+                     (used[j][0], used[j][1], set_info["ground_z"]))
+            _key_lin(rig["root"], "location", f1,
+                     (used[j][0], used[j][1], set_info["ground_z"]))
+        shot_characters[s["n"]] = [r["root"].name for r in rig_list]
         for rig in rig_list:
             KA.look_at(rig, (rig["root"].location.x, rig["root"].location.y + 2.5,
                              set_info["ground_z"] + 1.4), f0, f1)
@@ -1169,6 +1180,30 @@ def build_everything(doc, manifest, words, args):
         KQA.validate_scene(scene, cam, rig_list, [f0, (f0 + f1) // 2, f1])
         cams[s["n"]] = (cam, s)
         worlds[s["n"]] = KW_set
+
+    # Per-shot rig visibility (post-pass: every rig now exists). A rig renders
+    # only in shots that cast it; CONSTANT keys at each shot start. Objects kit
+    # already animates for visibility (face/viseme decals keyed by set_face)
+    # are skipped so their expression keys stay intact.
+    for cname, rig in rig_cache.items():
+        root = rig["root"]
+        objs = [root] + [o for o in root.children_recursive
+                         if not (o.animation_data and o.animation_data.action
+                                 and any(fc.data_path == "hide_render"
+                                         for fc in o.animation_data.action.fcurves))]
+        for n, f0, f1 in shot_bounds:
+            hidden = root.name not in shot_characters.get(n, [])
+            for o in objs:
+                o.hide_render = hidden
+                o.hide_viewport = hidden
+                o.keyframe_insert(data_path="hide_render", frame=max(1, f0))
+                o.keyframe_insert(data_path="hide_viewport", frame=max(1, f0))
+        for o in objs:
+            if o.animation_data and o.animation_data.action:
+                for fc in o.animation_data.action.fcurves:
+                    if fc.data_path in ("hide_render", "hide_viewport"):
+                        for k in fc.keyframe_points:
+                            k.interpolation = "CONSTANT"
 
     # scene-level camera/world switching driven by the shot table (no hardcoding)
     scene.camera = cams[doc["shots"][0]["n"]][0]
