@@ -59,6 +59,8 @@ jobs:
           rm /tmp/blender.tar.xz
       - name: Validate shot doc (Blender-free)
         run: python3 build_scene.py --mode validate
+      - name: Ensure ffmpeg (lipsync decodes the voiceover)
+        run: command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
       - name: Render preview shard ${{ matrix.shard }} (270x480, 4 samples, 1 bounce)
         env:
           SHARD: ${{ matrix.shard }}
