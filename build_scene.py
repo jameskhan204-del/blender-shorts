@@ -1337,7 +1337,10 @@ def main():
     p.add_argument("--samples", type=int, default=8)
     p.add_argument("--audio", default="")
     p.add_argument("--skip-render", action="store_true")
-    a = p.parse_args()
+    # Under `blender -b -P build_scene.py -- <args>` Blender leaves its own
+    # flags in sys.argv; everything after `--` belongs to this script.
+    raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    a = p.parse_args(raw)
 
     doc = json.loads(Path(a.shots).read_text())
     manifest = json.loads(Path(a.manifest).read_text())
