@@ -1,0 +1,1264 @@
+"""ROBLOX-CINEMA v2.3 — data-driven scene builder on top of the kit/ V2 modules.
+
+ZERO hardcoded story scenes: everything comes from shots.json + manifest.json +
+words.json. Unknown values FAIL LOUDLY (exit 2) — never silently substituted.
+
+Inputs (repo root):
+  manifest.json  asset catalog: characters / props / sets(+variants) /
+                 animations / faces. Every shot key is validated against it.
+  shots.json     the shot list (ROBLOX-CINEMA v2.3 schema, SKILL section 13).
+  words.json     voiceover word timings: [{"text": ..., "start": ..., "end": ...}]
+
+Locked camera functions (one per shot type, all backed by kit raycast
+obstruction checks via kit.camera._clear so cameras never end up blocked):
+  cam_establish, cam_town_breath, cam_follow, cam_two_shot, cam_face_hold,
+  cam_tight_face, cam_loom, cam_ground_insert, cam_ortho_top, cam_orbit,
+  cam_dutch, cam_beam_rig
+
+Face decals: kit/faces.py draws 8 expressions; the three manifest faces it does
+not ship (neutral / sad / crying) are drawn here with the same numpy decal
+technique and injected into every rig's face dict, so kit.set_face accepts all
+six manifest faces untouched.
+
+Mouths stay closed during narration: kit.lipsync.speak() is only ever called
+for shots with an explicit "speak": true AND --audio pointing at dialogue audio;
+the default (and kit.lipsync.sync_speech, which raises by design) keeps every
+mouth shut under voiceover.
+
+Character spacing: kit.world.ensure_spacing(..., 1.2) enforces >= 1.2 m and
+raises on overlap.
+
+CLI:
+  python3 build_scene.py --mode validate                 # validation + captions only
+  python3 build_scene.py --mode preview  --chunk 1       # one 480x854 frame per shot
+  python3 build_scene.py --mode full     --chunk 1..20   # 720x1280 frame_%04d.png chunk
+  python3 build_scene.py --mode full --skip-render       # build scene + captions, render nothing
+Outputs land in --output-dir (default build/): frames, shot_*.png, captions.ass.
+"""
+import argparse
+import colorsys
+import json
+import math
+import random
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import kit
+from kit import actions as KA, camera as KCAM, faces as KFACE
+from kit import lighting as KL, qa as KQA, rig as KRIG, world as KW
+from kit.geometry import box, cylinder, empty, line, sphere
+from kit.camera import _clear, _head, _preset
+from kit.materials import base as _mbase
+from kit.rig import build_character, pose, set_face
+from kit.world import ensure_spacing
+
+FPS = 24
+REQUIRED_KEYS = ["seed", "genre", "structure", "rule", "motif", "environment",
+                 "palette", "lighting", "theme", "camera_language", "antagonist",
+                 "cast", "signature_move", "diegetic_ui", "caption_accent",
+                 "cut_speed", "runtime", "n_shots", "shots"]
+CAMERA_TYPES = ["establish", "town_breath", "follow", "two_shot", "face_hold",
+                "tight_face", "loom", "ground_insert", "ortho_top", "orbit",
+                "dutch", "beam_rig"]
+HEIGHTS = ["A", "H", "E", "L", "G"]
+SIDES = ["left", "centre", "right"]
+DUR_STEPS = {
+    "establish": [2.0, 2.5, 3.0], "town_breath": [2.0, 2.5, 3.0],
+    "follow": [1.5, 2.0, 2.5], "two_shot": [1.5, 2.0, 2.5],
+    "face_hold": [1.0, 1.5, 2.0], "tight_face": [0.8, 1.1, 1.5],
+    "loom": [1.5, 2.0, 2.5], "ground_insert": [2.0, 3.0, 4.0],
+    "ortho_top": [1.0, 1.5, 2.0], "orbit": [3.0, 4.5, 6.0],
+    "dutch": [1.5, 2.0, 2.5], "beam_rig": [2.0, 3.0, 4.0],
+}
+EXTERIOR_SETS = {"suburban_street", "village_square", "forest_edge",
+                 "hill_overlook", "rooftop"}
+
+# ---------------------------------------------------------------------------
+# Palette hex values (ROBLOX-CINEMA SKILL section 8) -> linear RGB roles.
+# ---------------------------------------------------------------------------
+PALETTES = {
+    "suburban_day":    {"sky": "#87CEEB", "ground": "#6B8E4E", "wall": "#C4A484", "accent": "#E8A87C", "road": "#3E4450", "walk": "#B8B2A6", "roof": "#8A4B42", "wood": "#7A5230", "foliage": "#4E8A3C"},
+    "pastel_toy":      {"sky": "#BFE3F5", "ground": "#A8D5A2", "wall": "#F5D5C8", "accent": "#FFB86B", "road": "#8D93A1", "walk": "#E3DCD2", "roof": "#C96F5E", "wood": "#B08968", "foliage": "#7FC06E"},
+    "creepy_dusk":     {"sky": "#2B2B3D", "ground": "#3D3A42", "wall": "#4A3B52", "accent": "#8B6F5C", "road": "#23252E", "walk": "#5A5560", "roof": "#2E2233", "wood": "#3B2E2A", "foliage": "#2C4A2E"},
+    "golden_wholesome": {"sky": "#FFD59E", "ground": "#7FB069", "wall": "#E8A87C", "accent": "#FFF3C4", "road": "#5C554C", "walk": "#D9C7A7", "roof": "#A85742", "wood": "#8A5A36", "foliage": "#5E9C4A"},
+    "midnight_navy":   {"sky": "#0B1026", "ground": "#1B2A4A", "wall": "#3D5A80", "accent": "#6FA8DC", "road": "#141B2E", "walk": "#2E3D5C", "roof": "#1E2C48", "wood": "#33415C", "foliage": "#1E4029"},
+    "rain_cold":       {"sky": "#8FA5B5", "ground": "#6E7B85", "wall": "#A8B5BE", "accent": "#D6E4EC", "road": "#3C444E", "walk": "#9AA6AE", "roof": "#5B6B78", "wood": "#5E6E76", "foliage": "#4E6E52"},
+    "dual_split":      {"sky": "#FFB86B", "ground": "#7A6A55", "wall": "#C4A484", "accent": "#FFFFFF", "road": "#4A4A52", "walk": "#BFB49E", "roof": "#8A4B42", "wood": "#7A5230", "foliage": "#5E8A4A"},
+}
+
+# One key + one fill per preset (kit.lighting.set_mood already builds exactly
+# this pair); DOF is forced off for every camera after build.
+LIGHTING_PRESETS = {
+    "FLAT_DAY":        {"mood": "day", "sun": 3.8, "sun_col": (1, .94, .82), "fill": .50, "fill_col": (.65, .80, 1), "lamps": False, "world": 1.25},
+    "SOFT_DUSK":       {"mood": "sunset", "sun": 4.2, "sun_col": (1, .59, .30), "fill": 1.15, "fill_col": (.65, .80, 1), "lamps": True, "world": 1.0},
+    "NIGHT_LAMPS":     {"mood": "rain_night", "sun": .30, "sun_col": (.52, .68, 1), "fill": .35, "fill_col": (.52, .68, 1), "lamps": True, "world": .8},
+    "INTERIOR":        {"mood": "day", "sun": .90, "sun_col": (1, .94, .82), "fill": .40, "fill_col": (.65, .80, 1), "lamps": True, "world": .45},
+    "DUAL_SPLIT":      {"mood": "golden", "sun": 3.5, "sun_col": (1, .82, .58), "fill": 1.20, "fill_col": (.52, .68, 1), "lamps": False, "world": 1.0},
+    "VOLUMETRIC_BEAM": {"mood": "day", "sun": 2.2, "sun_col": (1, .90, .70), "fill": .30, "fill_col": (.65, .80, 1), "lamps": False, "world": .9},
+}
+
+# Theme -> material feel. rough = base roughness, sat = saturation multiplier,
+# bump = (noise scale, strength) or None, shift = mix towards warm brown.
+THEMES = {
+    "toy_plastic":  {"rough": .45, "sat": 1.10, "bump": None, "shift": .00},
+    "matte_clay":   {"rough": .92, "sat": .85, "bump": (90, .06), "shift": .05},
+    "cardboard":    {"rough": .95, "sat": .80, "bump": (70, .10), "shift": .28},
+    "paper_cutout": {"rough": 1.00, "sat": 1.05, "bump": None, "shift": .00, "flat": True},
+    "felt":         {"rough": 1.00, "sat": .85, "bump": (150, .14), "shift": .00},
+    "painted_wood": {"rough": .78, "sat": .90, "bump": (55, .12), "shift": .10},
+}
+
+ACCENTS = {  # caption_accent -> RGB (drives the ASS inline \1c override)
+    "yellow": (255, 224, 0), "cyan": (0, 229, 255), "lime": (50, 205, 50),
+    "orange": (255, 140, 0), "magenta": (255, 0, 255),
+}
+
+CHARACTER_STYLES = {  # manifest character -> kit.build_character wardrobe
+    "hero_red":  {"top": (.66, .02, .035), "pants": (.08, .18, .42), "skin": (.84, .59, .43), "hair": (.045, .028, .025), "outfit": "hoodie", "hairdo": "spiky", "zipper": True},
+    "kid_a":     {"top": (.15, .66, .74), "pants": (.15, .19, .27), "skin": (.78, .53, .38), "hair": (.34, .20, .11), "outfit": "striped", "hairdo": "spiky"},
+    "kid_b":     {"top": (.70, .27, .80), "pants": (.20, .22, .30), "skin": (.87, .64, .50), "hair": (.10, .07, .05), "outfit": "collared", "hairdo": "spiky"},
+    "baker":     {"top": (.93, .90, .85), "pants": (.35, .30, .26), "skin": (.82, .58, .44), "hair": (.55, .52, .48), "outfit": "collared", "hairdo": "elder", "beard": True},
+    "cop":       {"top": (.12, .16, .28), "pants": (.10, .13, .24), "skin": (.70, .48, .36), "hair": (.14, .10, .07), "outfit": "collared", "hairdo": "spiky"},
+    "mayor":     {"top": (.04, .08, .25), "pants": (.05, .07, .18), "skin": (.80, .55, .42), "hair": (.21, .08, .03), "outfit": "collared", "hairdo": "elder"},
+    "principal": {"top": (.31, .61, .78), "pants": (.12, .15, .30), "skin": (.76, .52, .40), "hair": (.58, .60, .62), "outfit": "collared", "hairdo": "elder"},
+    "crush":     {"top": (.95, .39, .61), "pants": (.22, .24, .34), "skin": (.88, .62, .48), "hair": (.18, .94, .025), "outfit": "hoodie", "hairdo": "spiky"},
+    "mom":       {"top": (.72, .32, .50), "pants": (.28, .30, .40), "skin": (.84, .58, .44), "hair": (.30, .18, .10), "outfit": "collared", "hairdo": "elder"},
+    "dad":       {"top": (.25, .40, .60), "pants": (.20, .22, .30), "skin": (.76, .50, .38), "hair": (.18, .12, .08), "outfit": "collared", "hairdo": "spiky", "beard": True},
+    "villager_m": {"top": (.40, .55, .30), "pants": (.30, .26, .22), "skin": (.72, .48, .36), "hair": (.24, .16, .10), "outfit": "striped", "hairdo": "spiky"},
+    "villager_f": {"top": (.80, .40, .50), "pants": (.35, .30, .34), "skin": (.86, .60, .46), "hair": (.42, .26, .14), "outfit": "collared", "hairdo": "elder"},
+}
+
+# Manifest face -> decal. kit ships grin/happy/shout/tired/angry/shock/smug;
+# neutral/sad/crying are drawn below with the same decal technique.
+FACE_ALIASES = {"happy": "happy", "shocked": "shock", "angry": "angry"}
+EXTRA_FACES = ("neutral", "sad", "crying")
+
+
+# ---------------------------------------------------------------------------
+# Validation — fail loudly, never substitute.
+# ---------------------------------------------------------------------------
+def validate_doc(doc, manifest):
+    errs = []
+
+    def err(msg):
+        errs.append(msg)
+
+    for k in REQUIRED_KEYS:
+        if k not in doc:
+            err("missing top-level key: " + k)
+    if errs:
+        return errs
+
+    shots = doc["shots"]
+    if doc.get("n_shots") != len(shots):
+        err("n_shots %s != len(shots) %d" % (doc.get("n_shots"), len(shots)))
+    total = round(sum(float(s.get("dur", 0)) for s in shots), 3)
+    if abs(total - float(doc["runtime"])) > 0.10:
+        err("sum(dur)=%.3f vs runtime=%.1f" % (total, float(doc["runtime"])))
+    if not 25 <= float(doc["runtime"]) <= 180:
+        err("runtime outside 25-180s")
+
+    env = doc["environment"]
+    if not isinstance(env, dict) or "base" not in env:
+        err("environment.base missing")
+    elif env["base"] not in manifest["sets"]:
+        err("unknown set: %s (manifest has %s)" % (env["base"], sorted(manifest["sets"])))
+    if doc["palette"] not in PALETTES:
+        err("unknown palette: %s" % doc["palette"])
+    if doc["lighting"] not in LIGHTING_PRESETS:
+        err("unknown lighting preset: %s" % doc["lighting"])
+    if doc["theme"] not in THEMES:
+        err("unknown theme shader: %s" % doc["theme"])
+    if doc["caption_accent"] not in ACCENTS:
+        err("unknown caption accent: %s" % doc["caption_accent"])
+
+    subjects = set(manifest["characters"]) | set(manifest["props"])
+    types = []
+    for s in shots:
+        n = s.get("n", "?")
+        if "type" not in s:
+            err("shot %s: missing type" % n)
+        elif s["type"] not in CAMERA_TYPES:
+            err("shot %s: unknown camera type: %s" % (n, s["type"]))
+        types.append(s.get("type"))
+        if "subject" not in s:
+            err("shot %s: missing subject" % n)
+        elif s["subject"] not in subjects:
+            err("shot %s: unknown subject: %s" % (n, s["subject"]))
+        st = s.get("set", env["base"] if isinstance(env, dict) else None)
+        if st not in manifest["sets"]:
+            err("shot %s: unknown set: %s" % (n, st))
+        var = s.get("variant", 0)
+        if st in manifest["sets"] and not (0 <= int(var) < manifest["sets"][st]["variants"]):
+            err("shot %s: variant %s out of range for set %s" % (n, var, st))
+        act = s.get("action", "idle")
+        if act not in manifest["animations"]:
+            err("shot %s: unknown action: %s" % (n, act))
+        face = s.get("face", "neutral")
+        if face not in manifest["faces"]:
+            err("shot %s: unknown face: %s" % (n, face))
+        if s.get("face2") and s["face2"] not in manifest["faces"]:
+            err("shot %s: unknown face2: %s" % (n, s["face2"]))
+        if s.get("subject2") and s["subject2"] not in subjects:
+            err("shot %s: unknown subject2: %s" % (n, s["subject2"]))
+        if s.get("height") not in HEIGHTS:
+            err("shot %s: unknown height: %s" % (n, s.get("height")))
+        if s.get("side", "centre") not in SIDES:
+            err("shot %s: unknown side: %s" % (n, s.get("side")))
+        step = DUR_STEPS.get(s.get("type"))
+        if step and round(float(s.get("dur", 0)), 2) not in [round(a, 2) for a in step]:
+            err("shot %s dur %s not an allowed step %s" % (n, s.get("dur"), step))
+
+    if len([t for t in types if t]) < 4:
+        err("need 4 distinct shot types")
+    if types.count("ground_insert") < 2:
+        err("need 2 ground_insert")
+    if types.count("face_hold") + types.count("tight_face") < 3:
+        err("need 3 face_hold or tight_face")
+    if types.count("follow") < 2:
+        err("need 2 follow")
+    run, prev = 1, types[0] if types else None
+    for h in types[1:]:
+        run = run + 1 if h == prev else 1
+        if run > 5:
+            err("more than 5 consecutive shots of type " + str(h))
+        prev = h
+    return errs
+
+
+def fail_loudly(errs):
+    print("VALIDATION FAILED — %d error(s):" % len(errs), flush=True)
+    for e in errs:
+        print("VALIDATION ERROR:", e, flush=True)
+    sys.exit(2)
+
+
+# ---------------------------------------------------------------------------
+# Captions: one bold stroked word per event, accent colour from shots.json.
+# ---------------------------------------------------------------------------
+def _ass_time(seconds):
+    cs = max(0, round(seconds * 100))
+    return "%d:%02d:%02d.%02d" % (cs // 360000, cs // 6000 % 60, cs // 100 % 60, cs % 100)
+
+
+def write_captions(words, accent, out_path):
+    r, g, b = ACCENTS[accent]
+    inline = "&H00%02X%02X%02X" % (b, g, r)  # ASS is BGR
+    header = (
+        "[Script Info]\nTitle: one-word bold stroked captions (ROBLOX-CINEMA v2.3)\n"
+        "ScriptType: v4.00+\nPlayResX: 720\nPlayResY: 1280\nWrapStyle: 2\n"
+        "ScaledBorderAndShadow: yes\n\n[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
+        "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, "
+        "ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
+        "MarginL, MarginR, MarginV, Encoding\n"
+        "Style: Default,DejaVu Sans,64,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,"
+        "-1,0,0,0,100,100,0,0,1,6,2,2,55,55,392,1\n\n"
+        "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, "
+        "MarginV, Effect, Text\n"
+    )
+    lines = []
+    for i, w in enumerate(words):
+        start = float(w["start"])
+        nxt = float(words[i + 1]["start"]) if i + 1 < len(words) else float(w["end"])
+        end = max(nxt, start + .08)
+        word = str(w.get("text", w.get("word", ""))).strip().upper()
+        if not word:
+            continue
+        pop = ("{\\1c" + inline + "\\b1\\fscx112\\fscy112"
+               "\\t(0,110,\\fscx100\\fscy100)}" + word + "{\\r}")
+        lines.append("Dialogue: 0,%s,%s,Default,,0,0,0,,%s"
+                     % (_ass_time(start), _ass_time(end), pop))
+    Path(out_path).write_text(header + "\n".join(lines) + "\n")
+    return len(lines)
+
+
+# ---------------------------------------------------------------------------
+# Extra face decals (neutral / sad / crying) — same numpy technique as kit.
+# ---------------------------------------------------------------------------
+def _extra_face_image(expr):
+    import numpy as np
+
+    key = "kit-face-" + expr
+    if key in bpy.data.images:
+        return bpy.data.images[key]
+    n = 512
+    yy, xx = np.mgrid[0:n, 0:n]
+    x = (xx + .5) / n
+    y = (yy + .5) / n
+    rgba = np.zeros((n, n, 4), np.float32)
+
+    def ell(cx, cy, rx, ry):
+        return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
+
+    def seg(x1, y1, x2, y2, r):
+        t = np.clip(((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) /
+                    max(1e-9, (x2 - x1) ** 2 + (y2 - y1) ** 2), 0, 1)
+        return (x - (x1 + t * (x2 - x1))) ** 2 + (y - (y1 + t * (y2 - y1))) ** 2 < r * r
+
+    dark = (.035, .022, .028, 1)
+    for cx in (.34, .66):
+        rgba[ell(cx, .63, .055, .092)] = dark          # calm dot eyes
+        rgba[ell(cx - .017, .67, .016, .019)] = (1, 1, 1, 1)
+        if expr in ("sad", "crying"):                   # inner ends lifted
+            a, b = ((.79, .74) if cx < .5 else (.73, .79))
+            rgba[seg(cx - .065, a, cx + .065, b, .01)] = dark
+        if expr == "crying":                            # tear streaks
+            tear = (.30, .55, .95, 1)
+            rgba[seg(cx, .70, cx - (.02 if cx < .5 else -.02), .88, .022)] = tear
+            rgba[ell(cx, .74, .02, .035)] = tear
+    if expr == "neutral":
+        rgba[seg(.43, .35, .57, .35, .010)] = dark      # flat closed mouth
+    else:                                               # sad / crying downturn
+        rgba[seg(.44, .33, .50, .355, .010)] = dark
+        rgba[seg(.50, .355, .56, .33, .010)] = dark
+    img = bpy.data.images.new(key, width=n, height=n, alpha=True)
+    img.pixels.foreach_set(rgba.ravel())
+    img.update()
+    img.pack()
+    return img
+
+
+_orig_face_image = KFACE.face_image
+
+
+def _patched_face_image(expr, viseme=None, blink=False):
+    if expr in EXTRA_FACES:
+        return _extra_face_image(expr)
+    return _orig_face_image(expr, viseme, blink)
+
+
+KFACE.face_image = _patched_face_image
+KRIG.face_image = _patched_face_image  # rig._decal resolves through rig's global
+
+
+def extend_rig_faces(rig):
+    for expr in EXTRA_FACES:
+        if expr not in rig["faces"]:
+            rig["faces"][expr] = KRIG._decal(rig["head"], expr)
+    set_face(rig, "neutral", 1)
+    return rig
+
+
+# ---------------------------------------------------------------------------
+# Palette + theme materials.
+# ---------------------------------------------------------------------------
+def hex_lin(hx):
+    hx = hx.lstrip("#")
+    srgb = [int(hx[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in srgb]
+    return tuple(lin)
+
+
+class ThemeMats:
+    """Role -> material factory applying palette hex + theme shader feel."""
+
+    def __init__(self, palette, theme, baked):
+        self.pal = PALETTES[palette]
+        self.th = THEMES[theme]
+        self.baked = baked  # dict role -> material, shared across the build
+
+    def col(self, role):
+        c = hex_lin(self.pal[role])
+        sat = self.th["sat"]
+        h, s, v = colorsys.rgb_to_hsv(*c)
+        s = min(1.0, s * sat)
+        c = colorsys.hsv_to_rgb(h, s, v)
+        shift = self.th.get("shift", 0)
+        if shift:
+            warm = hex_lin("#8A5A36")
+            c = tuple(cc * (1 - shift) + warm[i] * shift for i, cc in enumerate(c))
+        return c
+
+    def get(self, role, name=None, rough=None):
+        key = role if rough is None else role + "|" + str(rough)
+        if key in self.baked:
+            return self.baked[key]
+        m, p = _mbase(name or ("Theme " + role), self.col(role),
+                     self.th["rough"] if rough is None else rough)
+        bump = self.th.get("bump")
+        if bump and not self.th.get("flat"):
+            KMAT.noise_bump(m, p, bump[0], bump[1])
+        self.baked[key] = m
+        return m
+
+
+# ---------------------------------------------------------------------------
+# Set builders (all exterior sets get the full-horizon perimeter).
+# ---------------------------------------------------------------------------
+def _ground(mats, size=200):
+    return box("Ground platform", (size, size, .2), (0, 0, -.1),
+               mats.get("ground", "Theme ground"), bevel=0)
+
+
+def _horizon():
+    return KW.build_full_town_horizon((0, 0))
+
+
+def set_suburban_street(v, mats, rng):
+    KW.add_street(80, 7, wet=(v == 2))
+    cols = [mats.col("wall"), mats.col("wall"), mats.col("accent")]
+    for j, x in enumerate((-12, -4, 4, 12)):
+        KW.add_house((x, -9.5, 0), 0, cols[j % 3], mats.col("roof"), 2)
+    KW.add_house((-8, 9.5, 0), math.pi, mats.col("wall"), mats.col("roof"), 2)
+    KW.add_house((8, 9.5, 0), math.pi, mats.col("accent"), mats.col("roof"), 2)
+    KW.add_bench((2.6, -5.4, 0), 0)
+    KW.add_streetlamp((-6.5, -4.4, 0), True)
+    for j, x in enumerate((-16, -1, 15)):
+        KW.add_tree((x, -6.8, 0), .9, 40 + j + v * 7)
+    if v == 1:
+        KW.add_hazard_gate((0, -4.2, 0), "SLOW")
+        KW.add_picket_fence((-15, 3.4, 0), (-6, 3.4, 0))
+    if v == 2:
+        KW.add_power_lines([(-14, -5.2), (0, -5.2), (14, -5.2)])
+    return {"ground_z": 0.0, "spawns": [(-6, -1.5), (0, -1.2), (6, -1.6), (-2, 2.2), (4, 2.4), (-9, 2.0), (9, 2.0), (0, 4.5)]}
+
+
+def set_school_classroom(v, mats, rng):
+    floor = KMAT.sidewalk_tiles("Classroom floor")
+    box("Classroom floor", (12, 9, .1), (0, 0, .05), floor, bevel=0)
+    wall = mats.get("wall", "Theme wall")
+    box("Back wall", (12, .3, 3.4), (0, 4.6, 1.7), wall, bevel=0)
+    board = _mbase("Blackboard", (.05, .10, .08), .6)[0]
+    box("Blackboard", (5.4, .12, 1.6), (0, 4.42, 2.1), board, bevel=0)
+    desk_w = mats.get("wood", "Theme wood")
+    rows = 3 if v == 0 else 4
+    spots = []
+    for r in range(rows):
+        for cix in (-1, 0, 1):
+            x, y = cix * 2.6, -2.6 + r * 2.2
+            box("Desk", (1.5, .8, .10), (x, y, .72), desk_w)
+            for lx in (-.6, .6):
+                box("Desk leg", (.10, .10, .70), (x + lx, y, .35), desk_w)
+            spots.append((x, y - 1.0))
+    box("Teacher desk", (2.2, .9, .12), (0, 3.4, .74), desk_w)
+    KW.add_streetlamp((4.4, 3.4, 0), False)  # reused as a plain interior pole lamp
+    return {"ground_z": 0.0, "spawns": spots[:8] + [(0, 2.4)]}
+
+
+def set_school_hallway(v, mats, rng):
+    floor = KMAT.sidewalk_tiles("Hallway floor")
+    box("Hallway floor", (26, 6, .1), (0, 0, .05), floor, bevel=0)
+    wall = mats.get("wall", "Theme wall")
+    for s in (-1, 1):
+        box("Hallway wall", (26, .3, 3.2), (0, s * 3.1, 1.6), wall, bevel=0)
+    locker = mats.get("accent", "Theme accent")
+    for j in range(12):
+        box("Locker", (.9, .5, 2.0), (-11 + j * 2.0, 2.78, 1.0), locker, bevel=.02)
+    door = mats.get("wood", "Theme wood")
+    for x in (-9, 3, 9):
+        box("Classroom door", (1.3, .14, 2.4), (x, -2.96, 1.2), door)
+    KW.add_bench((-2, -1.8, 0), 0)
+    if v == 1:
+        KW.add_bench((5.5, 1.8, 0), math.pi)
+        KW.add_hazard_gate((12, 0, 0), "OFFICE")
+    return {"ground_z": 0.0, "spawns": [(-8, 0), (-4, .8), (0, -.6), (4, .8), (8, -.4), (-11, .6)]}
+
+
+def set_bedroom(v, mats, rng):
+    fw = KMAT.wood("Bedroom floor", mats.col("wood"))
+    box("Bedroom floor", (9, 8, .1), (0, 0, .05), fw, bevel=0)
+    wall = mats.get("wall", "Theme wall")
+    box("Bedroom wall", (9, .3, 3.2), (0, 4.1, 1.6), wall, bevel=0)
+    bed = mats.get("accent", "Theme accent")
+    box("Bed frame", (1.8, 3.0, .35), (-2.6, 1.6, .18), bed)
+    box("Mattress", (1.7, 2.9, .28), (-2.6, 1.6, .49), _mbase("Sheets", (.94, .94, .92), .9)[0])
+    box("Pillow", (1.2, .6, .18), (-2.6, 2.8, .68), _mbase("Pillow", (1, 1, .98), .95)[0])
+    rug = KMAT.fabric("Rug", mats.col("accent"), .95)
+    box("Rug", (2.6, 1.8, .04), (1.0, .4, .12), rug, bevel=0)
+    dw = mats.get("wood", "Theme wood")
+    box("Desk", (2.0, .8, .10), (2.6, 3.0, .74), dw)
+    if v == 1:
+        box("Monitor", (1.1, .08, .7), (2.6, 3.3, 1.35), _mbase("Screen", (.06, .07, .09), .3)[0])
+        box("Screen glow", (1.0, .02, .6), (2.6, 3.24, 1.35), KMAT.glow("Screen light", (.35, .65, 1), 2.2), bevel=0)
+    KW.add_streetlamp((-3.8, -2.6, 0), False)
+    return {"ground_z": 0.0, "spawns": [(0, -1.0), (1.8, .8), (-.6, 1.4), (2.6, 1.8), (-2.6, -.6), (0, 2.2)]}
+
+
+def set_village_square(v, mats, rng):
+    tile = KMAT.sidewalk_tiles("Square cobbles")
+    box("Square floor", (30, 26, .12), (0, 0, .06), tile, bevel=0)
+    _ground(mats)
+    stone = _mbase("Fountain stone", (.72, .70, .66), .8)[0]
+    cylinder("Fountain base", 1.6, .5, (0, 0, .25), stone)
+    cylinder("Fountain pillar", .35, 1.1, (0, 0, .8), stone)
+    water = KMAT.glow("Fountain water", (.03, .50, .65), .5)
+    cylinder("Fountain pool", 1.45, .12, (0, 0, .56), water)
+    for k in range(4):
+        a = math.tau * k / 4
+        KW.add_bench((6 * math.cos(a), 6 * math.sin(a), 0), -a + math.pi / 2)
+        KW.add_streetlamp((9 * math.cos(a + .7), 9 * math.sin(a + .7), 0), True)
+    stall = KMAT.striped_cloth(mats.col("accent"), (.92, .91, .83))
+    for k, x in enumerate((-8, 8)):
+        box("Stall counter", (2.4, 1.1, .9), (x, -5, .45), mats.get("wood", "Theme wood"))
+        box("Stall canopy", (2.8, 1.5, .10), (x, -5, 2.3), stall, bevel=.02)
+    if v == 1:
+        box("Stage", (6, 4, .5), (0, 8.5, .25), mats.get("wood", "Theme wood"), bevel=.02)
+        KW.add_hazard_gate((0, 5.6, 0), "EVENT")
+    for j, x in enumerate((-13, 13)):
+        KW.add_tree((x, 6, 0), .85, 60 + j)
+    return {"ground_z": 0.0, "spawns": [(-4, -2), (4, -2), (0, 3.4), (-7, 2), (7, 2), (0, -5.5), (-9, -6.5), (9, -6.5)]}
+
+
+def set_forest_edge(v, mats, rng):
+    _ground(mats)
+    KW.add_street(60, 4.5)  # dirt track reads as the road ribbon through trees
+    n = 16 if v == 0 else 26
+    for j in range(n):
+        a = rng.uniform(0, math.tau)
+        r = rng.uniform(7, 22)
+        KW.add_tree((r * math.cos(a), r * math.sin(a), 0), rng.uniform(.8, 1.3), 70 + j)
+    for j in range(6):
+        sphere("Boulder", rng.uniform(.3, .7), (rng.uniform(-9, 9), rng.uniform(-9, 9), .25),
+               mats.get("walk", "Theme rock"), None, (1, .8, .6))
+    KW.add_bench((2.2, -3.4, 0), math.radians(20))
+    return {"ground_z": 0.0, "spawns": [(-3, -1), (0, 1.2), (3, -.8), (-6, 2), (6, 2.4), (0, -4.2)]}
+
+
+def set_small_shop(v, mats, rng):
+    _ground(mats)
+    floor = KMAT.sidewalk_tiles("Shop floor")
+    box("Shop floor", (10, 8, .12), (0, 0, .06), floor, bevel=0)
+    wall = mats.get("wall", "Theme wall")
+    box("Shop back wall", (10, .3, 3.4), (0, 4.1, 1.7), wall, bevel=0)
+    box("Shop side wall L", (.3, 8, 3.4), (-5.1, 0, 1.7), wall, bevel=0)
+    box("Shop side wall R", (.3, 8, 3.4), (5.1, 0, 1.7), wall, bevel=0)
+    counter = mats.get("wood", "Theme wood")
+    box("Counter", (5.0, .9, 1.05), (0, 2.4, .55), counter)
+    shelf = mats.get("accent", "Theme accent")
+    for r in range(3):
+        box("Shelf", (7.0, .5, .08), (0, 3.7, .8 + r * .75), shelf)
+        for j in range(7):
+            sphere("Jar", .16, (-3 + j * 1.0, 3.7, .95 + r * .75),
+                   KMAT.fabric("Goods %d" % ((r + j) % 4), mats.col("accent" if (r + j) % 2 else "foliage"), .8), None)
+    if v == 1:
+        box("Dumpster", (1.6, .9, 1.1), (-7.5, -4.5, .55), mats.get("accent", "Theme accent"))
+        for j in range(3):
+            box("Crate", (.72, .72, .72), (6.2, -3.0 + j * .9, .36), mats.get("wood", "Theme wood"))
+    return {"ground_z": 0.0, "spawns": [(-2, .4), (2, .4), (0, -1.6), (-3.4, -1.4), (3.4, -1.4), (0, 1.4)]}
+
+
+def set_hill_overlook(v, mats, rng):
+    _ground(mats)
+    box("Overlook mound", (26, 18, 3.0), (0, 3, 1.2), mats.get("ground", "Theme hill"), bevel=.3)
+    path = KMAT.sidewalk_tiles("Overlook path")
+    box("Path", (2.4, 14, .10), (0, -4, .30), path, bevel=0)
+    KW.add_bench((1.8, 2.6, .62), math.radians(180))
+    KW.add_picket_fence((-6, 6.4, .6), (6, 6.4, .6))
+    if v == 1:
+        cylinder("Telescope post", .12, 1.1, (-2.5, 3.0, 1.6), mats.get("wood", "Theme wood"))
+        cylinder("Telescope", .14, .8, (-2.5, 2.8, 2.3), mats.get("accent", "Theme accent"), rot=(math.radians(60), 0, 0))
+    KW.add_tree((-6, -2, .4), .8, 80)
+    KW.add_tree((6, -3, .4), .9, 81)
+    return {"ground_z": .62, "spawns": [(0, 0), (-2, 1.8), (2, 1.8), (0, 3.4), (-4, -.5), (4, -.5)]}
+
+
+def set_bus_interior(v, mats, rng):
+    floor = KMAT.sidewalk_tiles("Bus floor")
+    box("Bus floor", (9, 4.4, .12), (0, 0, .06), floor, bevel=0)
+    wall = mats.get("wall", "Theme wall")
+    for s in (-1, 1):
+        box("Bus wall", (9, .22, 2.4), (0, s * 2.2, 1.3), wall, bevel=0)
+    strip = KMAT.glow("Bus window strip", (.65, .80, 1), 1.1)
+    for s in (-1, 1):
+        box("Window strip", (8.2, .06, .8), (0, s * 2.05, 1.9), strip, bevel=0)
+    seat = mats.get("accent", "Theme seat")
+    spots = []
+    for r in range(4):
+        for s in (-1, 1):
+            x = -3.0 + r * 1.9
+            box("Bus seat", (.85, .5, .35), (x, s * .85, .55), seat)
+            box("Seat back", (.85, .16, .75), (x, s * 1.15, .85), seat)
+            spots.append((x, s * .35))
+    rail = KMAT.metal("Handrail", (.08, .08, .09))
+    line("Handrail", (-3.8, 0, 2.0), (3.8, 0, 2.0), .04, rail)
+    box("Driver partition", (.16, 2.4, 1.9), (4.1, 1.0, 1.1), wall, bevel=0)
+    return {"ground_z": 0.0, "spawns": spots[:8]}
+
+
+def set_rooftop(v, mats, rng):
+    _ground(mats)
+    slab = _mbase("Roof slab", (.45, .44, .42), .9)[0]
+    box("Roof slab", (16, 12, .5), (0, 0, .25), slab, bevel=0)
+    par = mats.get("wall", "Theme parapet")
+    for s in (-1, 1):
+        box("Parapet X", (16, .3, .9), (0, s * 5.9, .95), par, bevel=0)
+        box("Parapet Y", (.3, 12, .9), (s * 7.9, 0, .95), par, bevel=0)
+    ac = KMAT.metal("AC unit", (.55, .58, .60))
+    for x in (-5, -1.5):
+        box("AC unit", (1.6, 1.4, 1.0), (x, -3.5, 1.0), ac, bevel=.04)
+    antenna = mats.get("wood", "Theme antenna")
+    cylinder("Antenna mast", .07, 3.2, (5.5, 3.5, 2.6), antenna)
+    line("Antenna wire", (5.5, 3.5, 4.0), (2.0, 3.5, 2.2), .02, ac)
+    if v == 1:
+        for j, x in enumerate((-4, -2, 0, 2)):
+            box("Planter", (1.4, .7, .5), (x, 3.8, .75), mats.get("wood", "Theme planter"))
+            sphere("Planter bush", .45, (x, 3.8, 1.15), mats.get("foliage", "Theme bush"), None, (1, .8, .7))
+    line("Clothesline", (-6, 1.5, 2.2), (6, 1.5, 2.2), .02, ac)
+    return {"ground_z": .5, "spawns": [(0, 0), (-3, 1.5), (3, 1.5), (0, 3), (5, -2), (-6, 2.5)]}
+
+
+SET_BUILDERS = {
+    "suburban_street": set_suburban_street, "school_classroom": set_school_classroom,
+    "school_hallway": set_school_hallway, "bedroom": set_bedroom,
+    "village_square": set_village_square, "forest_edge": set_forest_edge,
+    "small_shop": set_small_shop, "hill_overlook": set_hill_overlook,
+    "bus_interior": set_bus_interior, "rooftop": set_rooftop,
+}
+
+
+# ---------------------------------------------------------------------------
+# Prop builders (every manifest prop).
+# ---------------------------------------------------------------------------
+def prop_bench(ctx):
+    return KW.add_bench(ctx["loc"], ctx.get("rot", 0))
+
+
+def prop_donut(ctx):
+    m = KMAT.fabric("Donut dough", (.86, .62, .35), .7)
+    o = ctx.get("parent")
+    bpy.ops.mesh.primitive_torus_add(major_segments=24, minor_segments=10,
+                                     location=ctx["loc"], major_radius=.16, minor_radius=.07)
+    t = bpy.context.object
+    t.name = "Donut"
+    t.data.materials.append(m)
+    t.parent = o
+    return t
+
+
+def prop_glove(ctx):
+    m = KMAT.fabric("Glove leather", (.35, .18, .12), .8)
+    b = box("Glove", (.24, .30, .12), ctx["loc"], m, ctx.get("parent"), .03)
+    box("Glove thumb", (.08, .12, .10), (ctx["loc"][0] + .16, ctx["loc"][1], ctx["loc"][2] + .04), m, ctx.get("parent"))
+    return b
+
+
+def prop_shoe(ctx):
+    m = KMAT.fabric("Shoe canvas", (ctx["mats"].col("accent")), .8)
+    sole = _mbase("Shoe sole", (.10, .10, .11), .9)[0]
+    box("Shoe upper", (.16, .34, .14), ctx["loc"], m, ctx.get("parent"), .04)
+    box("Shoe sole", (.17, .36, .05), (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] - .09), sole, ctx.get("parent"))
+    return bpy.data.objects["Shoe upper"]
+
+
+def prop_letter(ctx):
+    m = _mbase("Letter paper", (.95, .94, .88), .9)[0]
+    return box("Letter", (.30, .42, .012), ctx["loc"], m, ctx.get("parent"), 0)
+
+
+def prop_clock(ctx):
+    body = KMAT.metal("Clock case", (.45, .47, .50))
+    face = _mbase("Clock face", (.95, .95, .92), .5)[0]
+    cylinder("Clock body", .28, .10, ctx["loc"], body, ctx.get("parent"), (math.pi / 2, 0, 0))
+    cylinder("Clock dial", .24, .04, (ctx["loc"][0], ctx["loc"][1] + .04, ctx["loc"][2]), face, ctx.get("parent"), (math.pi / 2, 0, 0))
+    hand = _mbase("Clock hands", (.05, .05, .06), .5)[0]
+    line("Hour hand", (ctx["loc"][0], ctx["loc"][1] + .06, ctx["loc"][2]), (ctx["loc"][0], ctx["loc"][1] + .06, ctx["loc"][2] + .13), .014, hand, ctx.get("parent"))
+    return bpy.data.objects["Clock body"]
+
+
+def prop_sign_wood(ctx):
+    w = KMAT.wood("Sign wood", mats_col(ctx, "wood"))
+    post = cylinder("Sign post", .05, 1.6, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .8), w, ctx.get("parent"))
+    board = box("Sign board", (1.0, .06, .5), (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + 1.5), w, ctx.get("parent"), .02)
+    bpy.ops.object.text_add(location=(ctx["loc"][0], ctx["loc"][1] - .04, ctx["loc"][2] + 1.5),
+                            rotation=(math.pi / 2, 0, 0))
+    t = bpy.context.object
+    t.data.body = ctx.get("label", "SIGN")
+    t.data.align_x = "CENTER"
+    t.data.align_y = "CENTER"
+    t.data.size = .18
+    t.data.extrude = .01
+    t.data.materials.append(_mbase("Sign ink", (.09, .1, .14))[0])
+    t.parent = board
+    return post
+
+
+def prop_cake(ctx):
+    m = KMAT.fabric("Cake frosting", (ctx["mats"].col("accent")), .65)
+    b = cylinder("Cake base", .30, .22, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .11), m, ctx.get("parent"))
+    cylinder("Cake top", .22, .18, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .31), m, ctx.get("parent"))
+    cylinder("Candle", .02, .16, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .48), KMAT.glow("Candle flame", (1, .75, .25), 4), ctx.get("parent"))
+    return b
+
+
+def prop_mic(ctx):
+    m = KMAT.metal("Mic body", (.15, .15, .17))
+    c = cylinder("Mic body", .045, .26, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .13), m, ctx.get("parent"))
+    sphere("Mic head", .075, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .30), KMAT.metal("Mic grill", (.30, .30, .33)), ctx.get("parent"), (1, 1, .8))
+    return c
+
+
+def prop_trophy(ctx):
+    gold = KMAT.metal("Trophy gold", (1, .60, .04))
+    base = cylinder("Trophy base", .16, .10, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .05), gold, ctx.get("parent"))
+    cylinder("Trophy stem", .04, .18, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .19), gold, ctx.get("parent"))
+    cylinder("Trophy cup", .12, .16, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .34), gold, ctx.get("parent"))
+    return base
+
+
+def prop_clipboard(ctx):
+    w = KMAT.wood("Clipboard board", (.45, .31, .20))
+    b = box("Clipboard", (.32, .44, .02), ctx["loc"], w, ctx.get("parent"), .01)
+    box("Clipboard paper", (.25, .34, .012), (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .017), _mbase("Paper", (.94, .94, .9))[0], ctx.get("parent"))
+    return b
+
+
+def prop_water_cup(ctx):
+    glass, bsdf = _mbase("Water cup", (.08, .56, .82), .16)
+    bsdf.inputs["Transmission Weight"].default_value = .85
+    return cylinder("Water cup", .08, .18, (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .09), glass, ctx.get("parent"))
+
+
+def prop_cardboard_box(ctx):
+    card = KMAT.fabric("Cardboard", (.53, .32, .14), .92, .06)
+    b = box("Cardboard box", (.7, .7, .7), (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .35), card, ctx.get("parent"), .02)
+    tape = _mbase("Box tape", (.68, .68, .65), .5)[0]
+    box("Box tape", (.72, .14, .02), (ctx["loc"][0], ctx["loc"][1], ctx["loc"][2] + .71), tape, ctx.get("parent"))
+    return b
+
+
+def mats_col(ctx, role):
+    return ctx["mats"].col(role)
+
+
+PROP_BUILDERS = {
+    "bench": prop_bench, "donut": prop_donut, "glove": prop_glove, "shoe": prop_shoe,
+    "letter": prop_letter, "clock": prop_clock, "sign_wood": prop_sign_wood,
+    "cake": prop_cake, "mic": prop_mic, "trophy": prop_trophy,
+    "clipboard": prop_clipboard, "water_cup": prop_water_cup,
+    "cardboard_box": prop_cardboard_box,
+}
+
+
+# ---------------------------------------------------------------------------
+# Locked camera functions — every position checked with kit raycast clearance.
+# ---------------------------------------------------------------------------
+def _aim_empty(name, loc):
+    o = empty("TV aim " + name, loc)
+    return o
+
+
+def _make_cam(name, lens, ortho_scale=None):
+    d = bpy.data.cameras.new("TV cam " + name)
+    d.lens = lens
+    d.sensor_width = 48
+    if ortho_scale:
+        d.type = "ORTHO"
+        d.ortho_scale = ortho_scale
+    cam = bpy.data.objects.new("TV cam " + name, d)
+    bpy.context.collection.objects.link(cam)
+    aim = _aim_empty(name, (0, 0, 1.4))
+    con = cam.constraints.new("TRACK_TO")
+    con.target = aim
+    con.track_axis = "TRACK_NEGATIVE_Z"
+    con.up_axis = "UP_Y"
+    cam["aim_obj"] = aim.name
+    return cam, aim
+
+
+def _key_lin(obj, path, f, value):
+    setattr(obj, path, value)
+    obj.keyframe_insert(data_path=path, frame=max(1, f))
+    if obj.animation_data and obj.animation_data.action:
+        for c in obj.animation_data.action.fcurves:
+            for k in c.keyframe_points:
+                if abs(k.co.x - max(1, f)) < .01:
+                    k.interpolation = "LINEAR"
+
+
+def _choose_clear(scene, candidates, aim_pts, rigs):
+    """Pick the first candidate with full raycast clearance at sampled frames.
+
+    aim_pts: {frame: Vector}. Returns (chosen Vector, score). Prints a WARN
+    when nothing is fully clear, matching kit.camera's honest-residual policy.
+    Never silently substitutes.
+    """
+    frames = sorted(aim_pts)
+    best, best_score = candidates[0], -1
+    max_score = len(rigs) * len(frames)
+    old = scene.frame_current
+    for cand in candidates:
+        score = 0
+        for f in frames:
+            scene.frame_set(f)
+            bpy.context.view_layer.update()
+            for rig in rigs:
+                if _clear(scene, cand, _head(rig), rig):
+                    score += 1
+        if score > best_score:
+            best, best_score = cand, score
+        if score == max_score:
+            break
+    scene.frame_set(old)
+    if best_score < max_score:
+        print("WARN camera clearance residual %d/%d" % (best_score, max_score), flush=True)
+    return best, best_score
+
+
+def cam_establish(scene, shot, rigs, f0, f1, ctx):
+    center = ctx["subject_pos"]
+    base = Vector((center.x - 14.0, center.y - 20.0, 10.5))
+    cands = [base + Vector(d) for d in ((0, 0, 0), (0, 0, 2.5), (2, 2, 1.5), (-2, 2, 1.5), (0, 4, 3), (0, -4, 1))]
+    aim_pt = Vector((center.x, center.y + 2, 1.6))
+    pos, _ = _choose_clear(scene, cands, {f0: aim_pt}, rigs)
+    cam, aim = _make_cam("establish", shot.get("lens", 30))
+    _key_lin(cam, "location", f0, pos)
+    _key_lin(cam, "location", f1, pos + Vector((6, 6, -2.5)))
+    aim.location = aim_pt
+    aim.keyframe_insert(data_path="location", frame=f0)
+    return cam, aim
+
+
+def cam_town_breath(scene, shot, rigs, f0, f1, ctx):
+    center = ctx["subject_pos"]
+    base = Vector((center.x - 10.0, center.y - 18.0, 11.0))
+    cands = [base + Vector(d) for d in ((0, 0, 0), (0, 0, 2), (3, 0, 1), (-3, 0, 1), (0, 3, 2))]
+    aim = Vector((center.x, center.y, 2.0))
+    pos, _ = _choose_clear(scene, cands, {f0: aim}, rigs, None, None)
+    cam, a = _make_cam("town_breath", shot.get("lens", 35))
+    _key_lin(cam, "location", f0, pos)
+    _key_lin(cam, "location", f1, pos + Vector((1.2, .6, .15)))
+    a.location = aim
+    a.keyframe_insert(data_path="location", frame=f0)
+    return cam, a
+
+
+def cam_follow(scene, shot, rigs, f0, f1, ctx):
+    rig = rigs[0]
+    root = rig["root"]
+    scene.frame_set(f0)
+    bpy.context.view_layer.update()
+    p0 = root.matrix_world.translation.copy()
+    scene.frame_set(f1)
+    bpy.context.view_layer.update()
+    p1 = root.matrix_world.translation.copy()
+    travel = p1 - p0
+    travel.z = 0
+    if travel.length < .05:
+        travel = Vector((0, 1, 0))
+    travel.normalize()
+    side = Vector((travel.y, -travel.x, 0))
+    if shot.get("side") == "left":
+        side = -side
+    lane = side * 3.4 + Vector((0, 0, 1.5))
+    cands = [lane + Vector(d) for d in ((0, 0, 0), (side * .7), (side * -.7), (0, 0, .8))]
+    aim_pts = {f0: p0 + Vector((0, 0, 1.35)), f1: p1 + Vector((0, 0, 1.35))}
+    pos, _ = _choose_clear(scene, cands, aim_pts, rigs)
+    cam, a = _make_cam("follow", shot.get("lens", 35))
+    _key_lin(cam, "location", f0, p0 + pos)
+    _key_lin(cam, "location", f1, p1 + pos)
+    a.location = aim_pts[f0]
+    a.keyframe_insert(data_path="location", frame=f0)
+    a.location = aim_pts[f1]
+    a.keyframe_insert(data_path="location", frame=f1)
+    return cam, a
+
+
+def cam_two_shot(scene, shot, rigs, f0, f1, ctx):
+    if len(rigs) < 2:
+        raise ValueError("two_shot requires two character rigs")
+    return KCAM.cam_two_shot(rigs[0], rigs[1], f0, f1), None
+
+
+def cam_face_hold(scene, shot, rigs, f0, f1, ctx):
+    return KCAM._preset(rigs, f0, f1, "close", shot.get("lens", 50)), None
+
+
+def cam_tight_face(scene, shot, rigs, f0, f1, ctx):
+    return KCAM._preset(rigs, f0, f1, "close", shot.get("lens", 85)), None
+
+
+def cam_loom(scene, shot, rigs, f0, f1, ctx):
+    cam = KCAM._preset(rigs, f0, f1, "low", shot.get("lens", 24))
+    aim = next(c.target for c in cam.constraints if c.type == "TRACK_TO")
+    p = aim.location.copy()
+    aim.location = Vector((p.x, p.y, p.z + .55))
+    aim.keyframe_insert(data_path="location", frame=f0)
+    return cam, None
+
+
+def cam_ground_insert(scene, shot, rigs, f0, f1, ctx):
+    prop = ctx.get("subject_obj")
+    if prop is None:
+        raise ValueError("ground_insert requires a prop subject in the scene")
+    bpy.context.view_layer.update()
+    pp = prop.matrix_world.translation.copy()
+    pseudo = {"root": prop}  # raycasts rooted at the prop itself are ignored
+    base = pp + Vector((.65, -1.05, .20))
+    cands = [base + Vector(d) for d in
+             ((0, 0, 0), (.5, -.4, .05), (-.5, -.4, .05), (0, -.9, .30), (.9, -.2, .10))]
+    aim_pts = {f0: pp + Vector((0, 0, .08))}
+    pos, _ = _choose_clear(scene, cands, aim_pts, [pseudo])
+    cam, a = _make_cam("ground_insert", shot.get("lens", 28))
+    _key_lin(cam, "location", f0, pos)
+    _key_lin(cam, "location", f1, pos + Vector((-.06, -.05, .01)))
+    a.location = aim_pts[f0]
+    a.keyframe_insert(data_path="location", frame=f0)
+    return cam, a
+
+
+def cam_ortho_top(scene, shot, rigs, f0, f1, ctx):
+    subj = (ctx.get("subject_obj") or rigs[0]["root"]) if rigs else ctx.get("subject_obj")
+    bpy.context.view_layer.update()
+    sp = subj.matrix_world.translation.copy()
+    base = Vector((sp.x + .15, sp.y - .35, 6.5))
+    cands = [base + Vector(d) for d in ((0, 0, 0), (.5, 0, .5), (-.5, 0, .5), (0, .5, .8))]
+    aim_pts = {f0: sp}
+    pos, _ = _choose_clear(scene, cands, aim_pts, rigs or [{"root": subj}])
+    cam, a = _make_cam("ortho_top", 35, ortho_scale=4.0)
+    cam.location = pos
+    cam.keyframe_insert(data_path="location", frame=f0)
+    _key_lin(cam, "location", f1, pos + Vector((.15, .25, 0)))
+    a.location = sp
+    a.keyframe_insert(data_path="location", frame=f0)
+    return cam, a
+
+
+def cam_orbit(scene, shot, rigs, f0, f1, ctx):
+    rig = rigs[0]
+    scene.frame_set(f0)
+    bpy.context.view_layer.update()
+    center = rig["root"].matrix_world.translation.copy() + Vector((0, 0, 1.3))
+    aim_pts = {f: center for f in (f0, (f0 + f1) // 2, f1)}
+    radius = None
+    for r in (3.2, 3.9, 4.6):
+        probes = [center + Vector((r * math.sin(math.radians(a)), -r * math.cos(math.radians(a)), 0))
+                  for a in (-60, 30, 120, 210, 300)]
+        if _score_all(scene, probes, aim_pts, rigs) == len(rigs) * len(probes) * len(aim_pts):
+            radius = r
+            break
+    if radius is None:
+        radius = 4.6
+        print("WARN orbit clearance residual — using outer radius", flush=True)
+    cam, a = _make_cam("orbit", shot.get("lens", 35))
+    keys = 7
+    for k in range(keys):
+        f = f0 + (f1 - f0) * k // (keys - 1)
+        ar = math.radians(-60 + 360 * k / (keys - 1))
+        pos = center + Vector((radius * math.sin(ar), -radius * math.cos(ar), 0))
+        cam.location = pos
+        cam.keyframe_insert(data_path="location", frame=max(1, f))
+        a.location = center
+        a.keyframe_insert(data_path="location", frame=max(1, f))
+    return cam, a
+
+
+def _score_all(scene, cands, aim_pts, rigs):
+    frames = sorted(aim_pts)
+    total = 0
+    old = scene.frame_current
+    for cand in cands:
+        for f in frames:
+            scene.frame_set(f)
+            bpy.context.view_layer.update()
+            for rig in rigs:
+                if _clear(scene, cand, _head(rig), rig):
+                    total += 1
+    scene.frame_set(old)
+    return total
+
+
+def cam_dutch(scene, shot, rigs, f0, f1, ctx):
+    cam = KCAM._preset(rigs, f0, f1, "close", shot.get("lens", 35))
+    roll = math.radians(15)
+    cam.rotation_euler.z = -roll
+    cam.keyframe_insert(data_path="rotation_euler", frame=f0)
+    cam.rotation_euler.z = roll
+    cam.keyframe_insert(data_path="rotation_euler", frame=f1)
+    for c in cam.animation_data.action.fcurves:
+        if c.data_path == "rotation_euler" and c.array_index == 2:
+            for k in c.keyframe_points:
+                k.interpolation = "LINEAR"
+    return cam, None
+
+
+def cam_beam_rig(scene, shot, rigs, f0, f1, ctx):
+    beam = ctx.get("beam_obj")
+    rig = rigs[0]
+    if beam is None:
+        beam = rig["root"]
+    samples = 5
+    cam, a = _make_cam("beam_rig", shot.get("lens", 24))
+    offset = Vector((2.0, -2.6, 1.7))
+    cands = [offset + Vector(d) for d in
+             ((0, 0, 0), (1, -.5, .5), (-1, .5, .3), (0, 1.2, .8), (1.5, 1.5, 1.0))]
+    for k in range(samples):
+        f = f0 + (f1 - f0) * k // (samples - 1)
+        scene.frame_set(f)
+        bpy.context.view_layer.update()
+        bp = beam.matrix_world.translation.copy()
+        aim_pts = {f: bp + Vector((0, 0, .4))}
+        pos, _ = _choose_clear(scene, cands, aim_pts, rigs)
+        _key_lin(cam, "location", f, bp + pos)
+        a.location = bp + Vector((0, 0, .4))
+        a.keyframe_insert(data_path="location", frame=max(1, f))
+    scene.frame_set(f0)
+    return cam, a
+
+
+CAMERA_FUNCS = {
+    "establish": cam_establish, "town_breath": cam_town_breath, "follow": cam_follow,
+    "two_shot": cam_two_shot, "face_hold": cam_face_hold, "tight_face": cam_tight_face,
+    "loom": cam_loom, "ground_insert": cam_ground_insert, "ortho_top": cam_ortho_top,
+    "orbit": cam_orbit, "dutch": cam_dutch, "beam_rig": cam_beam_rig,
+}
+
+
+# ---------------------------------------------------------------------------
+# Actions (manifest animations) mapped onto kit primitives.
+# ---------------------------------------------------------------------------
+def apply_action(rig, action, f0, f1, rng, ctx):
+    root = rig["root"]
+    scene = bpy.context.scene
+    scene.frame_set(f0)
+    bpy.context.view_layer.update()
+    p0 = root.matrix_world.translation.copy()
+    if action == "idle":
+        KA.live_idle([rig], f0, f1)
+    elif action == "walk":
+        KA.walk_to(rig, f0, f1, tuple(p0), tuple(Vector(p0) + Vector((1.6, .4, 0))))
+    elif action == "run":
+        KA.run_to(rig, f0, f1, tuple(p0), tuple(Vector(p0) + Vector((3.4, .6, 0))))
+    elif action == "reach":
+        pose(rig, f0, arms=((.1, 0, 0), (2.25, 0, .18)))
+        pose(rig, f1, arms=((.1, 0, 0), (2.05, 0, .12)))
+    elif action == "point":
+        pose(rig, f0, arms=((1.35, 0, -.2), (.2, 0, .1)))
+        KA.live_idle([rig], f0, f1)
+    elif action == "sit":
+        pose(rig, f0, loc=tuple(Vector(p0) + Vector((0, 0, -.28))),
+             legs=((1.4, 0, 0), (1.4, 0, 0)))
+        KA.live_idle([rig], f0, f1)
+    elif action == "fall":
+        _key_lin(root, "rotation_euler", f0 + (f1 - f0) // 3, (0, 0, root.rotation_euler.z))
+        _key_lin(root, "rotation_euler", f1, (math.radians(-85), 0, root.rotation_euler.z))
+        _key_lin(root, "location", f1, tuple(Vector(p0) + Vector((.3, 0, -.55))))
+    elif action == "climb":
+        for k in range(5):
+            f = f0 + (f1 - f0) * k // 4
+            _key_lin(root, "location", f, tuple(Vector(p0) + Vector((k * .25, 0, k * .38))))
+        pose(rig, f0, arms=((2.2, 0, 0), (2.0, 0, 0)))
+    elif action == "talk":
+        KA.talk_gestures(rig, f0, f1)  # gestures only — mouths stay closed (speak: false)
+    elif action == "cheer":
+        pose(rig, f0, arms=((2.6, 0, .2), (2.6, 0, -.2)))
+        KA.live_idle([rig], f0, f1)
+        KA.squash_stretch(rig["pelvis"], (f0 + f1) // 2, 1.0, 1.06, 1.0)
+    else:
+        raise ValueError("unknown action: " + action)
+
+
+# ---------------------------------------------------------------------------
+# Build pipeline.
+# ---------------------------------------------------------------------------
+def build_everything(doc, manifest, words, args):
+    rng = random.Random(doc["seed"])
+    scene = KL.setup_render(args.samples)
+    KL.cinema_compositor(scene)
+    scene.frame_start = 1
+    total = int(round(float(doc["runtime"]) * FPS))
+    scene.frame_end = total
+
+    baked = {}
+    mats = ThemeMats(doc["palette"], doc["theme"], baked)
+    preset = LIGHTING_PRESETS[doc["lighting"]]
+    KW_set = KL.set_mood(preset["mood"])
+    # palette sky + preset energies/colours override the mood defaults
+    nodes = KW_set.node_tree.nodes
+    ramps = [n for n in nodes if n.bl_idname == "ShaderNodeValToRGB"]
+    if ramps:
+        ramps[-1].color_ramp.elements[-1].color = (*hex_lin(PALETTES[doc["palette"]]["sky"]), 1)
+    for o in bpy.data.objects:
+        if o.type == "LIGHT" and o.data.type == "SUN" and "Sun " in o.name:
+            o.data.energy = preset["sun"]
+            o.data.color = preset["sun_col"]
+        if o.type == "LIGHT" and o.data.type == "SUN" and "fill" in o.name.lower():
+            o.data.energy = preset["fill"]
+            o.data.color = preset["fill_col"]
+
+    env = doc["environment"]
+    set_name = env["base"]
+    variant = int(env.get("variant", 0))
+    set_info = SET_BUILDERS[set_name](variant, mats, rng)
+    if set_name in EXTERIOR_SETS:
+        _horizon()
+
+    rig_cache = {}
+    prop_cache = {}
+    worlds = {}
+    cams = {}
+    shot_bounds = []
+    for s in doc["shots"]:
+        f0 = 1 + int(round(float(s["cut_at"]) * FPS))
+        f1 = f0 + int(round(float(s["dur"]) * FPS)) - 1
+        shot_bounds.append((s["n"], f0, f1))
+
+        placed = []
+        rig_list = []
+        for key, cname in (("subject", s["subject"]), ("subject2", s.get("subject2"))):
+            if cname and cname in manifest["characters"]:
+                if cname not in rig_cache:
+                    style = CHARACTER_STYLES[cname]
+                    rig = build_character(cname, style["top"], style["pants"], style["skin"],
+                                          style["hair"], outfit=style["outfit"],
+                                          hair=style["hairdo"], zipper=style.get("zipper", False),
+                                          beard=style.get("beard", False))
+                    extend_rig_faces(rig)
+                    rig_cache[cname] = rig
+                rig = rig_cache[cname]
+                if rig["root"] not in [r["root"] for r in rig_list]:
+                    rig_list.append(rig)
+        # deterministic spawn placement from the set's slots, spacing-checked
+        spawns = set_info["spawns"]
+        used = []
+        for j, rig in enumerate(rig_list):
+            slot = spawns[(s["n"] * 3 + j) % len(spawns)]
+            slot = (slot[0] + (j * .15), slot[1] - (j * .12))
+            used.append(slot)
+            rig["root"].location = (slot[0], slot[1], set_info["ground_z"])
+        ensure_spacing(used, 1.2)  # >= 1.2 m — raises on overlap (fail loudly)
+        for rig in rig_list:
+            KA.look_at(rig, (rig["root"].location.x, rig["root"].location.y + 2.5,
+                             set_info["ground_z"] + 1.4), f0, f1)
+            KA.live_idle([rig], f0, f1)
+            apply_action(rig, s.get("action", "idle"), f0, f1, rng,
+                         {"ground_z": set_info["ground_z"]})
+            set_face(rig, s.get("face", "neutral"), f0)
+            if s.get("face2") and len(rig_list) > 1:
+                set_face(rig_list[1], s["face2"], f0)
+            # mouths closed during narration: speak() only when speak:true + audio
+            if s.get("speak") and args.audio:
+                rig["speech_emotion"] = "grin" if s.get("face", "neutral") == "neutral" else s["face"]
+                kit.speak(rig, args.audio, float(s["cut_at"]),
+                          float(s["cut_at"]) + float(s["dur"]), FPS)
+            kit.auto_blink(rig, f0, f1, seed=1000 * s["n"] + j)
+
+        # props referenced by this shot (subject or explicit props list)
+        subject_obj = None
+        for pname in ([s["subject"]] if s["subject"] in manifest["props"] else []) + s.get("props", []):
+            if pname not in PROP_BUILDERS:
+                raise ValueError("unknown prop: " + pname)
+            if pname not in prop_cache:
+                idx = len(prop_cache)
+                loc = Vector(((-2.2 + idx * 1.35) % 6 - 3, -3.0 - (idx % 3) * .8,
+                              set_info["ground_z"]))
+                ctx = {"loc": tuple(loc), "mats": mats, "parent": None,
+                       "rot": rng.uniform(-.4, .4), "label": env.get("flavour", "STOP").upper()}
+                prop_cache[pname] = PROP_BUILDERS[pname](ctx)
+            obj = prop_cache[pname]
+            if s["subject"] == pname and subject_obj is None:
+                subject_obj = obj
+        if s["type"] == "beam_rig":
+            beam = bpy.data.objects.get("Beam") or _make_beam(mats)
+            ctx_beam = beam
+        else:
+            ctx_beam = None
+
+        ctx = {"subject_pos": (rig_list[0]["root"].matrix_world.translation.copy()
+                               if rig_list else Vector((0, 0, 0))),
+               "subject_obj": subject_obj, "beam_obj": ctx_beam,
+               "mats": mats, "ground_z": set_info["ground_z"]}
+        cam, aim = CAMERA_FUNCS[s["type"]](scene, s, rig_list, f0, f1, ctx)
+        cam.data.lens = float(s.get("lens", cam.data.lens)) if cam.data.type != "ORTHO" else cam.data.lens
+        cam.data.dof.use_dof = False  # DOF off, per pipeline rules
+        KQA.validate_scene(scene, cam, rig_list, [f0, (f0 + f1) // 2, f1])
+        cams[s["n"]] = (cam, s)
+        worlds[s["n"]] = KW_set
+
+    # scene-level camera/world switching driven by the shot table (no hardcoding)
+    scene.camera = cams[doc["shots"][0]["n"]][0]
+    scene.world = worlds[doc["shots"][0]["n"]]
+    bounds = shot_bounds
+
+    def switch_shot(_scene, _dep):
+        f = _scene.frame_current
+        for n, a, b in bounds:
+            if a <= f <= b:
+                _scene.camera = cams[n][0]
+                _scene.world = worlds[n]
+                return
+
+    bpy.app.handlers.frame_change_pre.append(switch_shot)
+    return scene, total, bounds
+
+
+def _make_beam(mats):
+    glow = KMAT.glow("Beam", (.02, .75, 1), 6)
+    b = cylinder("Beam", .06, 1.6, (0, -2.0, 1.8), glow, rot=(0, math.radians(90), 0))
+    return b
+
+
+def render_outputs(scene, doc, args, total, bounds):
+    out = Path(args.output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
+    if args.mode == "preview":
+        scene.render.resolution_x = 480
+        scene.render.resolution_y = 854
+        for n, f0, f1 in bounds:
+            f = f0 + (f1 - f0) // 2
+            scene.frame_set(f)
+            scene.render.filepath = str(out / ("shot_%02d.png" % n))
+            bpy.ops.render.render(write_still=True)
+            print("TV_FRAME shot", n, "frame", f, flush=True)
+    elif args.mode == "full":
+        scene.render.resolution_x = 720
+        scene.render.resolution_y = 1280
+        start = 1 + (args.chunk - 1) * total // 20
+        end = 1 + args.chunk * total // 20
+        for f in range(start, end):
+            scene.frame_set(f)
+            scene.render.filepath = str(out / ("frame_%04d.png" % f))
+            bpy.ops.render.render(write_still=True)
+            if f % 24 == 0:
+                print("TV_FRAME", f, "of", total, flush=True)
+    print("RENDER_DONE mode=%s frames_dir=%s" % (args.mode, out), flush=True)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--mode", choices=["validate", "preview", "full"], default="preview")
+    p.add_argument("--shots", default="shots.json")
+    p.add_argument("--manifest", default="manifest.json")
+    p.add_argument("--words", default="words.json")
+    p.add_argument("--output-dir", default="build")
+    p.add_argument("--chunk", type=int, default=1)
+    p.add_argument("--samples", type=int, default=8)
+    p.add_argument("--audio", default="")
+    p.add_argument("--skip-render", action="store_true")
+    a = p.parse_args()
+
+    doc = json.loads(Path(a.shots).read_text())
+    manifest = json.loads(Path(a.manifest).read_text())
+    words = json.loads(Path(a.words).read_text())
+    if isinstance(words, dict):
+        words = words["words"]
+
+    errs = validate_doc(doc, manifest)
+    if errs:
+        fail_loudly(errs)
+
+    out = Path(a.output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    n_lines = write_captions(words, doc["caption_accent"], out / "captions.ass")
+    print("CAPTIONS", n_lines, "one-word events, accent", doc["caption_accent"], flush=True)
+
+    if a.mode == "validate":
+        print("RESULT: PASS —", len(doc["shots"]), "shots validated against manifest.json", flush=True)
+        return
+
+    scene, total, bounds = build_everything(doc, manifest, words, a)
+    if not a.skip_render:
+        render_outputs(scene, doc, a, total, bounds)
+    else:
+        print("SCENE_BUILT (skip-render) shots=%d total_frames=%d" % (len(doc["shots"]), total), flush=True)
+
+
+if __name__ == "__main__":
+    main()

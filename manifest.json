@@ -1,0 +1,18 @@
+{
+  "characters": ["hero_red", "kid_a", "kid_b", "baker", "cop", "mayor", "principal", "crush", "mom", "dad", "villager_m", "villager_f"],
+  "props": ["bench", "donut", "glove", "shoe", "letter", "clock", "sign_wood", "cake", "mic", "trophy", "clipboard", "water_cup", "cardboard_box"],
+  "sets": {
+    "suburban_street": {"variants": 3},
+    "school_classroom": {"variants": 2},
+    "school_hallway": {"variants": 2},
+    "bedroom": {"variants": 2},
+    "village_square": {"variants": 2},
+    "forest_edge": {"variants": 2},
+    "small_shop": {"variants": 2},
+    "hill_overlook": {"variants": 2},
+    "bus_interior": {"variants": 1},
+    "rooftop": {"variants": 2}
+  },
+  "animations": ["idle", "walk", "run", "reach", "point", "sit", "fall", "climb", "talk", "cheer"],
+  "faces": ["neutral", "happy", "sad", "shocked", "angry", "crying"]
+}
