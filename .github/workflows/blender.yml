@@ -1,7 +1,7 @@
 name: Blender Shorts — turbo CPU render
 # Render TV / Modal dropped permanently. Free CPU runners only.
 # preview: 4 parallel shard jobs (270x480, 4 samples, 1 bounce, OIDN) + 1 fast stitch job -> preview_sheet.jpg
-# full:    6 parallel shard jobs (720x1280 @ 24fps, 8 samples, 1 bounce, OIDN, 8-min caps) -> 1 fast stitch/mux job -> final_short.mp4
+# full:    20 parallel shard jobs (720x1280 @ 24fps, 4 samples, 1 bounce, OIDN, 8-10 min caps) -> 1 fast stitch/mux job -> final_short.mp4
 on:
   workflow_dispatch:
     inputs:
@@ -116,12 +116,12 @@ jobs:
   full_shard:
     if: ${{ inputs.mode == 'full' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 20
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@v4
       - name: Restore cached Blender install

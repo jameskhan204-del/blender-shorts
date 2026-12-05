@@ -1394,7 +1394,7 @@ def build_everything(doc, manifest, words, args):
             bpy.data.objects.remove(o, do_unlink=True)
             print("STARTUP_DEFAULT_REMOVED", name, flush=True)
     rng = random.Random(doc["seed"])
-    samples = args.samples or (4 if args.mode == "preview" else 8)
+    samples = args.samples or (4 if args.mode == "preview" else 4)
     scene = KL.setup_render(samples)
     # Per-mode turbo override (kit keeps the shared base profile untouched).
     cyc = scene.cycles
