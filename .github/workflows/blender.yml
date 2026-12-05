@@ -159,7 +159,7 @@ jobs:
             status=$?
             echo "Full shard $SHARD attempt $attempt failed (status $status); resuming from completed PNGs."
           done
-          ls build/seg_*.mp4 build/empty_shard_*.txt >/dev/null 2>&1 || { echo "shard $SHARD produced no segment after 3 attempts" >&2; exit 1; }
+          ls build/seg_*.mp4 >/dev/null 2>&1 || ls build/empty_shard_*.txt >/dev/null 2>&1 || { echo "shard $SHARD produced no segment after 3 attempts" >&2; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: shard-${{ matrix.shard }}
