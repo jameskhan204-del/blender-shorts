@@ -30,21 +30,25 @@ raises on overlap.
 
 CLI:
   python3 build_scene.py --mode validate                 # validation + captions only
-  python3 build_scene.py --mode preview  --chunk 1       # one 480x854 frame per shot
-  python3 build_scene.py --mode full     --chunk 1..20   # 720x1280 frame_%04d.png chunk
-  python3 build_scene.py --mode full --skip-render       # build scene + captions, render nothing
-Outputs land in --output-dir (default build/): frames, shot_*.png, captions.ass.
+  python3 build_scene.py --mode preview                  # 360x640 @ 8 samples, one crisp mid-shot frame per shot
+  python3 build_scene.py --mode sheet                    # (bpy-free) build/shot_*.png -> preview_sheet.jpg
+  python3 build_scene.py --mode full                     # 720x1280 @ 12 samples, all frames -> seg_*.mp4 -> final_short.mp4
+  python3 build_scene.py --mode full --shard K --shards 10   # turbo shard: only shots with (n-1) % 10 == K
+  python3 build_scene.py --mode stitch --audio audio/compliments_illegal.mp3   # (bpy-free) concat segs + mux audio + .ass
+Outputs land in --output-dir (default build/): shot_*.png, preview_sheet.jpg,
+captions.ass, seg_*.mp4, final_short.mp4.
 """
 import argparse
 import colorsys
 import json
 import math
 import random
+import shutil
 import sys
 from pathlib import Path
 
 _BLENDER_GLOBALS = ("bpy", "Vector", "kit", "KMAT", "KA", "KCAM", "KFACE", "KL",
-                    "KQA", "KRIG", "KW", "box", "cylinder", "empty", "line",
+                    "KQA", "KRIG", "KW", "KREN", "box", "cylinder", "empty", "line",
                     "sphere", "_clear", "_head", "_preset", "_mbase",
                     "build_character", "pose", "set_face", "ensure_spacing")
 
@@ -60,7 +64,8 @@ def _bootstrap():
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import kit
     from kit import actions as KA, camera as KCAM, faces as KFACE
-    from kit import lighting as KL, materials as KMAT, qa as KQA, rig as KRIG, world as KW
+    from kit import lighting as KL, materials as KMAT, qa as KQA, render as KREN
+    from kit import rig as KRIG, world as KW
     from kit.geometry import box, cylinder, empty, line, sphere
     from kit.camera import _clear, _head, _preset
     from kit.materials import base as _mbase
@@ -1090,7 +1095,9 @@ def apply_action(rig, action, f0, f1, rng, ctx):
 def build_everything(doc, manifest, words, args):
     _bootstrap()
     rng = random.Random(doc["seed"])
-    scene = KL.setup_render(args.samples)
+    samples = args.samples or (8 if args.mode == "preview" else 12)
+    scene = KL.setup_render(samples)
+    print("RENDER_PROFILE turbo mode=%s samples=%d 720x1280@24 persistent_data=True" % (args.mode, samples), flush=True)
     KL.cinema_compositor(scene)
     scene.frame_start = 1
     total = int(round(float(doc["runtime"]) * FPS))
@@ -1309,39 +1316,117 @@ def render_outputs(scene, doc, args, total, bounds):
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
     if args.mode == "preview":
-        scene.render.resolution_x = 480
-        scene.render.resolution_y = 854
+        # Turbo preview: 360x640 @ 8 samples, one crisp mid-shot frame per shot.
+        scene.render.resolution_x = 360
+        scene.render.resolution_y = 640
         for n, f0, f1 in bounds:
             f = f0 + (f1 - f0) // 2
             scene.frame_set(f)
             scene.render.filepath = str(out / ("shot_%02d.png" % n))
             bpy.ops.render.render(write_still=True)
             print("TV_FRAME shot", n, "frame", f, flush=True)
+        frames = sorted(out.glob("shot_*.png"))
+        try:
+            KREN.preview_sheet(frames, out / "preview_sheet.jpg")
+            print("PREVIEW_SHEET %d frames -> preview_sheet.jpg" % len(frames), flush=True)
+        except ImportError:
+            # Blender's bundled Python often lacks Pillow; the runner finishes
+            # the sheet with the bpy-free `--mode sheet` pass instead.
+            print("PREVIEW_SHEET_PENDING pillow unavailable under Blender python", flush=True)
     elif args.mode == "full":
         scene.render.resolution_x = 720
         scene.render.resolution_y = 1280
-        start = 1 + (args.chunk - 1) * total // 20
-        end = 1 + args.chunk * total // 20
-        for f in range(start, end):
-            scene.frame_set(f)
-            scene.render.filepath = str(out / ("frame_%04d.png" % f))
-            bpy.ops.render.render(write_still=True)
-            if f % 24 == 0:
-                print("TV_FRAME", f, "of", total, flush=True)
+        mine = [(n, f0, f1) for n, f0, f1 in bounds
+                if args.shards <= 1 or (n - 1) % args.shards == args.shard]
+        if not mine:
+            raise RuntimeError("shard %d/%d matched no shots" % (args.shard, args.shards))
+        segs = []
+        for n, f0, f1 in mine:
+            tmp = out / ("segpng_%02d" % n)
+            tmp.mkdir(parents=True, exist_ok=True)
+            for f in range(f0, f1 + 1):
+                scene.frame_set(f)
+                scene.render.filepath = str(tmp / "frame_####")
+                bpy.ops.render.render(write_still=True)
+            seg = out / ("seg_%02d.mp4" % (n - 1))
+            KREN.encode_segment(tmp, f0, f1 - f0 + 1, seg)
+            shutil.rmtree(tmp)
+            segs.append(seg)
+            print("TV_FRAME seg", n, "frames", f1 - f0 + 1, "->", seg.name, flush=True)
+        if args.shards <= 1:
+            _finish_full(out, doc, args, segs)
     print("RENDER_DONE mode=%s frames_dir=%s" % (args.mode, out), flush=True)
+
+
+def _finish_full(out, doc, args, segs):
+    """Single-node full pipeline: concat per-shot segments, mux voiceover + captions."""
+    if len(segs) != len(doc["shots"]):
+        raise RuntimeError("segment count %d != shot count %d" % (len(segs), len(doc["shots"])))
+    silent = out / "_silent.mp4"
+    KREN.concat_segments(segs, silent)
+    if args.skip_audio:
+        shutil.move(str(silent), str(out / "final_short.mp4"))
+        print("FINAL_VIDEO (silent)", out / "final_short.mp4", flush=True)
+        return
+    audio = Path(args.audio) if args.audio else None
+    if audio is None or not audio.exists():
+        raise RuntimeError("--mode full requires --audio <mp3> (or --skip-audio)")
+    KREN.mux_final(silent, audio, out / "captions.ass", out / "final_short.mp4")
+    silent.unlink()
+    print("FINAL_VIDEO", out / "final_short.mp4", flush=True)
+
+
+def _sheet_mode(args):
+    """bpy-free: stitch existing build/shot_*.png into build/preview_sheet.jpg."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from kit import render as KREN
+    out = Path(args.output_dir)
+    frames = sorted(out.glob("shot_*.png"))
+    if not frames:
+        raise RuntimeError("no shot_*.png frames under " + str(out))
+    KREN.preview_sheet(frames, out / "preview_sheet.jpg")
+    print("PREVIEW_SHEET %d frames -> %s" % (len(frames), out / "preview_sheet.jpg"), flush=True)
+
+
+def _stitch_mode(args, doc):
+    """bpy-free: concat build/seg_*.mp4 and mux voiceover + captions."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from kit import render as KREN
+    out = Path(args.output_dir)
+    segs = sorted(out.glob("seg_*.mp4"))
+    if not segs:
+        raise RuntimeError("no seg_*.mp4 under " + str(out))
+    if len(segs) != len(doc["shots"]):
+        raise RuntimeError("%d segments != %d shots — a shard artifact is missing"
+                           % (len(segs), len(doc["shots"])))
+    silent = out / "_silent.mp4"
+    KREN.concat_segments(segs, silent)
+    if args.skip_audio:
+        shutil.move(str(silent), str(out / "final_short.mp4"))
+        print("FINAL_VIDEO (silent)", out / "final_short.mp4", flush=True)
+        return
+    audio = Path(args.audio) if args.audio else None
+    if audio is None or not audio.exists():
+        raise RuntimeError("--mode stitch requires --audio <mp3> (or --skip-audio)")
+    KREN.mux_final(silent, audio, out / "captions.ass", out / "final_short.mp4")
+    silent.unlink()
+    print("FINAL_VIDEO", out / "final_short.mp4", flush=True)
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--mode", choices=["validate", "preview", "full"], default="preview")
+    p.add_argument("--mode", choices=["validate", "preview", "full", "sheet", "stitch"], default="preview")
     p.add_argument("--shots", default="shots.json")
     p.add_argument("--manifest", default="manifest.json")
     p.add_argument("--words", default="words.json")
     p.add_argument("--output-dir", default="build")
-    p.add_argument("--chunk", type=int, default=1)
-    p.add_argument("--samples", type=int, default=8)
+    p.add_argument("--chunk", type=int, default=1)  # legacy flag, superseded by --shard/--shards
+    p.add_argument("--shard", type=int, default=0)
+    p.add_argument("--shards", type=int, default=1)
+    p.add_argument("--samples", type=int, default=0)  # 0 = auto: 8 preview / 12 full
     p.add_argument("--audio", default="")
     p.add_argument("--skip-render", action="store_true")
+    p.add_argument("--skip-audio", action="store_true")
     # Under `blender -b -P build_scene.py -- <args>` Blender leaves its own
     # flags in sys.argv; everything after `--` belongs to this script.
     raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
@@ -1365,6 +1450,16 @@ def main():
     if a.mode == "validate":
         print("RESULT: PASS —", len(doc["shots"]), "shots validated against manifest.json", flush=True)
         return
+    if a.mode == "sheet":
+        _sheet_mode(a)
+        return
+    if a.mode == "stitch":
+        _stitch_mode(a, doc)
+        return
+
+    if not (1 <= a.shards <= 32 and 0 <= a.shard < a.shards):
+        print("VALIDATION ERROR: --shard %d / --shards %d out of range" % (a.shard, a.shards), flush=True)
+        sys.exit(2)
 
     scene, total, bounds = build_everything(doc, manifest, words, a)
     if not a.skip_render:

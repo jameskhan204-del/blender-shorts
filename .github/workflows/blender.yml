@@ -1,352 +1,180 @@
-name: Blender Shorts — GPU with CPU fallback
+name: Blender Shorts — turbo CPU render
+# Render TV / Modal dropped permanently. Free CPU runners only.
+# preview: 1 fast job — one crisp 360x640 frame per shot -> preview_sheet.jpg
+# full:    10 parallel shard jobs (round-robin shots) -> 1 fast stitch/mux job
 on:
   workflow_dispatch:
     inputs:
-      mode:
-        description: Moving animatic or approved full render
-        required: true
-        default: animatic
-        type: choice
-        options: [preview, playblast, animatic, full, motion_test, draft]
-      scene:
-        description: Scene to render
-        required: true
-        default: pricetown
-        type: choice
-        options: [blinktown, pricetown, proof, sunnybrook]
       scene_script:
-        description: Optional repository scene script (required for draft)
-        required: false
-        default: ''
-        type: string
-      playblast_audio:
-        description: Clean voiceover file in repository (required for other playblast scenes)
-        required: false
-        default: ''
-        type: string
-      force_cpu:
-        description: Skip Modal and use 20 CPU runners
+        description: Scene script in repository root
         required: true
-        default: false
+        default: build_scene.py
+        type: string
+      mode:
+        description: preview = per-shot contact sheet; full = 10-way sharded final video
+        required: true
+        default: preview
+        type: choice
+        options: [preview, full]
+      force_cpu:
+        description: Always true — CPU turbo pipeline (no GPU/Modal anywhere)
+        required: true
+        default: true
         type: boolean
       skip_audio:
-        description: Produce silent video without story audio or captions
-        required: true
+        description: Silent final video, no captions (full mode only)
+        required: false
         default: false
         type: boolean
 permissions:
   contents: read
 concurrency:
-  group: blender-shorts-kaggle-kernel
+  group: blender-shorts-turbo
   cancel-in-progress: false
+
+env:
+  BLENDER_TAR: https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+
 jobs:
-  kaggle_gpu:
-    if: ${{ !inputs.force_cpu && inputs.scene_script == 'shadow_run_scene.py' && inputs.mode == 'full' }}
-    continue-on-error: true
+  preview:
+    if: ${{ inputs.mode == 'preview' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 23
-    outputs:
-      gpu_success: ${{ steps.result.outputs.gpu_success }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Install Kaggle CLI and validation tools
-        id: dependencies
-        continue-on-error: true
-        run: python3 -m pip install --disable-pip-version-check kaggle Pillow
-      - name: Install FFmpeg for full-output validation
-        id: gpu-ffmpeg
-        if: inputs.mode == 'full' && steps.dependencies.outcome == 'success'
-        continue-on-error: true
-        run: |
-          mkdir -p /tmp/ffmpeg
-          curl -fsSL --retry 3 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
-          tar -xf /tmp/ffmpeg.tar.xz -C /tmp/ffmpeg --strip-components=1
-          echo /tmp/ffmpeg >> "$GITHUB_PATH"
-      - name: Configure Kaggle credentials
-        id: credentials
-        if: steps.dependencies.outcome == 'success' && (inputs.mode != 'full' || steps.gpu-ffmpeg.outcome == 'success')
-        continue-on-error: true
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-        run: |
-          umask 077
-          mkdir -p "$HOME/.kaggle"
-          python3 -c 'import json,os; u=os.environ.get("KAGGLE_USERNAME"); k=os.environ.get("KAGGLE_KEY"); assert u and k, "Kaggle secrets are missing"; json.dump({"username":u,"key":k},open(os.path.expanduser("~/.kaggle/kaggle.json"),"w"))'
-          chmod 600 "$HOME/.kaggle/kaggle.json"
-      - name: Submit and verify Kaggle T4 kernel
-        id: submit
-        if: steps.credentials.outcome == 'success'
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-          RENDER_MODE: ${{ inputs.mode }}
-          RENDER_SKIP_AUDIO: ${{ inputs.skip_audio }}
-          KAGGLE_QUEUE_TIMEOUT: 60
-        run: python3 kaggle_submit.py
-      - name: Upload verified GPU output
-        id: upload
-        if: steps.submit.outputs.verified == 'true'
-        continue-on-error: true
-        uses: actions/upload-artifact@v4
-        with:
-          name: render-output
-          path: |
-            gpu-output/preview_sheet.jpg
-            gpu-output/final_short.mp4
-          if-no-files-found: error
-      - name: Set final GPU status
-        id: result
-        if: always()
-        env:
-          VERIFIED: ${{ steps.submit.outputs.verified }}
-          UPLOADED: ${{ steps.upload.outcome }}
-        run: |
-          if [ "$VERIFIED" = true ] && [ "$UPLOADED" = success ]; then
-            echo 'gpu_success=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'gpu_success=false' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Remove Kaggle credentials
-        if: always()
-        run: rm -f "$HOME/.kaggle/kaggle.json"
-  render_modal:
-    if: ${{ !inputs.force_cpu && inputs.scene_script == '' && (inputs.mode == 'preview' || inputs.mode == 'full') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # A failed GPU attempt should not mark the entire run failed if CPU succeeds.
-    continue-on-error: true
-    outputs:
-      gpu_success: ${{ steps.modal_upload.outcome == 'success' }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install Modal and output tools
-        run: python3 -m pip install --disable-pip-version-check 'modal==1.7.0' Pillow
-      - name: Install FFmpeg for full encoding
-        if: inputs.mode == 'full'
-        run: |
-          mkdir -p /tmp/ffmpeg
-          curl -fsSL --retry 3 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
-          tar -xf /tmp/ffmpeg.tar.xz -C /tmp/ffmpeg --strip-components=1
-          echo /tmp/ffmpeg >> "$GITHUB_PATH"
-      - name: Render on Modal T4
-        env:
-          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
-          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
-          MODE: ${{ inputs.mode }}
-          SCENE: ${{ inputs.scene }}
-          SKIP_AUDIO: ${{ inputs.skip_audio }}
-        run: |
-          test -n "$MODAL_TOKEN_ID" && test -n "$MODAL_TOKEN_SECRET"
-          args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
-          python3 -m modal run modal_render.py --mode "$MODE" --scene "$SCENE" "${args[@]}"
-      - name: Upload verified Modal output
-        id: modal_upload
-        uses: actions/upload-artifact@v4
-        with:
-          name: render-output
-          path: |
-            build/preview_sheet.jpg
-            build/final_short.mp4
-          if-no-files-found: error
-  cpu_fallback_matrix:
-    needs: [kaggle_gpu, render_modal]
-    if: ${{ always() && (inputs.force_cpu == true || (needs.kaggle_gpu.outputs.gpu_success != 'true' && needs.render_modal.outputs.gpu_success != 'true')) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
-    strategy:
-      fail-fast: false
-      matrix:
-        chunk: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
-    steps:
-      - uses: actions/checkout@v4
-      - name: Restore Blender cache
-        id: blender-cache
+      - name: Restore cached Blender install
+        id: blender
         uses: actions/cache@v4
         with:
           path: /tmp/blender
           key: blender-4.2.3-${{ runner.os }}-${{ runner.arch }}
       - name: Download Blender on cache miss
-        if: steps.blender-cache.outputs.cache-hit != 'true'
+        if: steps.blender.outputs.cache-hit != 'true'
         run: |
-          curl -fsSL --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          curl -fsSL --retry 3 "$BLENDER_TAR" -o /tmp/blender.tar.xz
           tar -xf /tmp/blender.tar.xz -C /tmp
           mv /tmp/blender-4.2.3-linux-x64 /tmp/blender
           rm /tmp/blender.tar.xz
-      - name: Ensure ffmpeg for audio-driven animation
-        if: inputs.scene_script == 'liars_hiccups_scene.py' || inputs.scene_script == 'build_scene.py'
-        run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
-      - name: Render CPU chunk
-        env:
-          MODE: ${{ inputs.mode }}
-          CHUNK: ${{ matrix.chunk }}
-          SCENE: ${{ inputs.scene }}
-          SCENE_SCRIPT: ${{ inputs.scene_script }}
-          PREVIEW_SAMPLES: 6
-          PREVIEW_MAX_BOUNCES: 2
-          FULL_CPU_SAMPLES: 4
-          FULL_CPU_ADAPTIVE_THRESHOLD: 0.10
-          FULL_CPU_MAX_BOUNCES: 1
-          FULL_CPU_GLOSSY_BOUNCES: 0
+      - name: Ensure ffmpeg + Pillow
         run: |
-          mkdir -p build
-          # Retry only this matrix job; other chunks and their artifacts remain intact.
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          python3 -m pip install --disable-pip-version-check -q Pillow
+      - name: Validate shot doc (Blender-free)
+        run: python3 build_scene.py --mode validate
+      - name: Render one 360x640 frame per shot (8 samples, persistent data)
+        env:
+          SCENE_SCRIPT: ${{ inputs.scene_script }}
+        run: |
           blender_with_retry() {
-            /tmp/blender/blender -b -t 4 --python-exit-code 1 "$@" || {
+            /tmp/blender/blender -b -noaudio -t 4 --python-exit-code 1 "$@" || {
               status=$?
-              echo "Chunk $CHUNK failed with status $status at -t 4; retrying at -t 2."
-              # Discard partial output from this job before rendering the chunk again.
-              rm -f build/frame_*.png build/shot_*.png build/draft_*.png build/draft_meta.json build/demo_chunk_*.txt build/preview_times.json
-              /tmp/blender/blender -b -t 2 --python-exit-code 1 "$@"
+              echo "Render failed with status $status at -t 4; retrying at -t 2."
+              rm -f build/shot_*.png build/preview_sheet.jpg
+              /tmp/blender/blender -b -noaudio -t 2 --python-exit-code 1 "$@"
             }
           }
-          if [ -n "$SCENE_SCRIPT" ]; then
-            # Only repository-root Python scene files; no shell expansion or traversal.
-            [[ "$SCENE_SCRIPT" =~ ^[A-Za-z0-9_-]+\.py$ ]] && test -f "$SCENE_SCRIPT" || { echo 'Invalid scene_script' >&2; exit 1; }
-            if [ "$MODE" = full ] && [ "$SCENE_SCRIPT" = shadow_run_scene.py ]; then
-              blender_with_retry -P render_shadow_run_full.py -- --mode full --chunk "$CHUNK" --output-dir build
-            elif { [ "$MODE" = full ] || [ "$MODE" = playblast ]; } && [ "$SCENE_SCRIPT" = liars_hiccups_scene.py ]; then
-              blender_with_retry -P "$SCENE_SCRIPT" -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
-            elif [ "$SCENE_SCRIPT" = build_scene.py ]; then
-              bs_audio=""
-              [ -f audio/compliments_illegal.mp3 ] && bs_audio="audio/compliments_illegal.mp3"
-              if [ "$MODE" = full ]; then
-                blender_with_retry -P "$SCENE_SCRIPT" -- --mode full --chunk "$CHUNK" --output-dir build ${bs_audio:+--audio "$bs_audio"}
-              elif [ "$MODE" = preview ]; then
-                if [ "$CHUNK" != 1 ]; then
-                  echo 'build_scene preview renders every shot in one pass; skipping chunk > 1'
-                  exit 0
-                fi
-                blender_with_retry -P "$SCENE_SCRIPT" -- --mode preview --chunk 1 --output-dir build ${bs_audio:+--audio "$bs_audio"}
-                python3 -m pip install --disable-pip-version-check -q Pillow
-                python3 -c "from PIL import Image; from glob import glob; fs=sorted(glob('build/shot_*.png')); assert fs, 'no preview frames'; ims=[Image.open(f).convert('RGB') for f in fs]; w,h=ims[0].size; cols=4; rows=(len(ims)+cols-1)//cols; sheet=Image.new('RGB',(cols*w,rows*h),(8,10,14)); [sheet.paste(im,((i%cols)*w,(i//cols)*h)) for i,im in enumerate(ims)]; sheet.save('build/preview_sheet.jpg','JPEG',quality=88)"
-              else
-                echo 'build_scene.py supports mode=preview and mode=full only' >&2
-                exit 1
-              fi
-            elif [ "$MODE" = playblast ]; then
-              blender_with_retry -P "$SCENE_SCRIPT" -- --mode playblast --chunk "$CHUNK" --output-dir build
-            else
-              case "$MODE" in preview|draft) ;; *) echo 'unsupported scene_script mode' >&2; exit 1;; esac
-              blender_with_retry -P "$SCENE_SCRIPT" -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
-            fi
-          elif [ "$MODE" = draft ]; then
-            echo 'draft requires scene_script' >&2; exit 1
-          elif [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
-            # Blinktown Stage 1: 360x640, 2 samples, 1 bounce.
-            blender_with_retry -P blinktown_scene.py -- --mode preview --chunk "$CHUNK" --output-dir build
-          elif [ "$MODE" = full ] && [ "$SCENE" = blinktown ]; then
-            # User-approved 44c35b6 scene; pipeline-only commit keeps its exact content.
-            blender_with_retry -P blinktown_scene.py -- --mode full --chunk "$CHUNK" --output-dir build
-          elif [ "$SCENE" = blinktown ]; then
-            echo "Unsupported Blinktown mode" >&2; exit 1
-          elif [ "$MODE" = preview ] && [ "$SCENE" = pricetown ]; then
-            blender_with_retry -P pricetown_scene.py -- --mode preview --chunk "$CHUNK" --output-dir build
-          elif [ "$MODE" = full ] && [ "$SCENE" = pricetown ]; then
-            blender_with_retry -P render_pricetown_full.py -- --mode full --chunk "$CHUNK" --output-dir build
-          elif [ "$MODE" = motion_test ]; then
-            blender_with_retry -P test_anim_engine.py -- --chunk "$CHUNK" --output-dir build
-          elif [ "$MODE" = animatic ] && [ "$SCENE" = proof ]; then
-            blender_with_retry -P proof_scene.py -- --mode animatic --chunk "$CHUNK" --output-dir build
-          else
-            blender_with_retry -P sunnybrook_scene.py -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
-          fi
+          [[ "$SCENE_SCRIPT" =~ ^[A-Za-z0-9_-]+\.py$ ]] && test -f "$SCENE_SCRIPT" || { echo 'Invalid scene_script' >&2; exit 1; }
+          audio="audio/compliments_illegal.mp3"
+          args=(--mode preview --output-dir build)
+          if [ -f "$audio" ]; then args+=(--audio "$audio"); fi
+          blender_with_retry -P "$SCENE_SCRIPT" -- "${args[@]}"
+      - name: Stitch preview_sheet.jpg (runner python, bpy-free)
+        env:
+          SCENE_SCRIPT: ${{ inputs.scene_script }}
+        run: python3 "$SCENE_SCRIPT" --mode sheet --output-dir build
+      - name: Check outputs
+        run: test -f build/preview_sheet.jpg || { echo 'missing preview_sheet.jpg' >&2; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
-          name: cpu-chunk-${{ matrix.chunk }}
-          path: |
-            build/frame_*.png
-            build/shot_*.png
-            build/preview_times.json
-            build/draft_*.png
-            build/draft_meta.json
-            build/demo_chunk_*.txt
+          name: preview-sheet
+          path: build/preview_sheet.jpg
           if-no-files-found: error
-  cpu_merge:
-    needs: [render_modal, cpu_fallback_matrix]
-    if: ${{ always() && needs.cpu_fallback_matrix.result == 'success' }}
+
+  full_shard:
+    if: ${{ inputs.mode == 'full' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore cached Blender install
+        id: blender
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/blender
+          key: blender-4.2.3-${{ runner.os }}-${{ runner.arch }}
+      - name: Download Blender on cache miss
+        if: steps.blender.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 "$BLENDER_TAR" -o /tmp/blender.tar.xz
+          tar -xf /tmp/blender.tar.xz -C /tmp
+          mv /tmp/blender-4.2.3-linux-x64 /tmp/blender
+          rm /tmp/blender.tar.xz
+      - name: Ensure ffmpeg
+        run: command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+      - name: Render shard ${{ matrix.shard }} (round-robin shots, 720x1280 @ 12 samples)
+        env:
+          SHARD: ${{ matrix.shard }}
+          SCENE_SCRIPT: ${{ inputs.scene_script }}
+          SKIP_AUDIO: ${{ inputs.skip_audio }}
+        run: |
+          blender_with_retry() {
+            /tmp/blender/blender -b -noaudio -t 4 --python-exit-code 1 "$@" || {
+              status=$?
+              echo "Shard $SHARD failed with status $status at -t 4; retrying at -t 2."
+              rm -rf build/segpng_* build/seg_*.mp4
+              /tmp/blender/blender -b -noaudio -t 2 --python-exit-code 1 "$@"
+            }
+          }
+          [[ "$SCENE_SCRIPT" =~ ^[A-Za-z0-9_-]+\.py$ ]] && test -f "$SCENE_SCRIPT" || { echo 'Invalid scene_script' >&2; exit 1; }
+          audio="audio/compliments_illegal.mp3"
+          args=(--mode full --shard "$SHARD" --shards 10 --output-dir build)
+          if [ -f "$audio" ] && [ "$SKIP_AUDIO" != true ]; then args+=(--audio "$audio"); fi
+          blender_with_retry -P "$SCENE_SCRIPT" -- "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: |
+            build/seg_*.mp4
+            build/captions.ass
+          if-no-files-found: error
+
+  full_stitch:
+    if: ${{ inputs.mode == 'full' }}
+    needs: [full_shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: cpu-chunk-*
+          pattern: shard-*
           path: build
           merge-multiple: true
-      - name: Install output tools
-        run: python3 -m pip install --disable-pip-version-check Pillow
-      - name: Install FFmpeg for full encoding
-        if: inputs.mode == 'full' || inputs.mode == 'playblast' || inputs.mode == 'motion_test' || inputs.mode == 'animatic' || inputs.mode == 'draft'
-        run: |
-          mkdir -p /tmp/ffmpeg
-          curl -fsSL --retry 3 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
-          tar -xf /tmp/ffmpeg.tar.xz -C /tmp/ffmpeg --strip-components=1
-          echo /tmp/ffmpeg >> "$GITHUB_PATH"
-      - name: Merge and validate output
+      - name: Ensure ffmpeg
+        run: command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+      - name: Stitch shards + mux voiceover + cyan .ass captions (veryfast)
         env:
-          MODE: ${{ inputs.mode }}
-          SCENE: ${{ inputs.scene }}
           SCENE_SCRIPT: ${{ inputs.scene_script }}
           SKIP_AUDIO: ${{ inputs.skip_audio }}
-          PLAYBLAST_AUDIO: ${{ inputs.playblast_audio }}
         run: |
-          if [ -n "$SCENE_SCRIPT" ] && [ "$MODE" = preview ]; then
-            if [ "$SCENE_SCRIPT" = shadow_run_scene.py ]; then export PREVIEW_THUMB_WIDTH=360 PREVIEW_THUMB_HEIGHT=640 EXPECT_PREVIEW_SHOTS=16; fi
-            python3 merge_engine_v2.py --mode preview
-          elif [ -n "$SCENE_SCRIPT" ] && [ "$MODE" = playblast ]; then
-            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); else
-              if [ -z "$PLAYBLAST_AUDIO" ] && [ "$SCENE_SCRIPT" = liars_hiccups_scene.py ]; then PLAYBLAST_AUDIO=audio/liars_hiccups.mp3; fi
-              [[ "$PLAYBLAST_AUDIO" =~ ^audio/[A-Za-z0-9_.-]+\.(mp3|wav)$ ]] && test -f "$PLAYBLAST_AUDIO" || { echo "Missing or invalid playblast voiceover" >&2; exit 1; }
-              args+=(--audio "$PLAYBLAST_AUDIO")
-            fi
-            python3 encode_playblast.py "${args[@]}"
-          elif [ -n "$SCENE_SCRIPT" ] && [ "$MODE" = draft ]; then
-            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
-            python3 merge_engine_v2.py --mode draft "${args[@]}"
-          elif [ "$SCENE_SCRIPT" = shadow_run_scene.py ] && [ "$MODE" = full ]; then
-            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
-            python3 encode_shadow_run_full.py "${args[@]}"
-          elif [ "$SCENE_SCRIPT" = build_scene.py ] && [ "$MODE" = full ]; then
-            if [ -f audio/compliments_illegal.mp3 ]; then
-              ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number 1 -i build/frame_%04d.png -i audio/compliments_illegal.mp3 -vf "ass=build/captions.ass" -map 0:v:0 -map 1:a:0 -af apad -shortest -c:a aac -b:a 192k -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart build/final_short.mp4
-            else
-              ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number 1 -i build/frame_%04d.png -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart build/final_short.mp4
-            fi
-          elif [ "$SCENE_SCRIPT" = liars_hiccups_scene.py ] && [ "$MODE" = full ]; then
-            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
-            python3 encode_liars_hiccups_full.py "${args[@]}"
-          elif [ "$MODE" = preview ] && [ "$SCENE" = blinktown ]; then
-            python3 make_blinktown_storyboard.py
-          elif [ "$MODE" = full ] && [ "$SCENE" = blinktown ]; then
-            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
-            python3 encode_blinktown_full.py --frames build --output build/final_short.mp4 "${args[@]}"
-          elif [ "$MODE" = preview ] && [ "$SCENE" = pricetown ]; then
-            python3 make_pricetown_storyboard.py
-          elif [ "$MODE" = full ] && [ "$SCENE" = pricetown ]; then
-            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
-            python3 encode_pricetown_full.py --frames build --output build/final_short.mp4 "${args[@]}"
-          elif [ "$MODE" = animatic ]; then
-            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
-            python3 encode_animatic.py --scene "$SCENE" --frames build "${args[@]}"
-          elif [ "$MODE" = motion_test ]; then
-            python3 -c 'from pathlib import Path; assert sorted(x.name for x in Path("build").glob("frame_*.png")) == [f"frame_{i:04d}.png" for i in range(1,193)]'
-            ffmpeg -v error -y -framerate 24 -start_number 1 -i build/frame_%04d.png -frames:v 192 -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -movflags +faststart build/test_motion.mp4
-            ffprobe -v error -count_frames -show_entries stream=width,height,avg_frame_rate,nb_read_frames -of json build/test_motion.mp4 | python3 -c 'import json,sys; x=json.load(sys.stdin)["streams"][0]; assert (x["width"],x["height"],x["avg_frame_rate"],x["nb_read_frames"]) == (720,1280,"24/1","192")'
+          [[ "$SCENE_SCRIPT" =~ ^[A-Za-z0-9_-]+\.py$ ]] && test -f "$SCENE_SCRIPT" || { echo 'Invalid scene_script' >&2; exit 1; }
+          ls build/seg_*.mp4
+          args=(--mode stitch --output-dir build)
+          if [ "$SKIP_AUDIO" = true ]; then
+            args+=(--skip-audio)
           else
-            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
-            python3 encode_short.py --frames build --output build/final_short.mp4 "${args[@]}"
+            test -f audio/compliments_illegal.mp3 || { echo 'missing voiceover' >&2; exit 1; }
+            args+=(--audio audio/compliments_illegal.mp3)
           fi
+          python3 "$SCENE_SCRIPT" "${args[@]}"
+          test -f build/final_short.mp4 || { echo 'missing final_short.mp4' >&2; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
-          name: render-output
-          path: |
-            build/preview_sheet.jpg
-            build/proof_test_v2.mp4
-            build/animatic.mp4
-            build/proof_test.mp4
-            build/final_short.mp4
-            build/test_motion.mp4
-            build/motion_draft.mp4
-            build/playblast.mp4
+          name: final-video
+          path: build/final_short.mp4
           if-no-files-found: error

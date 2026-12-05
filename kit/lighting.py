@@ -2,7 +2,14 @@
 import bpy,math
 
 def setup_render(samples=16):
- s=bpy.context.scene;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=samples;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.max_bounces=4;s.cycles.diffuse_bounces=2;s.cycles.glossy_bounces=1;s.render.resolution_x=720;s.render.resolution_y=1280;s.render.resolution_percentage=100;s.render.fps=24;s.view_settings.view_transform='AgX';s.view_settings.exposure=0
+ # TURBO CPU profile: stylized flat-color Roblox look — minimal light transport.
+ s=bpy.context.scene;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=samples
+ s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=0.05
+ s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE'
+ s.cycles.max_bounces=2;s.cycles.diffuse_bounces=1;s.cycles.glossy_bounces=1
+ s.cycles.transmission_bounces=0;s.cycles.volume_bounces=0;s.cycles.transparent_max_bounces=2
+ s.render.use_persistent_data=True  # never rebuild scene geometry between frames
+ s.render.resolution_x=720;s.render.resolution_y=1280;s.render.resolution_percentage=100;s.render.fps=24;s.view_settings.view_transform='AgX';s.view_settings.exposure=0
  for name in ('AgX - Punchy','AgX - High Contrast'):
   try:s.view_settings.look=name;break
   except TypeError:pass
