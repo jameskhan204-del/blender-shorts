@@ -850,7 +850,7 @@ def cam_town_breath(scene, shot, rigs, f0, f1, ctx):
     base = Vector((center.x - 10.0, center.y - 18.0, 11.0))
     cands = [base + Vector(d) for d in ((0, 0, 0), (0, 0, 2), (3, 0, 1), (-3, 0, 1), (0, 3, 2))]
     aim = Vector((center.x, center.y, 2.0))
-    pos, _ = _choose_clear(scene, cands, {f0: aim}, rigs, None, None)
+    pos, _ = _choose_clear(scene, cands, {f0: aim}, rigs)
     cam, a = _make_cam("town_breath", shot.get("lens", 35))
     _key_lin(cam, "location", f0, pos)
     _key_lin(cam, "location", f1, pos + Vector((1.2, .6, .15)))
