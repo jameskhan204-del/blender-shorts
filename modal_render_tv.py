@@ -291,10 +291,12 @@ def render(scene: str = "liars_hiccups", mode: str = "preview") -> dict:
 
     try:
         if v23 and mode == "preview":
+            audio_arg = (["--audio", "audio/compliments_illegal.mp3"]
+                         if (repo / "audio" / "compliments_illegal.mp3").exists() else [])
             rc, tail = run_cmd(
                 [bl, "-b", "-noaudio", "-t", "4", "-P", str(repo / "build_scene.py"),
                  "--", "--mode", "preview", "--chunk", "1", "--output-dir", "build",
-                 "--samples", os.environ.get("TV_SAMPLES", "6")])
+                 "--samples", os.environ.get("TV_SAMPLES", "6")] + audio_arg)
             if rc != 0:
                 set_state(status="error", error=tail[-1200:])
                 return {"ok": False, "stage": "build_scene preview", "rc": rc}

@@ -43,19 +43,40 @@ import random
 import sys
 from pathlib import Path
 
-import bpy
-from mathutils import Vector
+_BLENDER_GLOBALS = ("bpy", "Vector", "kit", "KMAT", "KA", "KCAM", "KFACE", "KL",
+                    "KQA", "KRIG", "KW", "box", "cylinder", "empty", "line",
+                    "sphere", "_clear", "_head", "_preset", "_mbase",
+                    "build_character", "pose", "set_face", "ensure_spacing")
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import kit
-from kit import actions as KA, camera as KCAM, faces as KFACE
-from kit import lighting as KL, qa as KQA, rig as KRIG, world as KW
-from kit.geometry import box, cylinder, empty, line, sphere
-from kit.camera import _clear, _head, _preset
-from kit.materials import base as _mbase
-from kit.rig import build_character, pose, set_face
-from kit.world import ensure_spacing
+def _bootstrap():
+    """Import Blender-dependent modules lazily so `--mode validate` runs
+    anywhere without Blender. Also injects the neutral/sad/crying decal
+    patch into kit. Idempotent."""
+    if globals().get("bpy") is not None:
+        return
+    import bpy
+    from mathutils import Vector
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import kit
+    from kit import actions as KA, camera as KCAM, faces as KFACE
+    from kit import lighting as KL, materials as KMAT, qa as KQA, rig as KRIG, world as KW
+    from kit.geometry import box, cylinder, empty, line, sphere
+    from kit.camera import _clear, _head, _preset
+    from kit.materials import base as _mbase
+    from kit.rig import build_character, pose, set_face
+    from kit.world import ensure_spacing
+    globals().update({n: v for n, v in locals().items() if n in _BLENDER_GLOBALS})
+    global _orig_face_image
+    _orig_face_image = KFACE.face_image
+
+    def _patched_face_image(expr, viseme=None, blink=False):
+        if expr in EXTRA_FACES:
+            return _extra_face_image(expr)
+        return _orig_face_image(expr, viseme, blink)
+
+    KFACE.face_image = _patched_face_image
+    KRIG.face_image = _patched_face_image  # rig._decal resolves through rig globals
 
 FPS = 24
 REQUIRED_KEYS = ["seed", "genre", "structure", "rule", "motif", "environment",
@@ -142,7 +163,7 @@ EXTRA_FACES = ("neutral", "sad", "crying")
 # ---------------------------------------------------------------------------
 # Validation — fail loudly, never substitute.
 # ---------------------------------------------------------------------------
-def validate_doc(doc, manifest):
+def validate_doc(doc, manifest, words=None):
     errs = []
 
     def err(msg):
@@ -204,15 +225,28 @@ def validate_doc(doc, manifest):
             err("shot %s: unknown face: %s" % (n, face))
         if s.get("face2") and s["face2"] not in manifest["faces"]:
             err("shot %s: unknown face2: %s" % (n, s["face2"]))
-        if s.get("subject2") and s["subject2"] not in subjects:
-            err("shot %s: unknown subject2: %s" % (n, s["subject2"]))
+        subj2 = s.get("subject2") or s.get("secondary_subject")
+        if subj2 and subj2 not in subjects:
+            err("shot %s: unknown secondary subject: %s" % (n, subj2))
         if s.get("height") not in HEIGHTS:
             err("shot %s: unknown height: %s" % (n, s.get("height")))
         if s.get("side", "centre") not in SIDES:
             err("shot %s: unknown side: %s" % (n, s.get("side")))
-        step = DUR_STEPS.get(s.get("type"))
-        if step and round(float(s.get("dur", 0)), 2) not in [round(a, 2) for a in step]:
-            err("shot %s dur %s not an allowed step %s" % (n, s.get("dur"), step))
+        if words is not None:
+            # v2.3 word-locked timing: every cut lands on a spoken word
+            # boundary (cut_at == words[word_in].start), superseding the
+            # v2.2 fixed duration-step grid.
+            wi, wo = s.get("word_in"), s.get("word_out")
+            if not isinstance(wi, int) or not isinstance(wo, int) or not (0 <= wi < wo <= len(words)):
+                err("shot %s: word_in/word_out out of range (%s..%s of %d words)"
+                    % (n, wi, wo, len(words)))
+            elif s["n"] > 1 and abs(float(s.get("cut_at", -1)) - round(float(words[wi]["start"]), 2)) > 0.05:
+                err("shot %s: cut_at %s != words[%d].start %.2f (word-lock broken)"
+                    % (n, s.get("cut_at"), wi, round(float(words[wi]["start"]), 2)))
+        else:
+            step = DUR_STEPS.get(s.get("type"))
+            if step and round(float(s.get("dur", 0)), 2) not in [round(a, 2) for a in step]:
+                err("shot %s dur %s not an allowed step %s" % (n, s.get("dur"), step))
 
     if len([t for t in types if t]) < 4:
         err("need 4 distinct shot types")
@@ -228,6 +262,9 @@ def validate_doc(doc, manifest):
         if run > 5:
             err("more than 5 consecutive shots of type " + str(h))
         prev = h
+    if words is not None and abs(float(doc["runtime"]) - float(words[-1]["end"])) > 0.5:
+        err("runtime %.2f != last word end %.2f"
+            % (float(doc["runtime"]), float(words[-1]["end"])))
     return errs
 
 
@@ -324,19 +361,6 @@ def _extra_face_image(expr):
     return img
 
 
-_orig_face_image = KFACE.face_image
-
-
-def _patched_face_image(expr, viseme=None, blink=False):
-    if expr in EXTRA_FACES:
-        return _extra_face_image(expr)
-    return _orig_face_image(expr, viseme, blink)
-
-
-KFACE.face_image = _patched_face_image
-KRIG.face_image = _patched_face_image  # rig._decal resolves through rig's global
-
-
 def extend_rig_faces(rig):
     for expr in EXTRA_FACES:
         if expr not in rig["faces"]:
@@ -401,6 +425,8 @@ def _horizon():
 
 
 def set_suburban_street(v, mats, rng):
+    box("Street ground platform", (200, 200, .2), (0, 0, -.11),
+        mats.get("ground", "Theme ground"), bevel=0)
     KW.add_street(80, 7, wet=(v == 2))
     cols = [mats.col("wall"), mats.col("wall"), mats.col("accent")]
     for j, x in enumerate((-12, -4, 4, 12)):
@@ -1057,6 +1083,7 @@ def apply_action(rig, action, f0, f1, rng, ctx):
 # Build pipeline.
 # ---------------------------------------------------------------------------
 def build_everything(doc, manifest, words, args):
+    _bootstrap()
     rng = random.Random(doc["seed"])
     scene = KL.setup_render(args.samples)
     KL.cinema_compositor(scene)
@@ -1082,11 +1109,28 @@ def build_everything(doc, manifest, words, args):
             o.data.color = preset["fill_col"]
 
     env = doc["environment"]
-    set_name = env["base"]
-    variant = int(env.get("variant", 0))
-    set_info = SET_BUILDERS[set_name](variant, mats, rng)
-    if set_name in EXTERIOR_SETS:
-        _horizon()
+    # Build EVERY distinct set the shots request (multi-set videos, e.g.
+    # suburban_street -> village_square). The shared town-horizon perimeter is
+    # built once up front so it is not attributed to any single set.
+    need_horizon = any((s.get("set", env["base"]) in EXTERIOR_SETS
+                        or env["base"] in EXTERIOR_SETS) for s in doc["shots"])
+    horizon = _horizon() if need_horizon else None
+    set_infos = {}
+    set_objects = {}
+    shot_sets = []
+    for s in doc["shots"]:
+        sn = s.get("set", env["base"])
+        if sn not in manifest["sets"]:
+            raise ValueError("unknown set: " + str(sn))
+        if sn not in shot_sets:
+            shot_sets.append(sn)
+    if env["base"] not in shot_sets:
+        shot_sets.insert(0, env["base"])
+    for name in shot_sets:
+        before = set(bpy.data.objects)
+        variant = int(env.get("variant", 0)) if name == env["base"] else 0
+        set_infos[name] = SET_BUILDERS[name](variant, mats, random.Random(doc["seed"] + name))
+        set_objects[name] = [o for o in bpy.data.objects if o not in before]
 
     rig_cache = {}
     prop_cache = {}
@@ -1094,14 +1138,19 @@ def build_everything(doc, manifest, words, args):
     cams = {}
     shot_bounds = []
     shot_characters = {}
+    shot_set_by_n = {}
     for s in doc["shots"]:
         f0 = 1 + int(round(float(s["cut_at"]) * FPS))
         f1 = f0 + int(round(float(s["dur"]) * FPS)) - 1
         shot_bounds.append((s["n"], f0, f1))
+        set_name = s.get("set", env["base"])
+        shot_set_by_n[s["n"]] = set_name
+        set_info = set_infos[set_name]
 
         placed = []
         rig_list = []
-        for key, cname in (("subject", s["subject"]), ("subject2", s.get("subject2"))):
+        for key, cname in (("subject", s["subject"]),
+                           ("secondary", s.get("subject2") or s.get("secondary_subject"))):
             if cname and cname in manifest["characters"]:
                 if cname not in rig_cache:
                     style = CHARACTER_STYLES[cname]
@@ -1149,9 +1198,13 @@ def build_everything(doc, manifest, words, args):
                           float(s["cut_at"]) + float(s["dur"]), FPS)
             kit.auto_blink(rig, f0, f1, seed=1000 * s["n"] + j)
 
-        # props referenced by this shot (subject or explicit props list)
+        # props referenced by this shot (subject, secondary subject, explicit list)
         subject_obj = None
-        for pname in ([s["subject"]] if s["subject"] in manifest["props"] else []) + s.get("props", []):
+        subj2 = s.get("subject2") or s.get("secondary_subject")
+        prop_names = ([s["subject"]] if s["subject"] in manifest["props"] else []) + s.get("props", [])
+        if subj2 and subj2 in manifest["props"]:
+            prop_names.append(subj2)
+        for pname in prop_names:
             if pname not in PROP_BUILDERS:
                 raise ValueError("unknown prop: " + pname)
             if pname not in prop_cache:
@@ -1196,6 +1249,23 @@ def build_everything(doc, manifest, words, args):
             for o in objs:
                 o.hide_render = hidden
                 o.hide_viewport = hidden
+                o.keyframe_insert(data_path="hide_render", frame=max(1, f0))
+                o.keyframe_insert(data_path="hide_viewport", frame=max(1, f0))
+        for o in objs:
+            if o.animation_data and o.animation_data.action:
+                for fc in o.animation_data.action.fcurves:
+                    if fc.data_path in ("hide_render", "hide_viewport"):
+                        for k in fc.keyframe_points:
+                            k.interpolation = "CONSTANT"
+
+    # Per-shot set visibility: each set's geometry renders only in shots
+    # requesting it; the shared horizon stays visible everywhere.
+    for name, objs in set_objects.items():
+        for n, f0, f1 in shot_bounds:
+            visible = shot_set_by_n.get(n, env["base"]) == name
+            for o in objs:
+                o.hide_render = not visible
+                o.hide_viewport = not visible
                 o.keyframe_insert(data_path="hide_render", frame=max(1, f0))
                 o.keyframe_insert(data_path="hide_viewport", frame=max(1, f0))
         for o in objs:
@@ -1275,7 +1345,7 @@ def main():
     if isinstance(words, dict):
         words = words["words"]
 
-    errs = validate_doc(doc, manifest)
+    errs = validate_doc(doc, manifest, words)
     if errs:
         fail_loudly(errs)
 

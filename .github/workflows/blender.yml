@@ -208,14 +208,16 @@ jobs:
             elif { [ "$MODE" = full ] || [ "$MODE" = playblast ]; } && [ "$SCENE_SCRIPT" = liars_hiccups_scene.py ]; then
               blender_with_retry -P "$SCENE_SCRIPT" -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
             elif [ "$SCENE_SCRIPT" = build_scene.py ]; then
+              bs_audio=""
+              [ -f audio/compliments_illegal.mp3 ] && bs_audio="audio/compliments_illegal.mp3"
               if [ "$MODE" = full ]; then
-                blender_with_retry -P "$SCENE_SCRIPT" -- --mode full --chunk "$CHUNK" --output-dir build
+                blender_with_retry -P "$SCENE_SCRIPT" -- --mode full --chunk "$CHUNK" --output-dir build ${bs_audio:+--audio "$bs_audio"}
               elif [ "$MODE" = preview ]; then
                 if [ "$CHUNK" != 1 ]; then
                   echo 'build_scene preview renders every shot in one pass; skipping chunk > 1'
                   exit 0
                 fi
-                blender_with_retry -P "$SCENE_SCRIPT" -- --mode preview --chunk 1 --output-dir build
+                blender_with_retry -P "$SCENE_SCRIPT" -- --mode preview --chunk 1 --output-dir build ${bs_audio:+--audio "$bs_audio"}
                 python3 -m pip install --disable-pip-version-check -q Pillow
                 python3 -c "from PIL import Image; from glob import glob; fs=sorted(glob('build/shot_*.png')); assert fs, 'no preview frames'; ims=[Image.open(f).convert('RGB') for f in fs]; w,h=ims[0].size; cols=4; rows=(len(ims)+cols-1)//cols; sheet=Image.new('RGB',(cols*w,rows*h),(8,10,14)); [sheet.paste(im,((i%cols)*w,(i//cols)*h)) for i,im in enumerate(ims)]; sheet.save('build/preview_sheet.jpg','JPEG',quality=88)"
               else
