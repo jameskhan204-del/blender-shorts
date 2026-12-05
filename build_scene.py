@@ -194,14 +194,21 @@ PAIR_SLOTS = {
 PROP_FRONT_OFFSET = {"sign_wood": (0.95, 0.55), "mic": (0.0, 0.62),
                      "shoe": (0.0, 0.72), "trophy": (0.0, 0.55)}
 # ground_insert aims at the prop's visual centre (sign = board text height).
-PROP_AIM_Z = {"sign_wood": 1.45, "mic": 0.30, "shoe": 0.12, "trophy": 0.38}
+PROP_AIM_Z = {"sign_wood": 1.45, "mic": 0.30, "shoe": 0.18, "trophy": 0.38}
 PROP_STAGE_SLOTS = {
     "suburban_street": [(0.0, -1.6), (2.3, -1.9), (-2.3, -2.0), (1.3, -3.1)],
     "village_square":  [(0.4, 2.2), (2.6, 1.7), (-2.5, 1.9), (1.5, 2.9)],
 }
-# Staged cast enrichment: shot 17 shows the Mayor handing Hero the gold trophy.
+# Village square gets benches on a 8.5 m diagonal ring so no bench ever sits
+# on the ±x/±y axes in front of a camera; handoff + chase staging overrides.
 HANDOFF_EXTRAS = {17: ("hero_red",)}
 HANDOFF_SLOTS = {17: ((0.0, 3.2), (1.55, 2.9))}
+# Shot-specific slots: shot 8 chase = Hero front with Cop exactly 1.6 m
+# behind on the same lane; shot 9 = villager_m ON the sidewalk (x ≈ 4.2).
+SHOT_SLOT_OVERRIDES = {8: ((0.0, -1.2), (-1.6, -1.2)), 9: ((4.6, 0.3),)}
+# Shot 14: the handheld mic is parented into the Mayor's right hand (arm
+# local z=-0.28 → world z≈1.15 above ground) while the pair talk face-on.
+HOLD_PROPS = {14: "mic"}
 
 
 # ---------------------------------------------------------------------------
@@ -578,8 +585,8 @@ def set_village_square(v, mats, rng):
     water = KMAT.glow("Fountain water", (.03, .50, .65), .5)
     cylinder("Fountain pool", 1.45, .12, (0, -10.5, .56), water)
     for k in range(4):
-        a = math.tau * k / 4
-        KW.add_bench((7.6 * math.cos(a), 7.6 * math.sin(a), 0), -a + math.pi / 2)
+        a = math.tau * k / 4 + math.pi / 4  # diagonal ring — axes stay clear
+        KW.add_bench((8.5 * math.cos(a), 8.5 * math.sin(a), 0), -a + math.pi / 2)
         KW.add_streetlamp((9 * math.cos(a + .7), 9 * math.sin(a + .7), 0), True)
     stall = KMAT.striped_cloth(mats.col("accent"), (.92, .91, .83))
     for k, x in enumerate((-8, 8)):
@@ -816,6 +823,20 @@ def prop_cardboard_box(ctx):
 
 def mats_col(ctx, role):
     return ctx["mats"].col(role)
+
+
+def _polish_trophy(root_obj):
+    """Shiny bright-gold cup: base #FFD700, metallic 0.9, roughness 0.2."""
+    mats = set()
+    for o in [root_obj] + list(root_obj.children_recursive):
+        if o.type == 'MESH':
+            mats.update(m for m in o.data.materials if m and m.use_nodes)
+    for m in mats:
+        for nd in m.node_tree.nodes:
+            if nd.bl_idname == 'ShaderNodeBsdfPrincipled':
+                nd.inputs['Base Color'].default_value = (1.0, .672, 0.0, 1)  # FFD700 linear
+                nd.inputs['Metallic'].default_value = .9
+                nd.inputs['Roughness'].default_value = .2
 
 
 PROP_BUILDERS = {
@@ -1213,6 +1234,8 @@ def _aim_for(scene, t, rigs, prop, prop_is_subject, f):
         return Vector((0, 0, 1.2))
     if len(pts) >= 2 and t in ("two_shot", "follow", "loom"):
         return (pts[0] + pts[1]) / 2 + Vector((0, 0, 1.30))
+    if t in ("face_hold", "tight_face"):
+        return pts[0] + Vector((0, 0, 1.55))  # head centre — eyes/expression framed
     return pts[0] + Vector((0, 0, 1.35))
 
 
@@ -1251,8 +1274,8 @@ def _direct_all_shots(scene, doc, cams, shot_rigs, shot_prop_roots, shot_prop_su
         aim0 = _aim_for(scene, t, rigs, prop, shot_prop_subject.get(n, False), f0)
         if t == "loom":
             aim0 += Vector((0, 0, .25))
-        dist = {"establish": 7.0 if n == 17 else 7.8, "town_breath": 8.5,
-                "face_hold": 1.8, "tight_face": 1.4, "loom": 2.6, "dutch": 2.2,
+        dist = {"establish": 4.5 if n == 17 else 7.8, "town_breath": 8.5,
+                "face_hold": 1.7, "tight_face": 1.45, "loom": 2.6, "dutch": 2.2,
                 "ground_insert": 1.25, "follow": 3.4, "two_shot": 4.4,
                 "ortho_top": 6.0}.get(t, 4.0)
         if t in ("face_hold", "tight_face", "dutch"):
@@ -1260,7 +1283,7 @@ def _direct_all_shots(scene, doc, cams, shot_rigs, shot_prop_roots, shot_prop_su
         elif t == "loom":
             cam_z = max(.5, aim0.z - 1.1)
         elif t == "establish":
-            cam_z = 2.1
+            cam_z = 2.4 if n == 17 else 2.1
         elif t == "town_breath":
             cam_z = 2.7
         elif t == "ground_insert":
@@ -1362,6 +1385,14 @@ def _direct_all_shots(scene, doc, cams, shot_rigs, shot_prop_roots, shot_prop_su
 # ---------------------------------------------------------------------------
 def build_everything(doc, manifest, words, args):
     _bootstrap()
+    # Blender -b starts every session with a default 2x2x2 'Cube' (+ Light +
+    # Camera) at the world origin — it was photobombing every open-stage
+    # shot as a mysterious white box. Remove the startup defaults.
+    for name in ("Cube", "Light", "Camera"):
+        o = bpy.data.objects.get(name)
+        if o is not None and not o.children:
+            bpy.data.objects.remove(o, do_unlink=True)
+            print("STARTUP_DEFAULT_REMOVED", name, flush=True)
     rng = random.Random(doc["seed"])
     samples = args.samples or (4 if args.mode == "preview" else 10)
     scene = KL.setup_render(samples)
@@ -1405,8 +1436,11 @@ def build_everything(doc, manifest, words, args):
             continue
         sky_ramp = nd
     if sky_ramp is not None:
-        sky_ramp.color_ramp.elements[-1].color = (*hex_lin(PALETTES[doc["palette"]]["sky"]), 1)
-        print("SKY_OVERRIDE top ->", PALETTES[doc["palette"]]["sky"], flush=True)
+        # Crisp blue sky end-to-end (#87CEEB zenith, pale blue horizon) —
+        # never the warm cream half that read as a brown/peach wash.
+        sky_ramp.color_ramp.elements[0].color = (*hex_lin("#BFE3F5"), 1)
+        sky_ramp.color_ramp.elements[-1].color = (*hex_lin("#87CEEB"), 1)
+        print("SKY_OVERRIDE #BFE3F5 -> #87CEEB", flush=True)
     for o in bpy.data.objects:
         if o.type == "LIGHT" and o.data.type == "SUN" and "Sun " in o.name:
             o.data.energy = preset["sun"]
@@ -1498,6 +1532,8 @@ def build_everything(doc, manifest, words, args):
                     rig_cache[cname] = rig
                 rig_list.append(rig_cache[cname])
         slots = HANDOFF_SLOTS.get(s["n"])
+        if slots is None:
+            slots = SHOT_SLOT_OVERRIDES.get(s["n"])
         if slots is None and len(rig_list) == 2:
             slots = PAIR_SLOTS[set_name][(s["n"] * 5 + 1) % len(PAIR_SLOTS[set_name])]
         if slots is None:
@@ -1521,9 +1557,17 @@ def build_everything(doc, manifest, words, args):
         shot_characters[s["n"]] = [r["root"].name for r in rig_list]
         shot_rigs[s["n"]] = list(rig_list)
         shot_prop_subject[s["n"]] = s["subject"] in manifest["props"]
+        # Two-shots play face-on: each actor looks at the other (head height).
+        if len(rig_list) == 2 and s["type"] == "two_shot":
+            a, b = rig_list
+            KA.look_at(a, (b["root"].location.x, b["root"].location.y,
+                           set_info["ground_z"] + 1.4), f0, f1)
+            KA.look_at(b, (a["root"].location.x, a["root"].location.y,
+                           set_info["ground_z"] + 1.4), f0, f1)
         for rig in rig_list:
-            KA.look_at(rig, (rig["root"].location.x, rig["root"].location.y + 2.5,
-                             set_info["ground_z"] + 1.4), f0, f1)
+            if s["type"] != "two_shot":  # two-shots already got the mutual gaze
+                KA.look_at(rig, (rig["root"].location.x, rig["root"].location.y + 2.5,
+                                 set_info["ground_z"] + 1.4), f0, f1)
             KA.live_idle([rig], f0, f1)
             apply_action(rig, s.get("action", "idle"), f0, f1, rng,
                          {"ground_z": set_info["ground_z"]})
@@ -1543,6 +1587,8 @@ def build_everything(doc, manifest, words, args):
         prop_names = ([s["subject"]] if s["subject"] in manifest["props"] else []) + s.get("props", [])
         if subj2 and subj2 in manifest["props"]:
             prop_names.append(subj2)
+        if s["n"] in HOLD_PROPS:  # handheld props (e.g. Mayor's mic in shot 14)
+            prop_names.append(HOLD_PROPS[s["n"]])
         for pname in prop_names:
             if pname not in PROP_BUILDERS:
                 raise ValueError("unknown prop: " + pname)
@@ -1554,6 +1600,8 @@ def build_everything(doc, manifest, words, args):
                        "parent": None, "rot": 0.0, "label": label}
                 obj = PROP_BUILDERS[pname](ctx)
                 obj["prop_name"] = pname
+                if pname == "trophy":
+                    _polish_trophy(obj)
                 prop_cache[ckey] = obj
             obj = prop_cache[ckey]
             shot_prop_roots.setdefault(s["n"], []).append(obj)
@@ -1564,6 +1612,42 @@ def build_everything(doc, manifest, words, args):
         # actor, list props take stage slots.
         for pi, obj in enumerate(shot_prop_roots.get(s["n"], [])):
             pname = obj.get("prop_name", "")
+            if HOLD_PROPS.get(s["n"]) == pname and rig_list:
+                # Handheld prop: parent into the primary actor's right hand
+                # (arm local (0,.10,-.28) ≈ world z 1.15); follow hand motion.
+                KA.hold_prop(rig_list[0], obj, "right")
+                # Stale world-space staging keys (earlier shots) would be
+                # reinterpreted in arm space after reparenting — wipe them.
+                _wipe_keys(obj, "location")
+                obj.scale = (1.5, 1.5, 1.5)  # read clearly at two-shot distance
+                obj.location = (0, .10, -.28)
+                obj.keyframe_insert(data_path="location", frame=max(1, f0))
+                obj.keyframe_insert(data_path="location", frame=max(1, f1))
+                # Reporter pose: right arm raised so the prop sits at chin
+                # height (~1.2 m). Steady keys replace any gesture keys on
+                # that arm so the prop never drifts back down to the hip.
+                arm = rig_list[0]["arms"][1]
+                if arm.animation_data and arm.animation_data.action:
+                    for fc in list(arm.animation_data.action.fcurves):
+                        if fc.data_path == "rotation_euler":
+                            arm.animation_data.action.fcurves.remove(fc)
+                for ff in (f0, f1):
+                    arm.rotation_euler = (1.25, 0, 0)
+                    arm.keyframe_insert(data_path="rotation_euler", frame=ff)
+                for fc in arm.animation_data.action.fcurves:
+                    if fc.data_path == "rotation_euler":
+                        for k in fc.keyframe_points:
+                            k.interpolation = "LINEAR"
+                continue
+            if pname == "trophy" and s["n"] == 17:
+                # Finale: the cup is HELD UP between Mayor and Hero, enlarged
+                # 1.6x so the gold reads clearly at establish distance.
+                obj.scale = (1.6, 1.6, 1.6)
+                spot = ((used[0][0] + used[1][0]) / 2.0,
+                        (used[0][1] + used[1][1]) / 2.0 + .30)
+                _key_lin(obj, "location", f0, (spot[0], spot[1], set_info["ground_z"] + .85))
+                _key_lin(obj, "location", f1, (spot[0], spot[1], set_info["ground_z"] + .85))
+                continue
             if s["subject"] == pname and rig_list:
                 off = PROP_FRONT_OFFSET.get(pname, (.6, .7))
                 if pname == "trophy" and len(used) >= 2:
@@ -1594,23 +1678,34 @@ def build_everything(doc, manifest, words, args):
         worlds[s["n"]] = KW_set
 
     # Per-shot rig visibility (post-pass: every rig now exists). A rig renders
-    # only in shots that cast it; CONSTANT keys at each shot start. Objects kit
-    # already animates for visibility (face/viseme decals keyed by set_face)
-    # are skipped so their expression keys stay intact.
+    # only in shots that cast it; CONSTANT keys at each shot start. Plain
+    # children are overwritten wholesale; children that already carry
+    # hide_render fcurves (face/viseme decals keyed by set_face/lipsync) keep
+    # their expression keys but get an extra hide key at every shot where the
+    # rig is NOT cast — otherwise a dead rig's last expression floats in the
+    # sky for the rest of the video.
     for cname, rig in rig_cache.items():
         root = rig["root"]
-        objs = [root] + [o for o in root.children_recursive
-                         if not (o.animation_data and o.animation_data.action
-                                 and any(fc.data_path == "hide_render"
-                                         for fc in o.animation_data.action.fcurves))]
+        plain, keyed = [], []
+        for o in root.children_recursive:
+            has_hide = (o.animation_data and o.animation_data.action
+                        and any(fc.data_path == "hide_render"
+                                for fc in o.animation_data.action.fcurves))
+            (keyed if has_hide else plain).append(o)
         for n, f0, f1 in shot_bounds:
             hidden = root.name not in shot_characters.get(n, [])
-            for o in objs:
+            for o in plain:
                 o.hide_render = hidden
                 o.hide_viewport = hidden
                 o.keyframe_insert(data_path="hide_render", frame=max(1, f0))
                 o.keyframe_insert(data_path="hide_viewport", frame=max(1, f0))
-        for o in objs:
+            if hidden:
+                for o in keyed:
+                    o.hide_render = True
+                    o.hide_viewport = True
+                    o.keyframe_insert(data_path="hide_render", frame=max(1, f0))
+                    o.keyframe_insert(data_path="hide_viewport", frame=max(1, f0))
+        for o in plain + keyed:
             if o.animation_data and o.animation_data.action:
                 for fc in o.animation_data.action.fcurves:
                     if fc.data_path in ("hide_render", "hide_viewport"):
