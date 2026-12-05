@@ -7,7 +7,7 @@ on:
         required: true
         default: animatic
         type: choice
-        options: [preview, animatic, full, motion_test, draft]
+        options: [preview, playblast, animatic, full, motion_test, draft]
       scene:
         description: Scene to render
         required: true
@@ -16,6 +16,11 @@ on:
         options: [blinktown, pricetown, proof, sunnybrook]
       scene_script:
         description: Optional repository scene script (required for draft)
+        required: false
+        default: ''
+        type: string
+      playblast_audio:
+        description: Clean voiceover file in repository (required for other playblast scenes)
         required: false
         default: ''
         type: string
@@ -200,8 +205,10 @@ jobs:
             [[ "$SCENE_SCRIPT" =~ ^[A-Za-z0-9_-]+\.py$ ]] && test -f "$SCENE_SCRIPT" || { echo 'Invalid scene_script' >&2; exit 1; }
             if [ "$MODE" = full ] && [ "$SCENE_SCRIPT" = shadow_run_scene.py ]; then
               blender_with_retry -P render_shadow_run_full.py -- --mode full --chunk "$CHUNK" --output-dir build
-            elif [ "$MODE" = full ] && [ "$SCENE_SCRIPT" = liars_hiccups_scene.py ]; then
-              blender_with_retry -P "$SCENE_SCRIPT" -- --mode full --chunk "$CHUNK" --output-dir build
+            elif { [ "$MODE" = full ] || [ "$MODE" = playblast ]; } && [ "$SCENE_SCRIPT" = liars_hiccups_scene.py ]; then
+              blender_with_retry -P "$SCENE_SCRIPT" -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
+            elif [ "$MODE" = playblast ]; then
+              blender_with_retry -P "$SCENE_SCRIPT" -- --mode playblast --chunk "$CHUNK" --output-dir build
             else
               case "$MODE" in preview|draft) ;; *) echo 'unsupported scene_script mode' >&2; exit 1;; esac
               blender_with_retry -P "$SCENE_SCRIPT" -- --mode "$MODE" --chunk "$CHUNK" --output-dir build
@@ -253,7 +260,7 @@ jobs:
       - name: Install output tools
         run: python3 -m pip install --disable-pip-version-check Pillow
       - name: Install FFmpeg for full encoding
-        if: inputs.mode == 'full' || inputs.mode == 'motion_test' || inputs.mode == 'animatic' || inputs.mode == 'draft'
+        if: inputs.mode == 'full' || inputs.mode == 'playblast' || inputs.mode == 'motion_test' || inputs.mode == 'animatic' || inputs.mode == 'draft'
         run: |
           mkdir -p /tmp/ffmpeg
           curl -fsSL --retry 3 https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz
@@ -265,10 +272,18 @@ jobs:
           SCENE: ${{ inputs.scene }}
           SCENE_SCRIPT: ${{ inputs.scene_script }}
           SKIP_AUDIO: ${{ inputs.skip_audio }}
+          PLAYBLAST_AUDIO: ${{ inputs.playblast_audio }}
         run: |
           if [ -n "$SCENE_SCRIPT" ] && [ "$MODE" = preview ]; then
             if [ "$SCENE_SCRIPT" = shadow_run_scene.py ]; then export PREVIEW_THUMB_WIDTH=360 PREVIEW_THUMB_HEIGHT=640 EXPECT_PREVIEW_SHOTS=16; fi
             python3 merge_engine_v2.py --mode preview
+          elif [ -n "$SCENE_SCRIPT" ] && [ "$MODE" = playblast ]; then
+            args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); else
+              if [ -z "$PLAYBLAST_AUDIO" ] && [ "$SCENE_SCRIPT" = liars_hiccups_scene.py ]; then PLAYBLAST_AUDIO=audio/liars_hiccups.mp3; fi
+              [[ "$PLAYBLAST_AUDIO" =~ ^audio/[A-Za-z0-9_.-]+\.(mp3|wav)$ ]] && test -f "$PLAYBLAST_AUDIO" || { echo "Missing or invalid playblast voiceover" >&2; exit 1; }
+              args+=(--audio "$PLAYBLAST_AUDIO")
+            fi
+            python3 encode_playblast.py "${args[@]}"
           elif [ -n "$SCENE_SCRIPT" ] && [ "$MODE" = draft ]; then
             args=(); if [ "$SKIP_AUDIO" = true ]; then args+=(--skip-audio); fi
             python3 merge_engine_v2.py --mode draft "${args[@]}"
@@ -310,4 +325,5 @@ jobs:
             build/final_short.mp4
             build/test_motion.mp4
             build/motion_draft.mp4
+            build/playblast.mp4
           if-no-files-found: error

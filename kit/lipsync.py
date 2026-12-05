@@ -20,7 +20,9 @@ def _add(rig,emotion,mouth,blink=False):
         obj.keyframe_insert(data_path='hide_render',frame=1);obj.keyframe_insert(data_path='hide_viewport',frame=1)
     return key
 
-def sync_speech(rig,audio_path,start_s,end_s,fps=24):
+def speak(rig,audio_path,start_s,end_s,fps=24):
+    """Animate only an explicitly assigned character dialogue window."""
+    if end_s <= start_s: raise ValueError("empty speech window")
     envelope=_envelope(str(audio_path),fps);lo=max(0,round(start_s*fps));hi=min(len(envelope),round(end_s*fps));values=envelope[lo:hi]
     peak=max(float(np.percentile(values,95)) if len(values) else 0,.01); emotion=rig.get('speech_emotion','grin')
     keys=[_add(rig,emotion,m) for m in VISEMES]; rig['_speech_keys']=keys
@@ -41,3 +43,13 @@ def auto_blink(rig,f0,f1,seed=1):
         set_face(rig,blink,f);set_face(rig,current,f+3)
         f+=rng.randint(round(2.5*fps),round(4.5*fps))
     sc.frame_set(old)
+
+
+def sync_speech(*args, **kwargs):
+    raise RuntimeError("Narration does not drive mouths: use speak() for explicit character dialogue")
+
+def hiccup(rig, start_s, end_s, fps=24, emotion="shock"):
+    """Open only within a deliberately assigned character hiccup window."""
+    if end_s <= start_s: raise ValueError("empty hiccup window")
+    set_face(rig, _add(rig, emotion, "m_small_o"), 1+round(start_s*fps))
+    set_face(rig, _add(rig, emotion, "m_closed"), 1+round(end_s*fps))

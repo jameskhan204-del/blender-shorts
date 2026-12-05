@@ -94,3 +94,54 @@ def add_ambient_life(trees,clouds,f0,f1):
    phase=math.tau*(f-f0)/period+j;tree.rotation_euler=(original.x+.018*math.sin(phase),original.y+.025*math.cos(phase),original.z);tree.keyframe_insert(data_path='rotation_euler',frame=f)
  for j,cloud in enumerate(clouds):
   p=cloud.location.copy();cloud.keyframe_insert(data_path='location',frame=f0);cloud.location=p+Vector((.3+(j%3)*.1,0,0));cloud.keyframe_insert(data_path='location',frame=f1)
+
+def ensure_spacing(points,minimum=1.1):
+    """Reject overlapping XY centers; callers may request a larger safety gap."""
+    if minimum<1.1:raise ValueError('minimum spacing must be >= 1.1m')
+    for i,a in enumerate(points):
+        for b in points[:i]:
+            if math.hypot(a[0]-b[0],a[1]-b[1])<minimum-1e-8:raise ValueError(f'Crowd overlap: {a} and {b}')
+    return points
+
+def build_full_town_horizon(center=(0,0)):
+    """Create low-poly grouped perimeter buildings, fences, trees, hills and river.
+
+    Geometry is grouped by material so scene setup is fast. A finite panorama
+    cannot guarantee coverage for arbitrary moving cameras; inspect each shot.
+    """
+    cx,cy=center;palette=[(.83,.43,.37),(.35,.59,.73),(.82,.68,.34),(.57,.45,.71),(.47,.69,.51),(.90,.62,.42)]
+    groups={};mats={}
+    for i,col in enumerate(palette):mats[f'wall{i}']=M.base(f'Horizon wall {i}',col)[0]
+    mats.update(roof=M.base('Horizon roof',(.26,.20,.26))[0],window=M.base('Horizon windows',(1,.78,.45))[0],green=M.base('Horizon foliage',(.15,.49,.17))[0],wood=M.base('Horizon wood',(.30,.18,.11))[0],hill=M.base('Horizon hills',(.12,.46,.13))[0],white=M.base('Horizon fences',(.9,.88,.8))[0],iron=M.base('Horizon lamps',(.09,.10,.12))[0])
+    def cuboid(group,x,y,z,sx,sy,sz,angle=0):
+        verts,faces=groups.setdefault(group,([],[]));n=len(verts);c=math.cos(angle);s=math.sin(angle)
+        for dx,dy,dz in ((-1,-1,-1),(1,-1,-1),(1,1,-1),(-1,1,-1),(-1,-1,1),(1,-1,1),(1,1,1),(-1,1,1)):
+            u,v=dx*sx/2,dy*sy/2;verts.append((x+c*u-s*v,y+s*u+c*v,z+dz*sz/2))
+        faces.extend(tuple(n+i for i in face) for face in ((0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)))
+    def place(group,x,y,angle,lx,ly,z,sx,sy,sz):
+        c=math.cos(angle);s=math.sin(angle);cuboid(group,x+c*lx-s*ly,y+s*lx+c*ly,z,sx,sy,sz,angle)
+    count=0
+    for j in range(36):
+        a=math.tau*j/36;radius=62+(j%3)*2;x=cx+radius*math.cos(a);y=cy+radius*math.sin(a)
+        if 18<x-cx<38 and abs(y-cy)>40:continue
+        count+=1;rot=a+math.pi/2;h=3 if j%2==0 else 6
+        place(f'wall{j%6}',x,y,rot,0,0,h/2,5,4,h)
+        place('roof',x,y,rot,0,0,h+.25,5.5,4.5,.5)
+        for side in (-1,1):place('window',x,y,rot,side*1.4,2.04,1.9,1,.08,1.2)
+        place('wood',x,y,rot,0,2.05,1,1,.09,2)
+        if j%9==0:place('white',x,y,rot,0,2.08,3.0,3,.08,.45)
+        if j%2==0:
+            tx=x-3*math.sin(a);ty=y+3*math.cos(a);cuboid('wood',tx,ty,1.3,.32,.32,2.6);cuboid('green',tx,ty,3.4,2.0,2.0,2.2)
+        if j%6==0:
+            tx=x-4*math.cos(a);ty=y-4*math.sin(a);cuboid('iron',tx,ty,2,.1,.1,4);cuboid('window',tx,ty,4.1,.5,.5,.3)
+            for k in range(7):place('white',x,y,rot,2+k*.35,-3,.5,.10,.10,1)
+            place('white',x,y,rot,3,-3,.65,2.5,.1,.1)
+    for j in range(16):
+        a=math.tau*j/16;cuboid('hill',cx+82*math.cos(a),cy+82*math.sin(a),-.5,22,12,3,a)
+    result=[]
+    for group,(verts,faces) in groups.items():
+        mesh=bpy.data.meshes.new('Horizon '+group);mesh.from_pydata(verts,[],faces);mesh.update();obj=bpy.data.objects.new('Horizon '+group,mesh);bpy.context.collection.objects.link(obj);obj.data.materials.append(mats[group]);result.append(obj)
+    water,bsdf=M.base('Horizon river',(.03,.50,.65),.16,.1);bsdf.inputs['Emission Color'].default_value=(.015,.25,.32,1);bsdf.inputs['Emission Strength'].default_value=.22
+    channel=box('Continuous 160m river',(16,160,.06),(cx+28,cy,.065),water,bevel=0)
+    channel['horizon_house_count']=count
+    return {'houses':count,'geometry':result,'river_length':160}

@@ -11,6 +11,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kit
 from kit.geometry import box, cylinder, sphere, empty, line
 from kit import materials as mat
+from liars_hiccups_scene_layout import make_layout
+
+SCENE_LAYOUT=make_layout()
+
+def layout_xy(shot,name):
+    return next((x,y) for i,n,x,y,_,_ in SCENE_LAYOUT.characters if i==shot and n==name)
 
 FPS=24
 TOTAL_FRAMES=962
@@ -90,7 +96,7 @@ def burst(r,t,mega=False):
     pivot=r['hair_pivot']
     for f,sc,z in ((t-3,1,.44),(t,3.2,.56),(t+5,1.6,.52),(t+12,1,.44)):
         k(pivot,'scale',f,(1,1,sc));k(pivot,'location',f,(0,0,z))
-    face(r,'grin',t-2);face(r,'shout',t);face(r,'grin',t+12)
+    face(r,'grin',t-2);kit.hiccup(r,(t-1)/FPS,(t+11)/FPS,FPS);face(r,'grin',t+12)
     # Head-local prop follows the character rather than floating in world space.
     ring=torus('Cyan shockwave',(.12,.55,.80),.35,.035,mat.glow('Electric cyan',(.02,.75,1),3),parent=r['head'])
     text=pop_text('HIC!',(0,0,0));text.name='HIC text';text.parent=r['head'];text.location=(.42 if mega else .55,.58,.95);text.rotation_euler=(math.pi/2,0,math.pi)
@@ -125,7 +131,8 @@ def ground_and_town():
     grass=kit.grass('Town grass');asphalt=kit.asphalt('Street asphalt');tiles=kit.sidewalk_tiles('Concrete paving')
     white=mat.base('White paint',(.95,.96,.92))[0];yellow=mat.base('Road gold',(1,.76,.04))[0]
     # Ground is a solid platform whose top is exactly z=0, continuous beneath every zone.
-    box('Continuous 140m ground',(140,140,.20),(0,0,-.10),grass,bevel=0)
+    box('Continuous 200m ground',(200,200,.20),(0,0,-.10),grass,bevel=0)
+    kit.build_full_town_horizon()
     box('East-west asphalt',(80,7,.04),(4,0,.02),asphalt,bevel=0)
     for x in range(-32,39,4):box('Road dash',(2,.13,.014),(x,0,.048),yellow,bevel=0)
     for sign in (-1,1):
@@ -151,8 +158,7 @@ def ground_and_town():
     # River crosses the x-directed road. Shallow opaque ground below the glossy water
     # avoids seeing sky beneath it while making blue channel/foam visible.
     water,water_shader=mat.base('River turquoise',(.03,.50,.65),.16,.1);water_shader.inputs['Emission Color'].default_value=(.015,.25,.32,1);water_shader.inputs['Emission Strength'].default_value=.22
-    for y in (-12.75,12.75):box('Blue river channel',(16,19.5,.06),(28,y,.065),water,bevel=0)
-    box('Blue river beneath bridge',(16,6,.06),(28,0,.065),water,bevel=0)
+    # Continuous water channel is supplied by build_full_town_horizon().
     for x in (19.8,36.2):box('White foam bank',(.3,45,.04),(x,0,.1),white,bevel=.01)
     for j in range(16):
         x=20.4+(j*1.37)%15.0;y=(-1 if j%2 else 1)*(3.5+(j*3.73)%8)
@@ -172,8 +178,10 @@ def bridge(blast):
                 for angle in (-.75,.75):box('Cardboard X tape',(.035,.025,.22),(x,side*2.94,z),silver,rot=(0,angle,0))
             o=box('Detachable gray facade',(1.35,.08,.40),(x,side*3.0,.27),pan,bevel=.01)
             k(o,'location',blast-1,(x,side*3.0,.27));k(o,'rotation_euler',blast-1,(0,0,0))
-            k(o,'location',blast+48,(x+(x-28)*.35,side*4.7,.16));k(o,'rotation_euler',blast+48,(side*.8,.6,.4))
-    box('Bridge ceremonial ribbon',(.10,5.2,.12),(24.5,0,1.60),red,bevel=.01)
+            k(o,'location',blast+12,(x+(x-28)*.35,side*4.7,.16));k(o,'rotation_euler',blast+12,(side*.8,.6,.4))
+    for side in (-1,1):
+        ribbon=box('Ceremonial ribbon half',(.04,2.6,.12),(24.5,side*1.3,1.60),red,bevel=.005)
+        k(ribbon,'location',MEGA-1,(24.5,side*1.3,1.60));k(ribbon,'location',MEGA+12,(24.5,side*2.3,.62));k(ribbon,'rotation_euler',MEGA-1,(0,0,0));k(ribbon,'rotation_euler',MEGA+12,(side*.55,0,side*.8))
 
 def crush(loc):
     r=make_npc('Crush',loc,(.95,.39,.61),'hoodie'); head=r['head']; neon=mat.fabric('Neon green hair',(.18,.94,.025))
@@ -228,13 +236,15 @@ def build_shot(i):
         c=kit.cam_two_shot(other,r,f0,f1);c.data.sensor_width=60
     elif i==4:
         r=hero((2,2.6,0));speaker=r;tape(r);r['head'].rotation_euler.x=.16;crowd=[]
-        for j,(x,y,col,outfit) in enumerate([(1.43,4.31,(.15,.66,.74),'striped'),(3.49,4.13,(.7,.27,.8),'collared'),(2.53,4.54,(.88,.58,.12),'striped')]):
+        for j,(name,col,outfit) in enumerate([('Kid A',(.15,.66,.74),'striped'),('Kid B',(.7,.27,.8),'collared'),('Kid C',(.88,.58,.12),'striped')]):
+            x,y=layout_xy(5,name)
             n=make_npc('Laughing kid '+str(j),(x,y,0),col,outfit);facing(n,(4,2.6));face(n,'happy',f0);kit.talk_gestures(n,f0,f1);crowd.append(n)
+        kit.ensure_spacing([layout_xy(5,n) for n in ('Kid A','Kid B','Kid C')],1.2)
         kit.walk_to(r,f0,f1,(2,2.6,0),(6.5,2.6,0));c=kit.cam_chase(r,[],f0,f1)
         pts=[];aim=[]
         for f,x in ((f0,2.0),((f0+f1)//2,4.25),(f1,6.5)):
             pts.append((f,(x+2.8,-.65,3.1)));aim.append((f,(x+.20,2.6,1.42)))
-        camera_path(c,pts,aim,lens=38,sensor=64)
+        camera_path(c,pts,aim,lens=38,sensor=72)
     elif i==5:
         r,t=mayor((25.5,.2,.55));on_bridge(r);facing(r,(22.2,-2.6));kit.talk_gestures(r,f0,f1)
         for j,loc in enumerate(((25.0,1.8,.55),(27.3,-.4,.55))):
@@ -256,23 +266,28 @@ def build_shot(i):
         r,t=mayor((26.5,.3,.55));on_bridge(r);facing(r,(22,-3.2));face(r,'shout',f0);kit.talk_gestures(r,f0,f1)
         bpy.context.view_layer.update();p=t.matrix_world.translation.copy();end=p+Vector((.1,0,1.1))
         kit.throw_arc(t,frame(28.65),frame(29.85),p,end,3.6,8)
+        k(t,'hide_render',frame(29.85),False);k(t,'hide_render',frame(30.45),True)
         c=kit.cam_low_angle(r,f0,f1);kit.shake(c,frame(28.65),10,.08)
     elif i==8:
         # Angled wide cutaway: actual deck, two rows of boxes and falling facade.
         root=empty('Reveal camera subject',(28,0,0));root.rotation_euler.z=math.pi;head=empty('Reveal focus',(0,0,.9),root)
         c=kit.cam_closeup_punch({'root':root,'head':head},f0,f1)
-        camera_path(c,[(f0,(18.0,-14.2,8.0)),(f1,(18.5,-13.8,7.8))],[(f0,(28,0,.30)),(f1,(28,0,.30))],lens=22,sensor=48)
+        camera_path(c,[(f0,(17.0,-15.0,1.10)),(f1,(17.5,-14.6,1.10))],[(f0,(28,0,.32)),(f1,(28,0,.32))],lens=22,sensor=64)
     elif i==9:
         r,t=mayor((14,0,0));t.hide_render=True
         for hair_piece in t.children:hair_piece.hide_render=True
         face(r,'shout',f0);kit.run_to(r,f0,f1,(14,0,0),(4,0,0));add_raised_arm_swing(r,1.4);crowd=[]
-        for j,(x,y) in enumerate(((16.5,.9),(16.9,-.8),(17.3,1.5),(17.7,-.2))):
+        # Plan samples are at the middle of the chase; shift to the start.
+        mid_mayor_x=layout_xy(10,'Mayor')[0]; shift=14-mid_mayor_x
+        chase_positions=[(layout_xy(10,n)[0]+shift,layout_xy(10,n)[1]) for n in ('Crowd A','Crowd B','Crowd C','Crowd D')]
+        for j,(x,y) in enumerate(chase_positions):
             n=make_npc('Angry crowd '+str(j),(x,y,0),(.7,.18+j*.08,.22+j*.10),'striped' if j%2 else 'collared','elder' if j==2 else 'spiky' if j==3 else 'short')
             face(n,'angry',f0);kit.run_to(n,f0,f1,(x,y,0),(x-10,y,0));add_raised_arm_swing(n,1.0);crowd.append(n)
+        kit.ensure_spacing([(14,0)]+chase_positions,1.2)
         c=kit.cam_chase(r,crowd,f0,f1);pts=[];targets=[]
         for f,x in ((f0,14.0),((f0+f1)//2,9.0),(f1,4.0)):
             pts.append((f,(x+.4,-6.2,2.35)));targets.append((f,(x+1.6,.2,1.30)))
-        camera_path(c,pts,targets,lens=32,sensor=56)
+        camera_path(c,pts,targets,lens=32,sensor=72)
     else:
         r=hero((5,-1,0));facing(r,(2,5));speaker=r;face(r,'smug',f0)
         glass,bsdf=mat.base('Translucent blue cup',(.08,.56,.82),.16);bsdf.inputs['Transmission Weight'].default_value=.85
@@ -288,12 +303,11 @@ def build_shot(i):
     # Layers apply to every character; speech comes from the original narration.
     kit.live_idle(SHOT_RIGS,f0,f1)
     if speaker is not None:
-        kit.sync_speech(speaker,'audio/liars_hiccups.mp3',(f0-1)/FPS,(f1-1)/FPS,FPS)
+        # Narrator VO is not character dialogue: no mouth keys.
         if i in (1,2,3):kit.talk_gestures(speaker,f0,f1)
     for j,rig in enumerate(SHOT_RIGS):kit.auto_blink(rig,f0,f1,seed=100*i+j)
     if i==10:
         # Explicit viseme and expression windows supersede RMS mouth keys during the sip and final smile.
-        for f in range(frame(37.10),frame(37.58)):face(r,'grin|m_small_o',f)
         for f in range(frame(39.05),f1+1):face(r,'smug',f)
     if i in (1,2,3,6):
         for obj in r['head'].children:
@@ -328,7 +342,7 @@ def build_scene(only_shot=None):
     return sc
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--mode',choices=['preview','full'],default='preview');p.add_argument('--chunk',type=int,required=True);p.add_argument('--output-dir',default='build');a=p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []);assert 1<=a.chunk<=20
+    p=argparse.ArgumentParser();p.add_argument('--mode',choices=['preview','playblast','full'],default='preview');p.add_argument('--chunk',type=int,required=True);p.add_argument('--output-dir',default='build');a=p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []);assert 1<=a.chunk<=20
     output=Path(a.output_dir).resolve();output.mkdir(parents=True,exist_ok=True)
     if a.mode=='preview':
         if a.chunk<=16:
@@ -336,5 +350,7 @@ if __name__=='__main__':
         (output/f'demo_chunk_{a.chunk:02d}.txt').write_text('ok')
     else:
         sc=build_scene();sc.render.image_settings.file_format='PNG';sc.cycles.samples=int(os.getenv('FULL_CPU_SAMPLES','4'));sc.cycles.max_bounces=int(os.getenv('FULL_CPU_MAX_BOUNCES','1'))
+        if a.mode=='playblast':
+            sc.render.resolution_x=360;sc.render.resolution_y=640;sc.cycles.samples=2;sc.cycles.use_denoising=False;sc.cycles.max_bounces=1;sc.cycles.diffuse_bounces=1;sc.cycles.glossy_bounces=0
         start=1+(a.chunk-1)*TOTAL_FRAMES//20;end=1+a.chunk*TOTAL_FRAMES//20
         for f in range(start,end):sc.frame_set(f);sc.render.filepath=str(output/f'frame_{f:04d}.png');bpy.ops.render.render(write_still=True)

@@ -13,7 +13,7 @@ kit.walk_to(r,1,49,(0,0,0),(0,1.44,0));kit.live_idle([r],1,49)
 def sole(f):
  scene.frame_set(f);bpy.context.view_layer.update();o=next(o for o in r['legs'][0].children if o.name.startswith('Sole'));return o.matrix_world.translation.copy()
 a,b=sole(2),sole(3);assert (a-b).length < 1e-5,(a,b)
-kit.sync_speech(r,'audio/liars_hiccups.mp3',0,2,24);kit.auto_blink(r,1,100,1)
+kit.speak(r,'audio/liars_hiccups.mp3',0,2,24);kit.auto_blink(r,1,100,1)
 assert any('|m_' in name for name in r['faces'])
 cam=kit.cam_closeup_punch(r,1,49);assert cam.type=='CAMERA'
 report=kit.validate_scene(scene,cam,[r],[1,24,49]);assert report['camera_moving']

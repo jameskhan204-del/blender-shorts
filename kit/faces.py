@@ -30,7 +30,7 @@ def face_image(expr, viseme=None, blink=False):
         if mood!='happy':
             a,b=((.79,.73) if cx<.5 else (.73,.79)) if mood=='angry' else (.78,.78)
             paint(seg(cx-.065,a,cx+.065,b,.01),dark)
-    mouth=viseme or ('m_teeth_ee' if mood in ('grin','happy','smug') else 'm_wide_ah' if mood in ('shout','shock') else 'm_closed')
+    mouth=viseme or ('m_teeth_ee' if mood in ('grin','happy','smug') else 'm_closed')
     if mouth=='m_closed':paint(seg(.43,.35,.57,.35,.010),dark)
     elif mouth=='m_small_o':paint(ell(.5,.35,.052,.067),dark)
     elif mouth=='m_wide_ah':paint(ell(.5,.35,.13,.12),dark);paint(ell(.5,.32,.085,.045),(.95,.32,.36,1))
