@@ -1,7 +1,7 @@
 name: Blender Shorts — turbo CPU render
 # Render TV / Modal dropped permanently. Free CPU runners only.
 # preview: 4 parallel shard jobs (270x480, 4 samples, 1 bounce, OIDN) + 1 fast stitch job -> preview_sheet.jpg
-# full:    20 parallel shard jobs (720x1280 @ 24fps, 4 samples, 1 bounce, OIDN, 22-min cap — free-runner 720p CPU renders ~25 s/frame) -> 1 fast stitch/mux job -> final_short.mp4
+# full:    20 parallel shard jobs (720x1280 @ 24fps, 2 samples, 1 bounce, OIDN; 3 resumable attempts @ -t 2, 25-min cap) -> 1 fast stitch/mux job -> final_short.mp4
 on:
   workflow_dispatch:
     inputs:
@@ -116,7 +116,7 @@ jobs:
   full_shard:
     if: ${{ inputs.mode == 'full' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 22
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -139,25 +139,27 @@ jobs:
           rm /tmp/blender.tar.xz
       - name: Ensure ffmpeg
         run: command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
-      - name: Render full shard ${{ matrix.shard }} (720x1280 @ 24fps, 10 samples, 2 bounces)
+      - name: Render full shard ${{ matrix.shard }} (720x1280 @ 24fps, 2 samples, 1 bounce)
         env:
           SHARD: ${{ matrix.shard }}
           SCENE_SCRIPT: ${{ inputs.scene_script }}
           SKIP_AUDIO: ${{ inputs.skip_audio }}
         run: |
-          blender_with_retry() {
-            /tmp/blender/blender -b -noaudio -t 4 --python-exit-code 1 "$@" || {
-              status=$?
-              echo "Full shard $SHARD failed with status $status at -t 4; retrying at -t 2."
-              rm -rf build/segpng_* build/seg_*.mp4
-              /tmp/blender/blender -b -noaudio -t 2 --python-exit-code 1 "$@"
-            }
-          }
           [[ "$SCENE_SCRIPT" =~ ^[A-Za-z0-9_-]+\.py$ ]] && test -f "$SCENE_SCRIPT" || { echo 'Invalid scene_script' >&2; exit 1; }
           audio="audio/compliments_illegal.mp3"
           args=(--mode full --shard "$SHARD" --shards 20 --output-dir build)
           if [ -f "$audio" ] && [ "$SKIP_AUDIO" != true ]; then args+=(--audio "$audio"); fi
-          blender_with_retry -P "$SCENE_SCRIPT" -- "${args[@]}"
+          # 2-core runners: -t 4 OOMs during BVH/OIDN setup, and long Cycles
+          # sessions can die mid-compositing. build_scene.py skips PNGs that
+          # already exist, so each attempt extends the previous one's frames.
+          for attempt in 1 2 3; do
+            if /tmp/blender/blender -b -noaudio -t 2 --python-exit-code 1 -P "$SCENE_SCRIPT" -- "${args[@]}"; then
+              break
+            fi
+            status=$?
+            echo "Full shard $SHARD attempt $attempt failed (status $status); resuming from completed PNGs."
+          done
+          ls build/seg_*.mp4 build/empty_shard_*.txt >/dev/null 2>&1 || { echo "shard $SHARD produced no segment after 3 attempts" >&2; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: shard-${{ matrix.shard }}

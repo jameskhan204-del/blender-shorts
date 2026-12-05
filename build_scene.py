@@ -1394,7 +1394,7 @@ def build_everything(doc, manifest, words, args):
             bpy.data.objects.remove(o, do_unlink=True)
             print("STARTUP_DEFAULT_REMOVED", name, flush=True)
     rng = random.Random(doc["seed"])
-    samples = args.samples or (4 if args.mode == "preview" else 4)
+    samples = args.samples or (4 if args.mode == "preview" else 2)
     scene = KL.setup_render(samples)
     # Per-mode turbo override (kit keeps the shared base profile untouched).
     cyc = scene.cycles
@@ -1836,8 +1836,14 @@ def render_outputs(scene, doc, args, total, bounds):
             tmp = out / ("segpng_%02d" % n)
             tmp.mkdir(parents=True, exist_ok=True)
             for f in range(f0, f1 + 1):
+                if (tmp / ("frame_%04d.png" % f)).exists():
+                    continue  # resume: a prior attempt already wrote this frame
                 scene.frame_set(f)
-                scene.render.filepath = str(tmp / "frame_####")
+                # Explicit per-frame name — Blender does NOT substitute the
+                # '####' token here (it wrote a literal 'frame_####.png' and
+                # overwrote it every frame, so encode_segment never found a
+                # frame sequence — the hidden killer of every mode=full run).
+                scene.render.filepath = str(tmp / ("frame_%04d.png" % f))
                 bpy.ops.render.render(write_still=True)
             seg = out / ("seg_%02d.mp4" % (n - 1))
             KREN.encode_segment(tmp, f0, f1 - f0 + 1, seg)
