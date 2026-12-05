@@ -160,6 +160,11 @@ FACE_ALIASES = {"happy": "happy", "shocked": "shock", "angry": "angry"}
 EXTRA_FACES = ("neutral", "sad", "crying")
 
 
+def _kit_face(name):
+    """Manifest face name -> kit decal name (shocked->shock; extras pass through)."""
+    return FACE_ALIASES.get(name, name)
+
+
 # ---------------------------------------------------------------------------
 # Validation — fail loudly, never substitute.
 # ---------------------------------------------------------------------------
@@ -1188,12 +1193,12 @@ def build_everything(doc, manifest, words, args):
             KA.live_idle([rig], f0, f1)
             apply_action(rig, s.get("action", "idle"), f0, f1, rng,
                          {"ground_z": set_info["ground_z"]})
-            set_face(rig, s.get("face", "neutral"), f0)
+            set_face(rig, _kit_face(s.get("face", "neutral")), f0)
             if s.get("face2") and len(rig_list) > 1:
-                set_face(rig_list[1], s["face2"], f0)
+                set_face(rig_list[1], _kit_face(s["face2"]), f0)
             # mouths closed during narration: speak() only when speak:true + audio
             if s.get("speak") and args.audio:
-                rig["speech_emotion"] = "grin" if s.get("face", "neutral") == "neutral" else s["face"]
+                rig["speech_emotion"] = _kit_face(s.get("face", "neutral")) if s.get("face", "neutral") != "neutral" else "grin"
                 kit.speak(rig, args.audio, float(s["cut_at"]),
                           float(s["cut_at"]) + float(s["dur"]), FPS)
             kit.auto_blink(rig, f0, f1, seed=1000 * s["n"] + j)
