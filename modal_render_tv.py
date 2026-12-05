@@ -294,7 +294,7 @@ def render(scene: str = "liars_hiccups", mode: str = "preview") -> dict:
             audio_arg = (["--audio", "audio/compliments_illegal.mp3"]
                          if (repo / "audio" / "compliments_illegal.mp3").exists() else [])
             rc, tail = run_cmd(
-                [bl, "-b", "-noaudio", "-t", "4", "-P", str(repo / "build_scene.py"),
+                [bl, "-b", "-noaudio", "--python-exit-code", "1", "-t", "4", "-P", str(repo / "build_scene.py"),
                  "--", "--mode", "preview", "--chunk", "1", "--output-dir", "build",
                  "--samples", os.environ.get("TV_SAMPLES", "6")] + audio_arg)
             if rc != 0:
@@ -303,13 +303,13 @@ def render(scene: str = "liars_hiccups", mode: str = "preview") -> dict:
         elif v23 and mode == "full":
             (repo / "tv_full_driver.py").write_text(V23_FULL_DRIVER)
             rc, tail = run_cmd(
-                [bl, "-b", "-noaudio", "-t", "4", "-P", str(repo / "tv_full_driver.py")])
+                [bl, "-b", "-noaudio", "--python-exit-code", "1", "-t", "4", "-P", str(repo / "tv_full_driver.py")])
             if rc != 0:
                 set_state(status="error", error=tail[-1200:])
                 return {"ok": False, "stage": "build_scene full render", "rc": rc}
         else:
             rc, tail = run_cmd(
-                [bl, "-b", "-noaudio", "-t", "4", "-P", str(repo / "tv_driver.py"),
+                [bl, "-b", "-noaudio", "--python-exit-code", "1", "-t", "4", "-P", str(repo / "tv_driver.py"),
                  "--", "--mode", mode, "--scene", scene, "--frames-dir", str(watch_dir)])
             if rc != 0:
                 set_state(status="error", error=tail[-1200:])

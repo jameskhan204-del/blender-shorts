@@ -914,7 +914,7 @@ def cam_ground_insert(scene, shot, rigs, f0, f1, ctx):
         raise ValueError("ground_insert requires a prop subject in the scene")
     bpy.context.view_layer.update()
     pp = prop.matrix_world.translation.copy()
-    pseudo = {"root": prop}  # raycasts rooted at the prop itself are ignored
+    pseudo = {"root": prop, "head": prop}  # raycasts rooted at the prop itself are ignored
     base = pp + Vector((.65, -1.05, .20))
     cands = [base + Vector(d) for d in
              ((0, 0, 0), (.5, -.4, .05), (-.5, -.4, .05), (0, -.9, .30), (.9, -.2, .10))]
@@ -935,7 +935,7 @@ def cam_ortho_top(scene, shot, rigs, f0, f1, ctx):
     base = Vector((sp.x + .15, sp.y - .35, 6.5))
     cands = [base + Vector(d) for d in ((0, 0, 0), (.5, 0, .5), (-.5, 0, .5), (0, .5, .8))]
     aim_pts = {f0: sp}
-    pos, _ = _choose_clear(scene, cands, aim_pts, rigs or [{"root": subj}])
+    pos, _ = _choose_clear(scene, cands, aim_pts, rigs or [{"root": subj, "head": subj}])
     cam, a = _make_cam("ortho_top", 35, ortho_scale=4.0)
     cam.location = pos
     cam.keyframe_insert(data_path="location", frame=f0)
